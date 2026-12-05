@@ -30,6 +30,13 @@ test("event metadata describes its type, organizer, schedule, and application de
   assert.match(description, /신청 마감 2026년 9월 14일 \(월\) 23:59/);
 });
 
+test("events without their own period describe only the application deadline", () => {
+  const description = getEventMetadataDescription({ ...event, eventType: "CONTEST", startAt: null, endAt: null });
+
+  assert.doesNotMatch(description, /행사 일시/);
+  assert.match(description, /주최\. 신청 마감 2026년 9월 14일 \(월\) 23:59\.$/);
+});
+
 test("event JSON-LD stays valid without fabricating a required physical location", () => {
   const data = getEventPageStructuredData(event);
 

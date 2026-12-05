@@ -48,7 +48,9 @@ export const getHomePreviewData = cache(async (): Promise<HomePreviewData> => {
       thumbnail: event.thumbnail,
       eventType: EventTypeLabel[event.eventType],
       hostName: event.host.name,
-      date: dateFormatter.format(event.startAt),
+      date: event.startAt
+        ? dateFormatter.format(event.startAt)
+        : event.recruitmentEndAt ? `${dateFormatter.format(event.recruitmentEndAt)} 마감` : "",
     }))
     : [];
 

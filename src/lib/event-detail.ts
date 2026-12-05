@@ -18,7 +18,7 @@ export function formatEventDateTime(value: Date): string {
 }
 
 export function formatEventPeriod(start: Date | null, end: Date | null): string {
-  if (!start && !end) return "주최 페이지에서 확인해 주세요";
+  if (!start && !end) return "별도 행사 일정 없음";
   if (!start) return `${formatEventDateTime(end!)}까지`;
   if (!end || start.getTime() === end.getTime()) return formatEventDateTime(start);
   if (dayFormatter.format(start) === dayFormatter.format(end)) {

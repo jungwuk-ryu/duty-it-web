@@ -43,7 +43,7 @@ type HistoryMode = "none" | "push" | "replace";
 type CachedPage = { data: EventResponse; expiresAt: number };
 type HostOption = { id: number; name: string };
 type EventWire = Omit<Event, "startAt" | "endAt" | "recruitmentStartAt" | "recruitmentEndAt"> & {
-    startAt: string;
+    startAt: string | null;
     endAt: string | null;
     recruitmentStartAt: string | null;
     recruitmentEndAt: string | null;
@@ -474,7 +474,7 @@ function deserializeEventsResponse(payload: unknown): EventResponse {
     return {
         content: payload.content.map((event) => ({
             ...event,
-            startAt: toDate(event.startAt),
+            startAt: toOptionalDate(event.startAt),
             endAt: toOptionalDate(event.endAt),
             recruitmentStartAt: toOptionalDate(event.recruitmentStartAt),
             recruitmentEndAt: toOptionalDate(event.recruitmentEndAt),
@@ -490,7 +490,7 @@ function isEventsResponseWire(value: unknown): value is EventsResponseWire {
         isRecord(event)
         && typeof event.id === "number"
         && typeof event.title === "string"
-        && typeof event.startAt === "string"
+        && isNullableString(event.startAt)
         && isNullableString(event.endAt)
         && isNullableString(event.recruitmentStartAt)
         && isNullableString(event.recruitmentEndAt)

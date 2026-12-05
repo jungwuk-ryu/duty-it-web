@@ -23,7 +23,8 @@ type Props = {
 };
 
 export default function EventCard({ event, referenceDate, eager = false, onHostClick, priority = false }: Props) {
-    const dday = getEventDday(event.startAt, new Date(referenceDate));
+    const startAt = event.startAt;
+    const dday = startAt ? getEventDday(startAt, new Date(referenceDate)) : null;
 
     return (
         <article className={styles.item}>
@@ -36,7 +37,7 @@ export default function EventCard({ event, referenceDate, eager = false, onHostC
             </div>
             <div className={styles.meta}>
                 <span>{event.eventType === "CONFERENCE" ? "학술대회" : EventTypeLabel[event.eventType]}</span>
-                {dday && <time className={styles.dday} dateTime={event.startAt.toISOString()} title={`행사 시작일 ${dateFormatter.format(event.startAt)}`}>
+                {startAt && dday && <time className={styles.dday} dateTime={startAt.toISOString()} title={`행사 시작일 ${dateFormatter.format(startAt)}`}>
                     <span className="sr-only">행사 시작일 기준 </span>{dday}
                 </time>}
             </div>
