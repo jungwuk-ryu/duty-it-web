@@ -10,12 +10,12 @@ export function getEventCanonicalUrl(eventId: number): string {
 }
 
 export function getEventMetadataDescription(event: Event): string {
-  const schedule = formatEventPeriod(event.startAt, event.endAt);
+  const schedule = event.startAt ? ` 행사 일시 ${formatEventPeriod(event.startAt, event.endAt)}.` : "";
   const deadline = event.recruitmentEndAt
     ? `신청 마감 ${formatEventDateTime(event.recruitmentEndAt)}`
     : "신청 일정은 주최 페이지에서 확인";
 
-  return `${event.title} · ${EventTypeLabel[event.eventType]} · ${EventStatusLabel[event.eventStatus]} · ${event.host.name} 주최. 행사 일시 ${schedule}. ${deadline}.`;
+  return `${event.title} · ${EventTypeLabel[event.eventType]} · ${EventStatusLabel[event.eventStatus]} · ${event.host.name} 주최.${schedule} ${deadline}.`;
 }
 
 export function getEventKeywords(event: Event): string[] {

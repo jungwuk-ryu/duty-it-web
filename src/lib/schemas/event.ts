@@ -14,7 +14,8 @@ const KstDateTimeSchema = z.preprocess((value) => {
 export const EventSchema = z.object({
     "id": z.number(),
     "title": z.string(),
-    "startAt": KstDateTimeSchema,
+    // 공모전·서포터즈처럼 행사 기간 없이 모집 기간만 있는 행사는 null
+    "startAt": KstDateTimeSchema.nullable(),
     "endAt": KstDateTimeSchema.nullable(),
     "recruitmentStartAt": KstDateTimeSchema.nullable(),
     "recruitmentEndAt": KstDateTimeSchema.nullable(),

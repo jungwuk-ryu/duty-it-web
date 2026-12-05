@@ -15,7 +15,7 @@ interface EventActionsProps {
   eventId: number;
   title: string;
   hostName: string;
-  startAt: Date;
+  startAt: Date | null;
   endAt: Date | null;
   initialSaved: boolean;
 }
@@ -31,7 +31,7 @@ export default function EventActions({ eventId, title, hostName, startAt, endAt,
   const saved = Boolean(auth.user) && (entry?.saved ?? initialSaved);
   const pending = Boolean(auth.user && entry?.pending);
   const shareUrl = () => getEventAppLinks(eventId).universalUrl;
-  const calendarInput = () => ({ eventId, title, hostName, startAt, endAt, eventUrl: getEventAppLinks(eventId).webUrl });
+  const calendarInput = (start: Date) => ({ eventId, title, hostName, startAt: start, endAt, eventUrl: getEventAppLinks(eventId).webUrl });
 
   async function copyLink() {
     const url = getEventAppLinks(eventId).webUrl;
@@ -64,7 +64,8 @@ export default function EventActions({ eventId, title, hostName, startAt, endAt,
   }
 
   function downloadCalendarFile(target: "file" | "apple") {
-    const blob = new Blob([createEventCalendarIcs(calendarInput())], { type: "text/calendar;charset=utf-8" });
+    if (!startAt) return;
+    const blob = new Blob([createEventCalendarIcs(calendarInput(startAt))], { type: "text/calendar;charset=utf-8" });
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = objectUrl;
@@ -78,7 +79,8 @@ export default function EventActions({ eventId, title, hostName, startAt, endAt,
   }
 
   function openGoogleCalendar() {
-    window.open(getGoogleCalendarUrl(calendarInput()), "_blank", "noopener,noreferrer");
+    if (!startAt) return;
+    window.open(getGoogleCalendarUrl(calendarInput(startAt)), "_blank", "noopener,noreferrer");
     setCalendarOpen(false);
     setMessage("Google Calendar를 새 탭에서 열었어요.");
   }
@@ -86,7 +88,7 @@ export default function EventActions({ eventId, title, hostName, startAt, endAt,
   return (
     <Popover.Root>
       <Popover.Trigger asChild>
-        <Button variant="ghost" size="icon" className="size-10 rounded-full" aria-label="행사 더보기" title="링크 복사, 공유, 북마크, 캘린더 저장">
+        <Button variant="ghost" size="icon" className="size-10 rounded-full" aria-label="행사 더보기" title={startAt ? "링크 복사, 공유, 북마크, 캘린더 저장" : "링크 복사, 공유, 북마크"}>
           <MoreHorizontal size={22} aria-hidden />
         </Button>
       </Popover.Trigger>
@@ -100,10 +102,10 @@ export default function EventActions({ eventId, title, hostName, startAt, endAt,
               { id: "copy", label: copied ? "복사됨" : "링크 복사", icon: copied ? <Check size={16} /> : <Link2 size={16} />, onClick: () => void copyLink() },
               { id: "share", label: "공유", icon: <Share2 size={16} />, onClick: () => void share() },
               { id: "bookmark", label: saved ? "저장됨" : "북마크", active: saved, disabled: pending, icon: pending ? <LoaderCircle size={16} className="animate-spin" /> : <Bookmark size={16} fill={saved ? "currentColor" : "none"} />, onClick: () => void bookmark() },
-              { id: "calendar", label: "캘린더", active: calendarOpen, icon: <CalendarPlus size={16} />, onClick: () => setCalendarOpen((open) => !open) },
+              ...(startAt ? [{ id: "calendar", label: "캘린더", active: calendarOpen, icon: <CalendarPlus size={16} />, onClick: () => setCalendarOpen((open) => !open) }] : []),
             ]}
           />
-          {calendarOpen && <div className="mt-2 w-[min(25rem,calc(100vw-24px))] rounded-2xl border border-border bg-background p-3 text-foreground shadow-lg">
+          {startAt && calendarOpen && <div className="mt-2 w-[min(25rem,calc(100vw-24px))] rounded-2xl border border-border bg-background p-3 text-foreground shadow-lg">
             <div className="flex items-start gap-3 px-1 pb-3">
               <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand"><CalendarPlus size={18} aria-hidden /></span>
               <div><p className="text-sm font-bold">캘린더에 저장</p><p className="mt-1 text-xs leading-5 text-muted-foreground">행사명과 일정을 미리 채워드려요.</p></div>

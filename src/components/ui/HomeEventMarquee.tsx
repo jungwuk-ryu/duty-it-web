@@ -74,13 +74,22 @@ function EventTickerCard({ event }: { event: Event }) {
                 <p className="line-clamp-2 text-sm font-bold leading-5 text-foreground">{event.title}</p>
                 <div className="mt-auto flex items-center justify-between gap-2 text-xs">
                     <span className="truncate font-semibold text-brand">{EventTypeLabel[event.eventType]}</span>
-                    <time className="shrink-0 text-muted-foreground" dateTime={event.startAt.toISOString()}>
-                        {KST_DATE_FORMATTER.format(event.startAt)}
-                    </time>
+                    <EventDate startAt={event.startAt} recruitmentEndAt={event.recruitmentEndAt} />
                 </div>
                 <p className="truncate text-xs text-muted-foreground">{event.host.name}</p>
             </div>
         </EventLink>
+    );
+}
+
+// 행사 기간이 없는 행사(공모전·서포터즈)는 신청 마감일을 보여 준다
+function EventDate({ startAt, recruitmentEndAt }: Pick<Event, "startAt" | "recruitmentEndAt">) {
+    const date = startAt ?? recruitmentEndAt;
+    if (!date) return null;
+    return (
+        <time className="shrink-0 text-muted-foreground" dateTime={date.toISOString()}>
+            {KST_DATE_FORMATTER.format(date)}{startAt ? "" : " 마감"}
+        </time>
     );
 }
 
