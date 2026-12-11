@@ -22,7 +22,7 @@ export function getJobsListMetadata(params: JobsSearchParams) {
   const filters = getJobFilters(params);
   return getPageMetadata({
     title: filters.searchKeyword ? `${filters.searchKeyword} 채용 공고 | 듀잇` : "간호 채용 공고 | 듀잇",
-    description: "간호사 채용 공고를 지역, 고용 형태와 접수 마감 조건으로 찾아보세요. 채용기관, 직무, 급여와 지원 방법을 확인하고 고용24에서 지원할 수 있습니다.",
+    description: "간호사 채용 공고를 지역, 고용 형태와 접수 마감 조건으로 찾아보세요. 채용기관, 직무, 급여와 지원 방법을 확인하고 고용24·잡알리오 원문에서 지원할 수 있습니다.",
     url: `${SITE_ORIGIN}${getJobsHref(filters, getJobCursor(params))}`,
     index: !filters.searchKeyword && !filters.workRegion && !filters.employmentType && !filters.closeType,
   });

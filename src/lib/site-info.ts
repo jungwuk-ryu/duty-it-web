@@ -8,7 +8,7 @@ export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 export const SERVICE_OVERVIEW = [
   { label: "이용 대상", text: "간호사와 간호대학생" },
-  { label: "제공 정보", text: "행사·대외활동 안내와 주최 페이지 링크, 고용24 채용 공고" },
+  { label: "제공 정보", text: "행사·대외활동 안내와 주최 페이지 링크, 고용24·잡알리오 채용 공고" },
   { label: "웹에서 이용", text: "로그인 없이 행사·채용 탐색과 행사 일정 저장, 로그인 후 북마크와 새 행사 구독 관리" },
 ];
 export const OFFICIAL_APP_LINKS = [
@@ -17,7 +17,7 @@ export const OFFICIAL_APP_LINKS = [
 ];
 export const INFORMATION_POLICIES = [
   { label: "행사·대외활동", text: "듀잇은 행사 일정, 신청 기간, 주최자와 주최 페이지 링크를 제공합니다. 참가 자격, 비용, 장소와 일정 변경은 주최 측의 원문에서 확인해 주세요." },
-  { label: "채용 공고", text: "듀잇은 고용24에서 제공하는 채용 정보를 안내합니다. 실제 지원 방법과 최신 모집 조건은 공고에 연결된 고용24 원문에서 확인해 주세요." },
+  { label: "채용 공고", text: "듀잇은 고용24와 잡알리오(공공기관 채용정보)에서 제공하는 채용 정보를 안내합니다. 실제 지원 방법과 최신 모집 조건은 공고에 연결된 원문에서 확인해 주세요." },
   { label: "AI 행사 요약", text: "일부 행사에는 AI가 행사 자료를 바탕으로 정리한 내용이 표시됩니다. 요약에는 오류나 누락이 있을 수 있으므로 신청 전 주최 페이지에서 확인해 주세요." },
 ];
 export const SERVICE_FAQS = [
@@ -36,7 +36,7 @@ export const SERVICE_FAQS = [
   {
     id: "faq-apply-jobs",
     question: "듀잇에서 채용 공고에 바로 지원할 수 있나요?",
-    answer: "듀잇에서 채용기관, 근무 조건, 접수 마감과 지원 정보를 확인한 뒤, 공고의 고용24 링크로 이동해 안내된 방법에 따라 지원할 수 있습니다.",
+    answer: "듀잇에서 채용기관, 근무 조건, 접수 마감과 지원 정보를 확인한 뒤, 공고에 연결된 고용24 또는 잡알리오 원문으로 이동해 안내된 방법에 따라 지원할 수 있습니다.",
     href: "/jobs", linkLabel: "간호 채용 공고 찾기",
   },
   {
@@ -123,7 +123,7 @@ ${SERVICE_OVERVIEW.map(({ label, text }) => `- ${label}: ${text}`).join("\n")}
 - [듀잇 홈](${SITE_ORIGIN}/): 서비스 소개와 행사·채용 탐색
 - [듀잇 소개와 이용 안내](${SITE_ORIGIN}/about): 서비스 범위, 정보 출처, 이용 FAQ, 문의 방법
 - [간호대학생·간호사 대외활동](${SITE_ORIGIN}/events): 봉사·서포터즈·공모전과 학술대회·교육, 모집 기간과 주최자 원문 링크
-- [간호 채용 공고](${SITE_ORIGIN}/jobs): 채용기관, 근무 조건, 접수 마감과 고용24 지원 링크
+- [간호 채용 공고](${SITE_ORIGIN}/jobs): 채용기관, 근무 조건, 접수 마감과 고용24·잡알리오 원문 링크
 - [사이트맵](${SITE_ORIGIN}/sitemap.xml): 공개 페이지와 행사·채용 상세 주소
 - [이용약관](${SITE_ORIGIN}/terms): 서비스 이용 조건, 행사·채용 정보의 성격, 권리침해 게시물의 신고·삭제 절차
 - [개인정보 처리방침](${SITE_ORIGIN}/privacy): 처리하는 개인정보, 처리위탁과 국외 이전, 정보주체의 권리와 개인정보 보호책임자
