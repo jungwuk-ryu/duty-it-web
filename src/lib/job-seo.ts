@@ -1,5 +1,6 @@
 import type { JobPosting } from "./schemas/job";
 import { getJobDeadlineLabel, getJobEmploymentSummary, getJobTitle, getJobValidThrough, isJobOpen } from "./jobs";
+import { getJobSource } from "./job-source";
 import { getIsoDateTime } from "./seo-date";
 import { SITE_ORIGIN } from "./seo";
 import { isHttpUrl } from "./url";
@@ -60,6 +61,7 @@ export function getJobStructuredData(job: JobPosting, now = new Date()) {
   const url = getJobCanonicalUrl(job.id);
   const validThrough = getJobValidThrough(job);
   const employmentType: Record<string, string[]> = { "10": ["FULL_TIME"], "11": ["PART_TIME"], "20": ["TEMPORARY"], "21": ["PART_TIME", "TEMPORARY"] };
+  const sourceName = getJobSource(job).name;
   return {
     "@context": "https://schema.org",
     "@type": "JobPosting",
@@ -77,8 +79,8 @@ export function getJobStructuredData(job: JobPosting, now = new Date()) {
     },
     jobLocation,
     ...(employmentType[job.empTpCd] ? { employmentType: employmentType[job.empTpCd] } : {}),
-    ...(job.wantedAuthNo ? { identifier: { "@type": "PropertyValue", name: "고용24", value: job.wantedAuthNo } } : {}),
-    // Applications continue on Work24; this is not a direct-apply flow.
+    ...(job.wantedAuthNo && sourceName ? { identifier: { "@type": "PropertyValue", name: sourceName, value: job.wantedAuthNo } } : {}),
+    // Applications continue on the source site or with the employer; this is not a direct-apply flow.
     directApply: false,
   };
 }

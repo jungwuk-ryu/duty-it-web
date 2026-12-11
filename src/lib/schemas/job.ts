@@ -1,5 +1,6 @@
 import { decode } from "html-entities";
 import { z } from "zod";
+import { JOB_SOURCE_TYPES } from "../job-source";
 
 // Work24 text can arrive HTML-escaped; decode once before it reaches cards, details, or SEO.
 const OptionalTextSchema = z.string().nullable().optional().transform((value) => decode(value?.trim() ?? "", { scope: "strict" }));
@@ -17,6 +18,8 @@ export const JobCompanySchema = z.object({
 export const JobPostingSchema = z.object({
     id: z.number(),
     wantedAuthNo: OptionalTextSchema,
+    // A missing or new source must not break the page; it falls back to neutral wording.
+    sourceType: z.enum(JOB_SOURCE_TYPES).nullable().catch(null),
     isActive: z.boolean(),
     isBookmarked: z.boolean().default(false),
     company: JobCompanySchema,

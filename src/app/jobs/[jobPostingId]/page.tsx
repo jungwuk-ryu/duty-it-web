@@ -3,6 +3,7 @@ import { BookmarkIconButton } from "@/src/components/ui/bookmark-icon-button";
 import { fetchJobDetail } from "@/src/lib/api/job-detail";
 import { getJobDeadlineLabel, getJobEmploymentSummary, getJobTitle, isJobOpen } from "@/src/lib/jobs";
 import { getJobClosingLabel } from "@/src/lib/job-list-summary";
+import { getJobSource } from "@/src/lib/job-source";
 import { getJobCanonicalUrl, getJobMetadataDescription, getJobStructuredData } from "@/src/lib/job-seo";
 import { getBreadcrumbStructuredData, getPageMetadata, serializeJsonLd } from "@/src/lib/seo";
 import { getKoreanDate } from "@/src/lib/seo-date";
@@ -27,6 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function JobPostingPage({ params }: Props) {
     const job = await fetchJobDetail((await params).jobPostingId);
     const open = isJobOpen(job);
+    const source = getJobSource(job);
     const sourceUrl = isHttpUrl(job.dtlRecrContUrl) ? job.dtlRecrContUrl : null;
     const applicationUrl = open ? sourceUrl : null;
     const closingLabel = getJobClosingLabel(job);
@@ -58,7 +60,7 @@ export default async function JobPostingPage({ params }: Props) {
                         <BookmarkIconButton kind="jobs" itemId={job.id} title={getJobTitle(job)} initialSaved={job.isBookmarked} />
                         {applicationUrl && (
                             <a href={applicationUrl} target="_blank" rel="noreferrer" className={buttonVariants({ className: "h-10 bg-primary text-white hover:bg-primary/90" })}>
-                                고용24에서 지원하기
+                                {source.applyLabel}
                                 <ExternalLink data-icon="inline-end" aria-hidden="true" />
                             </a>
                         )}
@@ -74,7 +76,7 @@ export default async function JobPostingPage({ params }: Props) {
                             <DetailMeta icon={BriefcaseBusiness} label="고용 형태" value={job.empTpNm.trim() ? getJobEmploymentSummary(job) : "원문 확인 필요"} />
                             <DetailMeta icon={WalletCards} label="급여" value={job.salTpNm.trim() || "원문 확인 필요"} />
                             <DetailMeta icon={CalendarClock} label="접수 마감" value={job.receiptCloseDt.trim() ? getJobDeadlineLabel(job.receiptCloseDt) : "원문 확인 필요"} />
-                            {postedDate && <DetailMeta icon={CalendarClock} label="고용24 게시일" value={postedDate} />}
+                            {postedDate && <DetailMeta icon={CalendarClock} label={source.postedDateLabel} value={postedDate} />}
                             <DetailMeta icon={UsersRound} label="모집 인원" value={job.collectPsncnt ? `${job.collectPsncnt}명` : "원문 확인 필요"} />
                             <DetailMeta icon={GraduationCap} label="경력·학력" value={`${job.enterTpNm.trim() || "경력 원문 확인 필요"} · ${job.eduNm.trim() || "학력 원문 확인 필요"}`} />
                         </dl>
@@ -138,25 +140,27 @@ export default async function JobPostingPage({ params }: Props) {
                     )}
 
                     <section className="border-t border-border/60 pt-7" aria-label="채용 정보 출처">
-                        <p className="mb-3 text-sm leading-7 text-muted-foreground">이 채용 정보는 고용24에서 제공한 자료입니다. 실제 지원 방법과 최신 모집 조건은 고용24 원문에서 확인해 주세요.</p>
+                        <p className="mb-3 text-sm leading-7 text-muted-foreground">{source.attribution}</p>
                         {sourceUrl && <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand underline underline-offset-4">
-                            고용24 원문 확인<ExternalLink size={14} aria-hidden="true" /><span className="sr-only"> (새 탭)</span>
+                            {source.originalLinkLabel}<ExternalLink size={14} aria-hidden="true" /><span className="sr-only"> (새 탭)</span>
                         </a>}
-                        <Image
-                            src="/job-information-source-work24.svg"
-                            alt="고용24 제공 채용 정보 출처"
-                            width={360}
-                            height={77}
-                            className="mx-auto h-auto w-full max-w-[360px] dark:hidden"
-                        />
-                        <Image
-                            src="/job-information-source-work24-dark.svg"
-                            alt=""
-                            width={360}
-                            height={77}
-                            aria-hidden="true"
-                            className="mx-auto hidden h-auto w-full max-w-[360px] dark:block"
-                        />
+                        {source.showWork24Mark && <>
+                            <Image
+                                src="/job-information-source-work24.svg"
+                                alt="고용24 제공 채용 정보 출처"
+                                width={360}
+                                height={77}
+                                className="mx-auto h-auto w-full max-w-[360px] dark:hidden"
+                            />
+                            <Image
+                                src="/job-information-source-work24-dark.svg"
+                                alt=""
+                                width={360}
+                                height={77}
+                                aria-hidden="true"
+                                className="mx-auto hidden h-auto w-full max-w-[360px] dark:block"
+                            />
+                        </>}
                     </section>
                 </div>
             </article>

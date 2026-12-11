@@ -14,12 +14,12 @@
 | `/events` | 행사 검색·종류별 탐색, 봉사·서포터즈·공모전 안내 |
 | `/events/[eventId]` | 일정·주최자·원문 링크, 북마크와 캘린더 저장 |
 | `/jobs` | 채용 공고 검색, 지역·고용 형태·마감 조건 필터 |
-| `/jobs/[jobPostingId]` | 근무·지원 정보와 고용24 원문 링크 |
+| `/jobs/[jobPostingId]` | 근무·지원 정보와 고용24·잡알리오 원문 링크 |
 | `/bookmarks` | 로그인한 계정의 행사·채용 북마크 |
 | `/about` | 서비스 소개, 정보 출처와 이용 문답 |
 | `/submit-event` | 행사 제보 |
 
-Google·Apple 로그인은 Firebase 인증과 듀잇 API를 사용합니다. 채용 정보는 고용24에서 제공된 내용을 안내하며, 듀잇 웹에서 직접 지원을 완료하지는 않습니다.
+Google·Apple 로그인은 Firebase 인증과 듀잇 API를 사용합니다. 채용 정보는 고용24와 잡알리오에서 제공된 내용을 안내하며, 듀잇 웹에서 직접 지원을 완료하지는 않습니다. 상세 화면의 지원 버튼과 출처 문구는 API의 `sourceType`에 따라 바뀌고, 고용24 로고는 고용24 공고에만 표시합니다.
 
 웹 분석은 `duty-it` Firebase 프로젝트에 등록된 웹 앱과 측정 ID `G-1XQ0L9EYBE`를 사용합니다. 설정은 `src/lib/firebase/config.ts`에서 관리하며, Firebase Analytics SDK를 화면의 hydration 이후에 불러옵니다. 브라우저에서 Analytics를 지원하지 않거나 초기화가 실패해도 화면 이용은 계속할 수 있습니다.
 
