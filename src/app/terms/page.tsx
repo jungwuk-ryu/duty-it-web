@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { TermsDocument } from "@/src/components/legal/TermsDocument";
 import { TermsAmendmentNotice, TermsHistory } from "@/src/components/legal/TermsNotices";
 import { getPageMetadata, SITE_ORIGIN } from "@/src/lib/seo";
-import { getPreviousTermsVersions, getTermsVersionInForce, getUpcomingTermsVersion } from "@/src/lib/terms";
+import { getAnnouncedTermsAmendments, getPreviousTermsVersions, getTermsVersionInForce } from "@/src/lib/terms";
 
 export const metadata = getPageMetadata({
   title: "이용약관 | 듀잇",
@@ -15,12 +15,14 @@ export default async function TermsPage() {
   await connection();
   const now = new Date();
   const current = getTermsVersionInForce(now);
-  const upcoming = getUpcomingTermsVersion(now);
+  const amendments = getAnnouncedTermsAmendments(now);
 
   return (
     <TermsDocument
       version={current}
-      notice={upcoming && <TermsAmendmentNotice current={current} upcoming={upcoming} />}
+      notice={amendments.map((amendment) => (
+        <TermsAmendmentNotice key={amendment.upcoming.id} current={current} amendment={amendment} />
+      ))}
       footer={<TermsHistory versions={getPreviousTermsVersions(current)} />}
     />
   );

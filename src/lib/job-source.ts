@@ -1,6 +1,6 @@
 import type { JobPosting } from "./schemas/job";
 
-export const JOB_SOURCE_TYPES = ["WORK24", "ALIO"] as const;
+export const JOB_SOURCE_TYPES = ["WORK24", "ALIO", "HOSPITAL"] as const;
 export type JobSourceType = (typeof JOB_SOURCE_TYPES)[number];
 
 export type JobSource = {
@@ -31,6 +31,15 @@ const JOB_SOURCES: Record<JobSourceType, JobSource> = {
         attribution: "이 채용 정보는 잡알리오(공공기관 채용정보)에서 제공한 자료입니다. 실제 지원 방법과 최신 모집 조건은 잡알리오 원문에서 확인해 주세요.",
         // The API stores the notice start date as postedAt for JOB-ALIO.
         postedDateLabel: "공고 시작일",
+        showWork24Mark: false,
+    },
+    HOSPITAL: {
+        name: "병원 채용 페이지",
+        // DuIt reads the notice on the hospital's own recruitment page; applications go to the hospital.
+        applyLabel: "병원 채용 페이지에서 공고 보기",
+        originalLinkLabel: "병원 채용 페이지 원문 확인",
+        attribution: "이 채용 정보는 병원이 자체 채용 페이지에 공개한 공고를 듀잇이 정리한 것입니다. 실제 지원 방법과 최신 모집 조건은 병원 채용 페이지 원문에서 확인해 주세요.",
+        postedDateLabel: "병원 게시일",
         showWork24Mark: false,
     },
 };
