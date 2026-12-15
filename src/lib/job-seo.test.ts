@@ -78,6 +78,23 @@ test("JOB-ALIO postings name JOB-ALIO, not Work24, on the page and in JSON-LD", 
   assert.equal(getJobSource(job).showWork24Mark, true);
 });
 
+test("hospital postings credit the hospital's recruitment page, not a job board", () => {
+  const hospitalJob = JobPostingSchema.parse({
+    ...job, id: 9100, wantedAuthNo: "HOSP-0123456789abcdef01234567", sourceType: "HOSPITAL",
+    dtlRecrContUrl: "https://recruit.example-hospital.ac.kr/notice/view?id=77",
+  });
+  const source = getJobSource(hospitalJob);
+  assert.equal(source.applyLabel, "병원 채용 페이지에서 공고 보기");
+  assert.equal(source.originalLinkLabel, "병원 채용 페이지 원문 확인");
+  assert.equal(source.postedDateLabel, "병원 게시일");
+  assert.equal(source.showWork24Mark, false);
+  assert.ok(!/고용24|잡알리오/.test(Object.values(source).join(" ")));
+  assert.deepEqual(
+    getJobStructuredData(hospitalJob, now)!.identifier,
+    { "@type": "PropertyValue", name: "병원 채용 페이지", value: "HOSP-0123456789abcdef01234567" },
+  );
+});
+
 test("missing or unknown job sources fall back to neutral wording without failing the parse", () => {
   for (const sourceType of [undefined, null, "SARAMIN"]) {
     const unknownJob = JobPostingSchema.parse({ ...job, sourceType });
