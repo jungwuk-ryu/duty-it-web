@@ -7,20 +7,29 @@ import { getLastModified } from "../seo-date";
 import { SITE_ORIGIN } from "../seo";
 import { isJobOpen } from "../jobs";
 import { isHttpUrl } from "../url";
+import { eventTypeHref } from "../event-types";
 
 const getSnapshot = createSitemapCache(async () => {
   const now = new Date();
   // Bound the generation time, not the number of pages. Timeouts must fail the
   // entire snapshot rather than silently truncating URLs after an arbitrary cap.
   const request = { cache: "no-store" as const, signal: AbortSignal.timeout(120_000) };
+  // A type page is listed once a public event has the type, as the page is
+  // indexed from then on. DuIt refuses to delete a type that events use, so
+  // every such type has a page.
+  const usedTypes = new Set<string>();
   const results = await Promise.allSettled([
     ...(["ACTIVE", "FINISHED"] as const).map((statusGroup) => collectSitemapEntries(
       (cursor) => fetchEvents({ cursor, size: 100, statusGroup }, request),
-      (event) => event.eventStatusGroup === "PENDING" || event.eventStatus === "PENDING" ? null : ({
-        url: `${SITE_ORIGIN}/events/${event.id}`,
-        lastModified: getLastModified([event.updatedAt, event.createdAt], now),
-        ...(event.thumbnail && isHttpUrl(event.thumbnail) ? { images: [event.thumbnail] } : {}),
-      }),
+      (event) => {
+        if (event.eventStatusGroup === "PENDING" || event.eventStatus === "PENDING") return null;
+        usedTypes.add(event.eventTypeCode);
+        return {
+          url: `${SITE_ORIGIN}/events/${event.id}`,
+          lastModified: getLastModified([event.updatedAt, event.createdAt], now),
+          ...(event.thumbnail && isHttpUrl(event.thumbnail) ? { images: [event.thumbnail] } : {}),
+        };
+      },
     )),
     collectSitemapEntries(
       (cursor) => fetchJobPostings({ cursor, size: 100 }, request),
@@ -39,13 +48,14 @@ const getSnapshot = createSitemapCache(async () => {
     .sort((a, b) => Number(a.url.split("/").at(-1)) - Number(b.url.split("/").at(-1)));
   return buildSitemapDocuments({
     static: ["/", "/events", "/jobs", "/about", "/terms", "/privacy"].map((path) => ({ url: `${SITE_ORIGIN}${path}` })),
+    types: [...usedTypes].sort().map((code) => ({ url: `${SITE_ORIGIN}${eventTypeHref(code)}` })),
     events,
     jobs: pages[2],
   });
 });
 
 export async function getSitemapResponse(name: string): Promise<Response> {
-  if (name !== "index" && !/^(static|events|jobs)-(0|[1-9]\d*)$/.test(name)) {
+  if (name !== "index" && !/^(static|types|events|jobs)-(0|[1-9]\d*)$/.test(name)) {
     return new Response("Not found", { status: 404 });
   }
   try {

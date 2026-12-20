@@ -3,7 +3,7 @@
 import Link from "next/link";
 import EventLink from "@/src/components/events/EventLink";
 import type { MouseEvent } from "react";
-import { EventTypeLabel } from "@/src/lib/event-labels";
+import { compactEventTypeName } from "@/src/lib/event-types";
 import { getEventDday } from "@/src/lib/event-dday";
 import type { Event } from "@/src/lib/schemas/event";
 import EventThumbnail from "./EventThumbnail";
@@ -36,7 +36,7 @@ export default function EventCard({ event, referenceDate, eager = false, onHostC
                 <BookmarkIconButton kind="events" itemId={event.id} title={event.title} initialSaved={event.isBookmarked} className={styles.bookmark} />
             </div>
             <div className={styles.meta}>
-                <span>{event.eventType === "CONFERENCE" ? "학술대회" : EventTypeLabel[event.eventType]}</span>
+                <span className="min-w-0 truncate">{compactEventTypeName(event.eventTypeName)}</span>
                 {startAt && dday && <time className={styles.dday} dateTime={startAt.toISOString()} title={`행사 시작일 ${dateFormatter.format(startAt)}`}>
                     <span className="sr-only">행사 시작일 기준 </span>{dday}
                 </time>}

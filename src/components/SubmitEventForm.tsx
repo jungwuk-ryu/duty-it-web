@@ -7,17 +7,15 @@ import { Check, ChevronDown, Upload } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { DateTimePicker } from "@/src/components/ui/date-time-picker";
 import {
-    EVENT_SUBMISSION_TYPES,
-    EVENT_SUBMISSION_TYPE_LABEL,
     formatDateTimeForApi,
     getEventSubmissionIssues,
     getImageFileIssue,
-    isEventSubmissionEventType,
     MAX_TOTAL_UPLOAD_BYTES,
     type EventSubmissionField,
     type EventSubmissionInput,
     type EventSubmissionIssues,
 } from "@/src/lib/event-submission";
+import type { EventTypeOption } from "@/src/lib/event-types";
 import { cn } from "@/src/lib/utils";
 
 type HostMethod = "name" | "id";
@@ -61,7 +59,9 @@ const INITIAL_VALUES: FormValues = {
 
 const MAX_HOST_SUGGESTIONS = 8;
 
-export default function SubmitEventForm() {
+// `eventTypes`: DuIt's current list, in its display order.
+export default function SubmitEventForm({ eventTypes }: { eventTypes: readonly EventTypeOption[] }) {
+    const typeCodes = useMemo(() => new Set(eventTypes.map((type) => type.code)), [eventTypes]);
     const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
     const [hostMethod, setHostMethod] = useState<HostMethod>("name");
     const [eventThumbnail, setEventThumbnail] = useState<File | null>(null);
@@ -187,9 +187,9 @@ export default function SubmitEventForm() {
                                 <option value="" disabled>
                                     행사 유형을 선택해 주세요
                                 </option>
-                                {EVENT_SUBMISSION_TYPES.map((eventType) => (
-                                    <option key={eventType} value={eventType}>
-                                        {EVENT_SUBMISSION_TYPE_LABEL[eventType]}
+                                {eventTypes.map((type) => (
+                                    <option key={type.code} value={type.code}>
+                                        {type.name}
                                     </option>
                                 ))}
                             </select>
@@ -449,6 +449,7 @@ export default function SubmitEventForm() {
 
                 <EventSubmissionPreview
                     values={values}
+                    eventTypeName={eventTypes.find((type) => type.code === values.eventType)?.name}
                     selectedHostName={selectedExistingHost?.name}
                     thumbnailUrl={eventThumbnailPreviewUrl}
                 />
@@ -592,7 +593,7 @@ export default function SubmitEventForm() {
                 ? linkedHost ? { hostId: linkedHost.id } : { hostName: values.hostName }
                 : { hostId: parsedHostId }),
         };
-        const nextIssues = getEventSubmissionIssues(payload);
+        const nextIssues = getEventSubmissionIssues(payload, typeCodes);
 
         if (hostMethod === "name" && !linkedHost && !values.hostName.trim()) {
             nextIssues.hostName = "주최 기관명을 입력해 주세요.";
@@ -803,16 +804,16 @@ function inputClassName(hasError?: string) {
 
 function EventSubmissionPreview({
     values,
+    eventTypeName,
     selectedHostName,
     thumbnailUrl,
 }: {
     values: FormValues;
+    eventTypeName?: string;
     selectedHostName?: string;
     thumbnailUrl: string | null;
 }) {
-    const eventTypeLabel = isEventSubmissionEventType(values.eventType)
-        ? EVENT_SUBMISSION_TYPE_LABEL[values.eventType]
-        : "행사 유형";
+    const eventTypeLabel = eventTypeName ?? "행사 유형";
     const hostName = (selectedHostName ?? values.hostName.trim())
         || (values.hostId.trim() ? "등록된 주최 기관" : "주최 기관명을 입력해 주세요");
     const title = values.title.trim() || "행사 제목을 입력해 주세요";

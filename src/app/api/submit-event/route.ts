@@ -6,9 +6,10 @@ import {
     type EventSubmissionPayload,
 } from "@/src/lib/event-submission";
 import {
-    EventSubmissionSchema,
+    createEventSubmissionSchema,
     normalizeEventSubmissionInput,
 } from "@/src/lib/schemas/event-submission";
+import { getEventTypeCatalogIncluding } from "@/src/lib/api/event-types";
 
 export const runtime = "nodejs";
 
@@ -42,7 +43,12 @@ export async function POST(request: Request) {
         return errorResponse("행사 정보 형식이 올바르지 않습니다.");
     }
 
-    const parsedEvent = EventSubmissionSchema.safeParse(normalizeEventSubmissionInput(data));
+    // While DuIt's list cannot be read, any well-formed code goes to DuIt, which decides.
+    const input = normalizeEventSubmissionInput(data);
+    const requestedType = typeof input === "object" && input !== null && "eventType" in input ? input.eventType : undefined;
+    const catalog = await getEventTypeCatalogIncluding(requestedType);
+    const typeCodes = catalog.live ? new Set(catalog.types.map((type) => type.code)) : undefined;
+    const parsedEvent = createEventSubmissionSchema(typeCodes).safeParse(input);
     if (!parsedEvent.success) {
         return errorResponse(parsedEvent.error.issues[0]?.message ?? "입력값을 확인해 주세요.");
     }
@@ -121,9 +127,11 @@ function createUpstreamFormData(
     hostThumbnail: File | null,
 ): FormData {
     const formData = new FormData();
+    // DuIt reads `eventTypeCode`; `eventType` keeps the same code for a DuIt
+    // server older than the type catalog.
     formData.set(
         DATA_PART_NAME,
-        new Blob([JSON.stringify(event)], { type: "application/json" }),
+        new Blob([JSON.stringify({ ...event, eventTypeCode: event.eventType })], { type: "application/json" }),
         "event.json",
     );
 

@@ -95,7 +95,12 @@ async function page(path: string, index = true, requiredTypes: string[] = []) {
   if (path === "/") row.checks.aboutLinked = /href=["']\/about["']/.test(html);
   if (path === "/events") {
     row.checks.activityIntent = row.title.includes("대외활동") && row.h1.some((heading) => heading.includes("대외활동"));
-    row.checks.activityCategoryLinks = ["VOLUNTEER", "SUPPORTERS", "CONFERENCE", "CONTINUING_EDUCATION"].every((type) => html.includes(`/events?types=${type}`));
+    row.checks.activityCategoryLinks = ["volunteer", "supporters", "conference", "continuing-education"].every((slug) => html.includes(`/events/types/${slug}`));
+  }
+  if (path.startsWith("/events/types/")) {
+    // A type page states its type in the heading and title and links to the other types.
+    row.checks.typeHeading = row.h1.length === 1 && row.title.startsWith(row.h1[0]);
+    row.checks.otherTypesLinked = [...html.matchAll(/href=["'](\/events\/types\/[a-z0-9-]+)["']/g)].some((m) => m[1] !== path);
   }
 }
 
@@ -104,6 +109,7 @@ async function main() {
   await page("/", true, ["WebSite", "Organization"]);
   await page("/events");
   await page("/events?types=VOLUNTEER", false);
+  await read("/events/types/VOLUNTEER", 308);
   await page("/events?q=%EB%B4%89%EC%82%AC", false);
   await page("/jobs");
   await page("/about", true, ["AboutPage", "FAQPage"]);
@@ -116,6 +122,7 @@ async function main() {
   const llms = await read("/llms.txt");
   llms.row.checks.plainText = llms.row.contentType?.includes("text/plain") ?? false;
   llms.row.checks.siteGuide = /^# 듀잇/m.test(llms.body) && ["/about", "/events", "/jobs"].every((p) => llms.body.includes(SITE_ORIGIN + p));
+  llms.row.checks.eventTypes = /^## 행사 유형$/m.test(llms.body) && llms.body.includes(`${SITE_ORIGIN}/events/types/`);
   const verification = await read("/naver58ded178a26f37d0e045fd7270dcc8cb.html");
   verification.row.checks.verificationFile = verification.body.trim() === "naver-site-verification: naver58ded178a26f37d0e045fd7270dcc8cb.html";
 
@@ -146,6 +153,9 @@ async function main() {
     const sample = urls.find((url) => new RegExp(`/${section}/\\d+$`).test(url));
     if (sample) await page(new URL(sample).pathname, true, ["BreadcrumbList"]);
   }
+  const typePages = urls.filter((url) => /\/events\/types\/[a-z0-9-]+$/.test(url));
+  sitemap.row.checks.typePagesIncluded = typePages.length > 0;
+  if (typePages[0]) await page(new URL(typePages[0]).pathname, true, ["CollectionPage", "DefinedTerm", "ItemList", "BreadcrumbList"]);
   const failures = rows.flatMap((row) => Object.entries(row.checks).filter(([, pass]) => !pass).map(([check]) => `${row.path}: ${check}`));
   const report = { measuredAt: new Date().toISOString(), baseUrl: base.origin, canonicalOrigin: SITE_ORIGIN, userAgent,
     scope: "HTTP response sample; not search rankings, full-site coverage, or a structured-data eligibility validator",

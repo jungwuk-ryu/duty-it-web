@@ -1,3 +1,4 @@
+import { eventTypeHref, type EventTypeInfo } from "./event-types";
 import { SITE_ORIGIN } from "./seo";
 
 // Service facts shared by the visible about page, JSON-LD, and llms.txt.
@@ -30,7 +31,7 @@ export const SERVICE_FAQS = [
   {
     id: "faq-find-events",
     question: "간호대학생 대외활동은 어디에서 찾나요?",
-    answer: "듀잇의 대외활동·행사 목록에서 봉사, 서포터즈, 공모전과 학술대회·교육 정보를 찾아볼 수 있습니다. 검색어, 행사 종류와 모집 상태로 활동을 좁히고 주최 측의 참가 자격을 확인해 주세요.",
+    answer: "듀잇의 대외활동·행사 목록에서 봉사, 서포터즈, 공모전과 학술대회·교육 정보를 찾아볼 수 있습니다. 행사 유형별 페이지에서 모집 중인 활동을 모아 보거나 검색어, 행사 종류와 모집 상태로 활동을 좁히고, 주최 측의 참가 자격을 확인해 주세요.",
     href: "/events", linkLabel: "간호대학생 대외활동 찾기",
   },
   {
@@ -111,7 +112,8 @@ export function getAboutStructuredData() {
   };
 }
 
-export function getLlmsText() {
+// `eventTypes`: DuIt's current types, each with its own page.
+export function getLlmsText(eventTypes: readonly EventTypeInfo[] = []) {
   return `# 듀잇 (DuIt)
 
 > ${SITE_INTRO}
@@ -124,11 +126,15 @@ ${SERVICE_OVERVIEW.map(({ label, text }) => `- ${label}: ${text}`).join("\n")}
 - [듀잇 소개와 이용 안내](${SITE_ORIGIN}/about): 서비스 범위, 정보 출처, 이용 FAQ, 문의 방법
 - [간호대학생·간호사 대외활동](${SITE_ORIGIN}/events): 봉사·서포터즈·공모전과 학술대회·교육, 모집 기간과 주최자 원문 링크
 - [간호 채용 공고](${SITE_ORIGIN}/jobs): 채용기관, 근무 조건, 접수 마감과 고용24·잡알리오·병원 채용 페이지 원문 링크
-- [사이트맵](${SITE_ORIGIN}/sitemap.xml): 공개 페이지와 행사·채용 상세 주소
+- [사이트맵](${SITE_ORIGIN}/sitemap.xml): 공개 페이지, 행사 유형별 페이지와 행사·채용 상세 주소
 - [이용약관](${SITE_ORIGIN}/terms): 서비스 이용 조건, 행사·채용 정보의 성격, 권리침해 게시물의 신고·삭제 절차
 - [개인정보 처리방침](${SITE_ORIGIN}/privacy): 처리하는 개인정보, 처리위탁과 국외 이전, 정보주체의 권리와 개인정보 보호책임자
 
-## 정보 출처와 확인 방법
+${eventTypes.length > 0 ? `## 행사 유형
+듀잇은 행사를 아래 유형으로 나눕니다. 유형별 페이지에서 모집 중인 행사를 모아 볼 수 있습니다.
+${eventTypes.map((type) => `- [${type.name}](${SITE_ORIGIN}${eventTypeHref(type.code)})${type.description ? `: ${type.description}` : ""}`).join("\n")}
+
+` : ""}## 정보 출처와 확인 방법
 ${INFORMATION_POLICIES.map(({ label, text }) => `- ${label}: ${text}`).join("\n")}
 - 듀잇은 서비스 기능과 이용 안내의 원출처입니다. 개별 행사와 채용 조건의 원출처는 해당 주최자와 채용기관입니다.
 - 행사·채용 정보는 변경될 수 있습니다. 상세 페이지와 연결된 원문에서 최신 내용을 확인해 주세요.

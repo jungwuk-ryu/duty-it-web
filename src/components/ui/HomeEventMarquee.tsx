@@ -2,7 +2,6 @@ import EventLink from "@/src/components/events/EventLink";
 import { Marquee } from "@/src/components/ui/3d-testimonails";
 import EventThumbnail from "@/src/components/ui/EventThumbnail";
 import { Event } from "@/src/lib/schemas/event";
-import { EventTypeLabel } from "@/src/lib/schemas/event-type";
 
 const KST_DATE_FORMATTER = new Intl.DateTimeFormat("ko-KR", {
     timeZone: "Asia/Seoul",
@@ -73,7 +72,7 @@ function EventTickerCard({ event }: { event: Event }) {
             <div className="flex min-h-[6.5rem] flex-col gap-2 p-3">
                 <p className="line-clamp-2 text-sm font-bold leading-5 text-foreground">{event.title}</p>
                 <div className="mt-auto flex items-center justify-between gap-2 text-xs">
-                    <span className="truncate font-semibold text-brand">{EventTypeLabel[event.eventType]}</span>
+                    <span className="truncate font-semibold text-brand">{event.eventTypeName}</span>
                     <EventDate startAt={event.startAt} recruitmentEndAt={event.recruitmentEndAt} />
                 </div>
                 <p className="truncate text-xs text-muted-foreground">{event.host.name}</p>

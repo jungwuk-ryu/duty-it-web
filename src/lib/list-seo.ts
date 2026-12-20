@@ -5,8 +5,8 @@ import { getPageMetadata, SITE_ORIGIN } from "./seo";
 export const EVENTS_PAGE_HEADING = "간호대학생·간호사 대외활동";
 export const EVENTS_PAGE_DESCRIPTION = "간호대학생 대외활동과 간호사 참여 행사를 찾아보세요. 봉사·서포터즈·공모전부터 학술대회·교육까지, 주최기관과 모집 기간을 확인하고 관심 활동을 북마크하세요.";
 
-export function getEventsListMetadata(params: EventSearchParams) {
-  const filters = getEventFilters(params);
+export function getEventsListMetadata(params: EventSearchParams, knownTypes?: ReadonlySet<string>) {
+  const filters = getEventFilters(params, knownTypes);
   const query = getEventsSearchParams(filters, getCursor(params));
   const url = `${SITE_ORIGIN}/events${query.size ? `?${query}` : ""}`;
   const index = !filters.searchKeyword && filters.hostId == null && filters.types.length === 0

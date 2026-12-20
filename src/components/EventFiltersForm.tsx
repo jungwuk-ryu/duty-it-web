@@ -16,7 +16,6 @@ import {
     DropdownMenuTrigger,
 } from "@/src/components/ui/dropdown-menu";
 import type { EventFilters, EventSortField, EventStatusFilter } from "@/src/lib/event-query";
-import type { EventType } from "@/src/lib/schemas/event-type";
 import { SearchField, useFilter } from "@heroui/react";
 import { ChevronDown, ListFilter, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
@@ -36,8 +35,8 @@ type Props = {
     sortOptions: readonly Option<EventSortField>[];
     statusGroup: EventStatusFilter;
     statusOptions: readonly Option<EventStatusFilter>[];
-    typeOptions: readonly Option<EventType>[];
-    types: EventType[];
+    typeOptions: readonly Option<string>[];
+    types: string[];
 };
 
 type HostOption = {
@@ -83,7 +82,7 @@ export default function EventFiltersForm({
         }, historyMode);
     };
 
-    const toggleType = (type: EventType) => {
+    const toggleType = (type: string) => {
         updateFilters({
             types: types.includes(type)
                 ? types.filter((currentType) => currentType !== type)
@@ -217,14 +216,14 @@ type FilterMenuProps = {
     isHostsLoading: boolean;
     selectedField: EventSortField;
     selectedStatusGroup: EventStatusFilter;
-    selectedTypes: EventType[];
+    selectedTypes: string[];
     setHostId: (hostId: number | null) => void;
     setSelectedField: (field: EventSortField) => void;
     setSelectedStatusGroup: (status: EventStatusFilter) => void;
     sortOptions: readonly Option<EventSortField>[];
     statusOptions: readonly Option<EventStatusFilter>[];
-    toggleType: (type: EventType) => void;
-    typeOptions: readonly Option<EventType>[];
+    toggleType: (type: string) => void;
+    typeOptions: readonly Option<string>[];
 };
 
 function FilterMenu({

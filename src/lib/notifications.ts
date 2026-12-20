@@ -1,14 +1,19 @@
 import { z } from "zod";
-import { EventTypeSchema, EventTypeLabel } from "./schemas/event-type";
+import { isEventTypeCode } from "./event-types";
+import { EventTypeFieldsSchema, resolveEventType } from "./schemas/event-type";
 
 export const NotificationIdSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 export const NotificationPathIdSchema = z.string().regex(/^[1-9]\d*$/).transform(Number).pipe(NotificationIdSchema);
-// Inputs must reject unknown types rather than using the display schema's ETC fallback.
-export const SubscriptionEventTypeSchema = EventTypeSchema.unwrap();
+// A type code from DuIt's list (GET /api/v1/event-types); DuIt rejects a code it does not list.
+export const EventTypeCodeSchema = z.string().refine(isEventTypeCode);
 export const EVENT_SUBSCRIPTION_TYPES = ["EVENT_TYPE", "EVENT_KEYWORD", "EVENT_HOST"] as const;
+// GET /api/event-types: DuIt's current types in display order.
+export const EventTypeOptionsSchema = z.object({
+    types: z.array(z.object({ code: EventTypeCodeSchema, name: z.string().min(1) })),
+});
 
 export const EventSubscriptionInputSchema = z.discriminatedUnion("type", [
-    z.object({ type: z.literal("EVENT_TYPE"), eventType: SubscriptionEventTypeSchema }).strict(),
+    z.object({ type: z.literal("EVENT_TYPE"), eventTypeCode: EventTypeCodeSchema }).strict(),
     z.object({ type: z.literal("EVENT_KEYWORD"), keyword: z.string().trim().min(1).max(50) }).strict(),
     z.object({ type: z.literal("EVENT_HOST"), hostId: NotificationIdSchema }).strict(),
 ]);
@@ -16,21 +21,28 @@ export type EventSubscriptionInput = z.infer<typeof EventSubscriptionInputSchema
 
 const subscriptionBase = { id: NotificationIdSchema, createdAt: z.string() };
 const targetSummary = z.object({ id: NotificationIdSchema, name: z.string() });
-export const SubscriptionSchema = z.discriminatedUnion("type", [
-    z.object({ ...subscriptionBase, type: z.literal("EVENT_TYPE"), eventType: SubscriptionEventTypeSchema }),
+const SubscriptionFieldsSchema = z.discriminatedUnion("type", [
+    z.object({ ...subscriptionBase, type: z.literal("EVENT_TYPE"), ...EventTypeFieldsSchema }),
     z.object({ ...subscriptionBase, type: z.literal("EVENT_KEYWORD"), keyword: z.string() }),
     z.object({ ...subscriptionBase, type: z.literal("EVENT_HOST"), host: targetSummary }),
     z.object({ ...subscriptionBase, type: z.literal("JOB_KEYWORD"), keyword: z.string() }),
     z.object({ ...subscriptionBase, type: z.literal("JOB_COMPANY"), company: targetSummary.extend({ name: z.string().nullable() }) }),
 ]);
-export const SubscriptionsSchema = z.array(SubscriptionSchema);
+export const SubscriptionSchema = SubscriptionFieldsSchema.transform((subscription) =>
+    subscription.type === "EVENT_TYPE" ? resolveEventType(subscription) : subscription);
+const SUBSCRIPTION_KINDS = new Set<unknown>(SubscriptionFieldsSchema.options.map((option) => option.shape.type.value));
+// DuIt also has subscriptions this site does not manage (volunteer notices and
+// any kind added later); they are left out instead of failing the whole list.
+export const SubscriptionsSchema = z.array(z.unknown())
+    .transform((items) => items.filter((item) => typeof item === "object" && item !== null && SUBSCRIPTION_KINDS.has((item as { type?: unknown }).type)))
+    .pipe(z.array(SubscriptionSchema));
 export type Subscription = z.infer<typeof SubscriptionSchema>;
 export type EventSubscription = Extract<Subscription, { type: typeof EVENT_SUBSCRIPTION_TYPES[number] }>;
 export function isEventSubscription(subscription: Subscription): subscription is EventSubscription {
     return subscription.type === "EVENT_TYPE" || subscription.type === "EVENT_KEYWORD" || subscription.type === "EVENT_HOST";
 }
 export function subscriptionLabel(subscription: EventSubscription) {
-    if (subscription.type === "EVENT_TYPE") return EventTypeLabel[subscription.eventType];
+    if (subscription.type === "EVENT_TYPE") return subscription.eventTypeName;
     if (subscription.type === "EVENT_HOST") return subscription.host.name;
     return subscription.keyword;
 }

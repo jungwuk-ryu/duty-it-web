@@ -3,7 +3,6 @@ import "server-only";
 import { cache } from "react";
 import { fetchEvents } from "@/src/lib/api/events";
 import { fetchJobPostings } from "@/src/lib/api/jobs";
-import { EventTypeLabel } from "@/src/lib/event-labels";
 
 export type HomeEventPreview = {
   id: number;
@@ -46,7 +45,7 @@ export const getHomePreviewData = cache(async (): Promise<HomePreviewData> => {
       id: event.id,
       title: event.title,
       thumbnail: event.thumbnail,
-      eventType: EventTypeLabel[event.eventType],
+      eventType: event.eventTypeName,
       hostName: event.host.name,
       date: event.startAt
         ? dateFormatter.format(event.startAt)

@@ -44,7 +44,7 @@ export default function EventDetail({
         <EventPoster src={event.thumbnail} title={event.title} heroTarget={variant === "panel" ? event.id : undefined} />
         <div className={styles.information}>
           <div className={styles.heading}>
-            <div className={styles.tags}><CategoryTag category={event.eventType} /><span className={styles.status}>{getEventRecruitmentStatus(event)}</span></div>
+            <div className={styles.tags}><CategoryTag event={event} linked /><span className={styles.status}>{getEventRecruitmentStatus(event)}</span></div>
             {variant === "page" && <EventActions eventId={event.id} title={event.title} hostName={event.host.name} startAt={event.startAt} endAt={event.endAt} initialSaved={event.isBookmarked} />}
           </div>
           <Title id={`event-title-${event.id}`} className={styles.title}>{event.title}</Title>

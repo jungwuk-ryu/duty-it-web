@@ -13,6 +13,8 @@ const event: Event = {
   uri: "https://example.com/events/727",
   thumbnail: "https://api.dutyit.net/uploads/events/poster.webp",
   eventType: "VOLUNTEER",
+  eventTypeCode: "VOLUNTEER",
+  eventTypeName: "봉사",
   eventStatus: "RECRUITING",
   eventStatusGroup: "ACTIVE",
   host: { id: 42, name: "대한의료봉사회", thumbnail: null },
@@ -31,7 +33,7 @@ test("event metadata describes its type, organizer, schedule, and application de
 });
 
 test("events without their own period describe only the application deadline", () => {
-  const description = getEventMetadataDescription({ ...event, eventType: "CONTEST", startAt: null, endAt: null });
+  const description = getEventMetadataDescription({ ...event, eventType: "CONTEST", eventTypeCode: "CONTEST", eventTypeName: "공모전", startAt: null, endAt: null });
 
   assert.doesNotMatch(description, /행사 일시/);
   assert.match(description, /주최\. 신청 마감 2026년 9월 14일 \(월\) 23:59\.$/);
@@ -41,12 +43,11 @@ test("event JSON-LD stays valid without fabricating a required physical location
   const data = getEventPageStructuredData(event);
 
   assert.equal(data["@type"], "BreadcrumbList");
-  assert.deepEqual(data.itemListElement.at(-1), {
-    "@type": "ListItem",
-    position: 3,
-    name: event.title,
-    item: "https://www.dutyit.net/events/727",
-  });
+  // The type level leads to the page that collects the type's events.
+  assert.deepEqual(data.itemListElement.slice(2), [
+    { "@type": "ListItem", position: 3, name: "봉사", item: "https://www.dutyit.net/events/types/volunteer" },
+    { "@type": "ListItem", position: 4, name: event.title, item: "https://www.dutyit.net/events/727" },
+  ]);
   assert.equal(serializeJsonLd(data).includes('"@type":"Event"'), false);
 });
 

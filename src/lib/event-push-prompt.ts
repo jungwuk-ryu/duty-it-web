@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isEventSubscription, SubscriptionEventTypeSchema, type EventSubscriptionInput, type Subscription } from "./notifications";
+import { isEventSubscription, type EventSubscriptionInput, type Subscription } from "./notifications";
 
 export const EVENT_PUSH_PROMPT_KEY = "duit-event-push-prompt:v1";
 export const EVENT_PUSH_PROMPT_SESSION_KEY = "duit-event-push-prompt-session:v1";
@@ -25,11 +25,12 @@ export function isEventPushPage(pathname: string) {
     return /^\/events(?:\/[1-9]\d*)?\/?$/.test(pathname);
 }
 
-// Only first-time subscribers get defaults. A retry can finish a partially saved opt-in.
-export function newEventSubscriptionInputs(subscriptions: Subscription[], resumeAllTypes = false): EventSubscriptionInput[] {
+// Only first-time subscribers get defaults: every type DuIt lists now
+// (`typeCodes`). A retry can finish a partially saved opt-in.
+export function newEventSubscriptionInputs(subscriptions: Subscription[], typeCodes: readonly string[], resumeAllTypes = false): EventSubscriptionInput[] {
     const events = subscriptions.filter(isEventSubscription);
     if (events.length > 0 && !resumeAllTypes) return [];
-    const saved = new Set(events.flatMap((item) => item.type === "EVENT_TYPE" ? [item.eventType] : []));
-    return SubscriptionEventTypeSchema.options.filter((eventType) => !saved.has(eventType))
-        .map((eventType) => ({ type: "EVENT_TYPE", eventType }));
+    const saved = new Set(events.flatMap((item) => item.type === "EVENT_TYPE" ? [item.eventTypeCode] : []));
+    return [...new Set(typeCodes)].filter((eventTypeCode) => !saved.has(eventTypeCode))
+        .map((eventTypeCode) => ({ type: "EVENT_TYPE", eventTypeCode }));
 }

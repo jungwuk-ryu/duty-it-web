@@ -4,9 +4,10 @@
 
 ## 사이트맵
 
-`/sitemap.xml`은 색인 파일이며 `/sitemap-static-0.xml`, `/sitemap-events-0.xml`, `/sitemap-jobs-0.xml` 등을 가리킨다. 각 파일은 URL 50,000개 또는 압축 전 UTF-8 50MB에 도달하기 전에 분할한다. 공개 파일을 루트 경로에 두기 위해 Next.js rewrite를 사용한다. JSX가 없는 XML 응답은 `route.ts`에서 생성한다.
+`/sitemap.xml`은 색인 파일이며 `/sitemap-static-0.xml`, `/sitemap-types-0.xml`, `/sitemap-events-0.xml`, `/sitemap-jobs-0.xml` 등을 가리킨다. 각 파일은 URL 50,000개 또는 압축 전 UTF-8 50MB에 도달하기 전에 분할한다. 공개 파일을 루트 경로에 두기 위해 Next.js rewrite를 사용한다. JSX가 없는 XML 응답은 `route.ts`에서 생성한다.
 
 - 정적 URL: 홈, 행사 목록, 채용 목록, 듀잇 소개(`/about`).
+- 행사 유형: 듀잇 서버의 유형 목록 중 공개 행사(`ACTIVE`·`FINISHED`)가 하나 이상 있는 유형의 페이지. 행사 수집 결과에서 판정하므로 별도 요청이 없다.
 - 행사: 공개 `ACTIVE`와 `FINISHED`를 각각 마지막 커서까지 조회한다. 종료 행사는 기록으로 보존하고, 승인 대기 행사는 제외한다. 실제 포스터가 있으면 이미지 URL도 제공한다.
 - 채용: 활성 상태이며 한국 시간 기준 접수 마감이 지나지 않은 상세 URL만 포함한다. 목록과 구조화 데이터에도 같은 마감 판정을 사용한다.
 - 중복 ID·URL은 제거한다. 커서 누락·반복·진행 중단, 응답 형식 오류, 요청 실패는 전체 생성 실패다. 임의의 100페이지 제한은 없다.
@@ -23,11 +24,13 @@ Google은 `priority`와 `changefreq`를 사용하지 않는다. 정확한 변경
 | 페이지 | canonical / 색인 정책 |
 | --- | --- |
 | `/events`, `/jobs` | 각 목록 자체 URL, 색인 허용 |
+| `/events/types/{유형}` | 자체 URL, 공개 행사가 있으면 색인 허용, 없으면 `noindex, follow` |
+| 대문자·밑줄 등 다른 표기의 유형 주소 | 소문자·하이픈 대표 주소로 영구 리다이렉트(308) |
 | 기본 정렬의 `?cursor=...` | 커서를 유지한 자체 URL, 색인 허용 |
 | 검색어·주최·종류·지역·고용 형태·마감·종료 행사·다른 정렬 | 유효한 조건을 정규화한 자체 URL, `noindex, follow` |
 | `view=list`, 기본값, 알 수 없는 파라미터 | 대표 URL에서 표시 옵션·불필요한 파라미터 제거 |
 | 잘못된 커서 | 첫 페이지의 정상 URL로 임시 리다이렉트 |
-| 없는 행사·채용, 승인 대기 행사 | 404 |
+| 없는 행사·채용, 승인 대기 행사, 서버 목록에 없는 유형 | 404 |
 | 마감 채용 상세 | 정보는 200으로 보존, `noindex, follow`, 마감 표시, 지원 버튼과 JobPosting 제거 |
 | 로그인·행사 제보·개인 북마크 | 색인 제외, 사이트맵 제외 |
 
@@ -39,7 +42,7 @@ Google은 `priority`와 `changefreq`를 사용하지 않는다. 정확한 변경
 
 ## 구조화 데이터와 메타데이터
 
-행사·채용 상세에는 BreadcrumbList를, 홈에는 WebSite를 제공한다. 각 페이지의 제목·설명·canonical·OG·Twitter를 일치시킨다. 루트 canonical이 다른 페이지에 홈 주소를 상속하지 않도록 홈에서만 홈 canonical을 지정한다. [Google 사이트 이름](https://developers.google.com/search/docs/appearance/site-names)
+행사·채용 상세에는 BreadcrumbList를, 홈에는 WebSite를 제공한다. 행사 상세의 BreadcrumbList는 `듀잇 › 대외활동·행사 › 유형 › 행사`이며 유형 단계는 그 유형 페이지를 가리킨다. 각 페이지의 제목·설명·canonical·OG·Twitter를 일치시킨다. 루트 canonical이 다른 페이지에 홈 주소를 상속하지 않도록 홈에서만 홈 canonical을 지정한다. [Google 사이트 이름](https://developers.google.com/search/docs/appearance/site-names)
 
 JobPosting은 원문 게시일(`postedAt`), 실제 채용기관, 직종, 직무 본문, 근무예정지와 지원 링크가 확인된 공고에서만 출력한다. `createdAt`은 듀잇 수집 시각이므로 원문 게시일로 쓰지 않는다. `expiresAt`은 정렬용 자정 값이므로 날짜형 마감은 한국 시간 23:59:59까지로 해석하고, 채용 시 마감·상시 공고의 마감일을 만들지 않는다. 본문에 표시하는 자격·근무시간·경력·학력·급여·복리후생·지원 정보를 HTML 설명에 포함한다. 직종 코드 접미사를 제목에서 제거하며, 본사 주소를 근무지로 대체하거나 연간 환산 급여를 실제 제시 급여로 표시하지 않는다. 외부 고용24로 이동하므로 `directApply`는 false다. [Google JobPosting 가이드](https://developers.google.com/search/docs/appearance/structured-data/job-posting)
 
@@ -83,7 +86,7 @@ npm run seo:notify-jobs -- --type URL_DELETED --url https://www.dutyit.net/jobs/
 
 `src/lib/site-info.ts`의 서비스 정보를 소개 페이지, JSON-LD, `/llms.txt`가 함께 사용한다. FAQ 질문·답변도 같은 배열에서 렌더링해 화면과 구조화 데이터가 달라지지 않게 한다. 루트 `Organization`의 식별자는 `https://www.dutyit.net/#organization`으로 고정하고 홈 `WebSite.publisher`와 소개 페이지가 이를 참조한다. 공식 앱 링크는 현재 웹에서 제공하는 App Store·Google Play 주소만 사용한다.
 
-`/llms.txt`는 `text/plain; charset=utf-8`로 제공하는 보조 안내서다. 듀잇은 서비스 기능·이용 안내의 원출처이며, 개별 행사·채용 조건의 원출처는 주최자와 채용기관임을 구분한다. 수시로 달라지는 공고 전문이나 확인하지 못한 갱신 주기는 넣지 않는다.
+`/llms.txt`는 `text/plain; charset=utf-8`로 제공하는 보조 안내서다. 공개 행사가 있는 행사 유형의 정의와 유형 페이지 주소를 사이트맵과 같은 기준으로 담는다. 요청마다 만들고 CDN이 5분간 보관한다. 서버를 읽지 못한 채 만든 내용은 1분만 보관한다. 듀잇은 서비스 기능·이용 안내의 원출처이며, 개별 행사·채용 조건의 원출처는 주최자와 채용기관임을 구분한다. 수시로 달라지는 공고 전문이나 확인하지 못한 갱신 주기는 넣지 않는다.
 
 2026-09-29 확인한 Google 문서에 따르면 FAQ 리치 결과는 2026-05-07부터 중단됐으며, `llms.txt`는 Google 검색 노출·순위에 영향을 주지 않는다. FAQPage는 실제 문답을 표현하는 용도이고, `llms.txt`는 이를 이용하는 다른 시스템을 위한 안내다. AI 인용이나 순위 상승의 보장 조건으로 취급하지 않는다. [Google 변경 기록](https://developers.google.com/search/updates#june-2026), [Google AI 기능 안내](https://developers.google.com/search/docs/appearance/ai-features)
 
@@ -105,11 +108,25 @@ npm run seo:audit -- --base-url http://localhost:3000 --output /path/to/local-se
 
 이번 기준선과 후속 측정 방법은 [2026-09-29 SEO 점검](seo-audit-2026-09-29.md), 콘텐츠 후보는 [질문 백로그](../content/backlog.md)에 기록한다.
 
+## 행사 유형
+
+행사 유형은 듀잇 서버가 관리한다(`GET /api/v1/event-types`). 관리자가 유형을 추가하면 웹 배포 없이 유형 페이지·필터·제보 폼·구독 목록에 나타난다.
+
+- 캐시: 서버 인스턴스마다 서버 목록을 메모리에 5분간 둔다. 5분이 지나면 화면은 기존 목록으로 바로 그리고, 뒤에서 ETag로 다시 묻는다(바뀌지 않았으면 304). Next 데이터 캐시는 쓰지 않는다. 200 응답만 남기는 탓에 서버를 롤백한 뒤에도 새 목록과 새 필터를 계속 쓰기 때문이다.
+- 장애: 서버를 읽지 못하면 마지막으로 읽은 목록이나 기본 11개 유형으로 그리고 30초 뒤 다시 묻는다. 이때 목록에 없는 유형 주소는 404 대신 오류(5xx)로 응답해 검색엔진이 나중에 다시 확인하도록 한다. 403은 방화벽 거절로 보고 장애처럼 다룬다.
+- 목록 API가 없는 서버: 배포 전이나 롤백 후의 서버는 로그인 없는 요청에 401·404·405·410으로 답한다. 이 서버에는 기본 11개 유형만 있으므로 그 목록을 실제 목록으로 쓰고, 행사 목록의 유형 필터도 그 서버가 읽는 옛 `types`로 보낸다. 서버 목록을 읽은 동안에는 정확히 고른 유형만 나오는 `typeCodes`를 쓴다. 웹은 5분 안에 롤백을 알아차리므로 재배포가 필요 없다.
+
+유형마다 하나의 대표 페이지 `/events/types/{유형}`을 둔다. 주소는 유형 코드를 소문자로 바꾸고 밑줄을 하이픈으로 바꾼 것이다(`CONTINUING_EDUCATION` → `continuing-education`). 다른 표기는 대표 주소로 영구 리다이렉트한다. 한 단계 경로 `/events/{단어}`는 행사 상세 모달이 가로채므로 유형 페이지는 두 단계 경로를 쓰고, 유형 목록만 보여 주는 `/events/types` 페이지는 만들지 않는다.
+
+페이지는 서버 HTML로 유형 이름(H1), 서버가 정한 유형 정의, 모집 중인 행사 최대 24개, 모집 중인 행사가 4개 미만이면 최근 마친 행사, 조건 검색과 다른 유형 링크를 보여 준다. 제목은 `간호 {유형} 일정·모집 | 듀잇`이고(기타는 `기타 간호 행사`), 설명은 유형 정의로 시작한다. JSON-LD는 CollectionPage, DefinedTerm(듀잇 행사 유형 DefinedTermSet의 한 항목), 화면의 행사와 같은 ItemList, BreadcrumbList를 하나의 `@graph`로 출력한다. 공개 행사가 없는 유형은 내용이 없으므로 `noindex, follow`로 두고 사이트맵에서도 뺀다.
+
+`/events?types=…` 필터 화면은 기존 정책대로 `noindex, follow`와 자체 canonical을 유지한다. noindex 페이지의 canonical을 다른 주소로 돌리면 신호가 충돌하므로 유형 페이지로 canonical 처리하지 않는다. 대표 목록의 유형 안내, 행사 카드·상세의 유형 표시, 홈의 단일 유형 묶음이 유형 페이지로 연결한다. 유형 페이지의 알림 버튼은 누르는 즉시 상태가 바뀌고, 서버가 거절하면 되돌린 뒤 이유를 보여 준다. 버튼 이름은 상태와 관계없이 `새 {유형} 알림`이고 켜짐 여부는 `aria-pressed`와 채운 모양으로 나타낸다.
+
 ## 대외활동 키워드 운영
 
 `/events`를 간호 분야 대외활동 검색의 대표 페이지로 사용한다. 제목은 `간호대학생·간호사 대외활동 | 봉사·서포터즈·공모전 | 듀잇`이며 H1과 첫 설명에도 대상과 콘텐츠 범위를 명시한다. 홈은 대외활동과 채용을 함께 안내하고, 홈 버튼·주요 메뉴·소개 FAQ에서 `/events`로 연결한다. 봉사·서포터즈·공모전 선택 가이드는 실제 모집요강을 확인하도록 안내하며 참가 자격이나 활동 혜택을 추정하지 않는다.
 
-필터·검색 화면은 기존의 `noindex, follow`와 자체 canonical을 유지한다. 키워드별 별도 복제 페이지나 자동 연도별 URL은 만들지 않는다. History API로 검색·필터를 바꿀 때 서버와 동일한 메타데이터 함수로 제목·설명·OG·Twitter·canonical·robots를 갱신한다. `seo:audit`는 대표 페이지의 H1·제목·가이드·유형 링크 및 검색·필터 2개 표본의 noindex도 검사한다.
+필터·검색 화면은 기존의 `noindex, follow`와 자체 canonical을 유지한다. 키워드별 별도 복제 페이지나 자동 연도별 URL은 만들지 않는다. 서버가 관리하는 행사 유형마다 하나씩 두는 유형 페이지는 예외이며 위 절을 따른다. History API로 검색·필터를 바꿀 때 서버와 동일한 메타데이터 함수로 제목·설명·OG·Twitter·canonical·robots를 갱신한다. `seo:audit`는 대표 페이지의 H1·제목·가이드·유형 페이지 링크, 검색·필터 2개 표본의 noindex, 유형 주소의 대표 주소 리다이렉트, 사이트맵의 유형 페이지 1개(구조화 데이터와 다른 유형 링크), llms.txt의 유형 목록도 검사한다.
 
 배포 후 Search Console과 네이버에서 `대외활동`, `간호대학생 대외활동`, `간호학과 대외활동`, `간호사 대외활동`을 구분해 `/events`의 노출·클릭·CTR·평균 순위를 비교한다. 봉사·서포터즈·공모전 관련 검색어도 별도로 분류한다. 이들은 최적화 대상이며 검색량·상위 노출을 확인했다는 뜻이 아니다. 첫 점검은 배포 후 14일, 기간 비교는 집계 지연과 요일 구성을 고려한다.
 
