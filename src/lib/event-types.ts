@@ -43,6 +43,30 @@ export function compactEventTypeName(name: string): string {
     return COMPACT_NAMES[name] ?? name;
 }
 
+// Type pages live at /events/types/<slug>. Codes never contain "-" and slugs
+// never contain "_", so the mapping is one-to-one, and a code never changes
+// after DuIt creates it, so a type's address stays stable when it is renamed.
+export function eventTypeSlug(code: string): string {
+    return code.toLowerCase().replace(/_/g, "-");
+}
+
+// The code an address names, and whether the address is the type's own one
+// (a link written as /events/types/CONTINUING_EDUCATION redirects to it).
+export function parseEventTypeSlug(slug: string): { code: string; canonical: boolean } | null {
+    const code = slug.trim().toUpperCase().replace(/-/g, "_");
+    return isEventTypeCode(code) ? { code, canonical: slug === eventTypeSlug(code) } : null;
+}
+
+export function eventTypeHref(code: string): string {
+    return `/events/types/${eventTypeSlug(code)}`;
+}
+
+// The page heading and title for a type: "간호 봉사", but "기타 간호 행사"
+// for the catch-all type.
+export function eventTypeHeading(type: EventTypeOption): string {
+    return type.code === "ETC" ? `${type.name} 간호 행사` : `간호 ${type.name}`;
+}
+
 // Type filters from a URL or request: well-formed codes only, each once, in a
 // stable order so equal filters have one address. With `known`, codes DuIt
 // does not list are dropped.

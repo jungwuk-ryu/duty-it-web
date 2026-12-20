@@ -14,8 +14,8 @@ test("XML responses reject partial API success, recover, exclude closed/pending 
     const url = new URL(String(input), "https://api.example.test");
     if (url.pathname.includes("/v2/events")) {
       return Response.json(page(url.searchParams.get("statusGroup") === "FINISHED"
-        ? [{ ...event, id: 12, eventStatus: "FINISHED", eventStatusGroup: "FINISHED" }]
-        : [event, { ...event, id: 13, eventStatus: "PENDING", eventStatusGroup: "PENDING" }]));
+        ? [{ ...event, id: 12, eventStatus: "FINISHED", eventStatusGroup: "FINISHED", eventType: "TRAINING", eventTypeCode: "INTERNSHIP", eventTypeName: "인턴십·수련" }]
+        : [event, { ...event, id: 13, eventStatus: "PENDING", eventStatusGroup: "PENDING", eventType: "VOLUNTEER" }]));
     }
     assert.ok(url.pathname.includes("/v1/job-postings"));
     if (url.searchParams.has("cursor")) {
@@ -43,6 +43,13 @@ test("XML responses reject partial API success, recover, exclude closed/pending 
   assert.match(jobs, /<lastmod>2020-01-31T15:00:00.000Z<\/lastmod>/);
   const events = await (await getSitemapResponse("events-0")).text();
   assert.match(events, /\/events\/12<\/loc>/);
+  // Types of public events get their page listed, a type DuIt added included;
+  // a type only a pending event has does not.
+  const types = await (await getSitemapResponse("types-0")).text();
+  assert.deepEqual([...types.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]), [
+    "https://www.dutyit.net/events/types/conference",
+    "https://www.dutyit.net/events/types/internship",
+  ]);
   assert.doesNotMatch(events, /\/events\/13<\/loc>|lastmod/);
   assert.equal((await getSitemapResponse("jobs-999")).status, 404);
   assert.equal((await getSitemapResponse("invalid")).status, 404);

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { compactEventTypeName, type EventTypeOption } from "@/src/lib/event-types";
+import { compactEventTypeName, eventTypeHref, type EventTypeOption } from "@/src/lib/event-types";
 
 // Featured types with their own short invitation; every other type DuIt lists
 // follows as a plain link, so a type DuIt adds appears here without a release.
@@ -30,7 +30,7 @@ export default function EventCategoryExplore({ types }: { types: readonly EventT
                 <ul className="mt-5 grid grid-cols-2 gap-x-5 border-t border-border lg:grid-cols-4 lg:gap-x-8">
                     {featured.map((type) => (
                         <li key={type.code} className="min-w-0 border-b border-border">
-                            <Link href={`/events?types=${type.code}`} prefetch={false}
+                            <Link href={eventTypeHref(type.code)} prefetch={false}
                                 className="group block py-5 focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-4">
                                 <span className="flex items-center justify-between gap-2 text-base font-bold text-foreground group-hover:text-brand">
                                     {compactEventTypeName(type.name)}<ArrowUpRight size={17} aria-hidden />
@@ -46,7 +46,7 @@ export default function EventCategoryExplore({ types }: { types: readonly EventT
                     <ul className="flex flex-wrap gap-2">
                         {others.map((type) => (
                             <li key={type.code}>
-                                <Link href={`/events?types=${type.code}`} prefetch={false}
+                                <Link href={eventTypeHref(type.code)} prefetch={false}
                                     className="inline-flex h-9 items-center rounded-full border border-border px-3.5 text-sm font-medium text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2">
                                     {type.name}
                                 </Link>

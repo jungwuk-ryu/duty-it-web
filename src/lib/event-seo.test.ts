@@ -43,12 +43,11 @@ test("event JSON-LD stays valid without fabricating a required physical location
   const data = getEventPageStructuredData(event);
 
   assert.equal(data["@type"], "BreadcrumbList");
-  assert.deepEqual(data.itemListElement.at(-1), {
-    "@type": "ListItem",
-    position: 3,
-    name: event.title,
-    item: "https://www.dutyit.net/events/727",
-  });
+  // The type level leads to the page that collects the type's events.
+  assert.deepEqual(data.itemListElement.slice(2), [
+    { "@type": "ListItem", position: 3, name: "봉사", item: "https://www.dutyit.net/events/types/volunteer" },
+    { "@type": "ListItem", position: 4, name: event.title, item: "https://www.dutyit.net/events/727" },
+  ]);
   assert.equal(serializeJsonLd(data).includes('"@type":"Event"'), false);
 });
 

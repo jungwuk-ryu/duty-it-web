@@ -11,6 +11,7 @@ beforeEach(() => {
 });
 afterEach(() => mock.restoreAll());
 
+const event = { id: 11, title: "행사", startAt: "2026-09-01T09:00:00", endAt: null, recruitmentStartAt: null, recruitmentEndAt: null, uri: "https://example.com", thumbnail: null, eventType: "CONFERENCE", eventTypeCode: "CONFERENCE", eventTypeName: "컨퍼런스/학술대회", eventStatus: "RECRUITING", eventStatusGroup: "ACTIVE", host: { id: 1, name: "주최", thumbnail: null }, viewCount: 0, isBookmarked: false };
 const page = (content: unknown[]) => ({ content, pageInfo: { hasNext: false, nextCursor: null, pageSize: content.length } });
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -41,4 +42,25 @@ test("type filters use the parameter DuIt reads: exact codes with DuIt's list, t
     { typeCodes: "TRAINING", types: null },
     { typeCodes: null, types: "TRAINING" },
   ]);
+});
+
+test("types count as having public events when an open or a finished event has them", async (t) => {
+  let fail = false;
+  t.mock.method(globalThis, "fetch", async (input: string) => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/v1/event-types")) return Response.json([{ code: "CONFERENCE", name: "컨퍼런스/학술대회", displayOrder: 10 }]);
+    if (fail) return Response.json({}, { status: 503 });
+    // Either filter: the catalog state of the test above carries over.
+    const code = url.searchParams.get("typeCodes") ?? url.searchParams.get("types");
+    const finished = url.searchParams.get("statusGroup") === "FINISHED";
+    assert.equal(url.searchParams.get("size"), "1");
+    const has = code === "CONFERENCE" ? !finished : code === "INTERNSHIP" ? finished : false;
+    return Response.json(page(has ? [{ ...event, eventTypeCode: code }] : []));
+  });
+  t.mock.method(console, "error", () => {});
+  const { fetchTypesWithPublicEvents } = await import("./events.ts");
+
+  assert.deepEqual([...await fetchTypesWithPublicEvents(["CONFERENCE", "INTERNSHIP", "WEBINAR"])].sort(), ["CONFERENCE", "INTERNSHIP"]);
+  fail = true;
+  await assert.rejects(fetchTypesWithPublicEvents(["CONFERENCE"]));
 });

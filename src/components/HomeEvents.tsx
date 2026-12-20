@@ -6,6 +6,7 @@ import { fetchEvents } from "@/src/lib/api/events";
 import HomeEventCollection from "@/src/components/home/HomeEventCollection";
 import { HOME_EVENT_GROUPS, type HomeEventGroup } from "@/src/components/home/home-event-groups";
 import styles from "@/src/components/home/home.module.css";
+import { eventTypeHref } from "@/src/lib/event-types";
 
 export default function HomeEvents() {
   return (
@@ -30,7 +31,9 @@ async function HomeEventsContent() {
   const groups: HomeEventGroup[] = await Promise.all(HOME_EVENT_GROUPS.map(async (group) => {
     const params = new URLSearchParams({ field: "CREATED_AT", statusGroup: "ACTIVE" });
     if (group.types.length > 0) params.set("types", group.types.join(","));
-    const base = { id: group.id, label: group.label, href: `/events?${params.toString()}` };
+    // A one-type group opens that type's page.
+    const href = group.types.length === 1 ? eventTypeHref(group.types[0]) : `/events?${params.toString()}`;
+    const base = { id: group.id, label: group.label, href };
     try {
       const { content } = await fetchEvents({ field: "CREATED_AT", statusGroup: "ACTIVE", size: 4, types: [...group.types] });
       return { ...base, events: content };
