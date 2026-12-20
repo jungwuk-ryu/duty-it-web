@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import SubmitEventForm from "@/src/components/SubmitEventForm";
+import { getEventTypeCatalog } from "@/src/lib/api/event-types";
 
 export const metadata: Metadata = {
     robots: { index: false, follow: true },
@@ -11,11 +12,12 @@ export const metadata: Metadata = {
     },
 };
 
-export default function SubmitEventPage() {
+export default async function SubmitEventPage() {
+    const { types } = await getEventTypeCatalog();
     return (
         <section className="px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
             <div className="mx-auto w-full max-w-3xl">
-                <SubmitEventForm />
+                <SubmitEventForm eventTypes={types.map(({ code, name }) => ({ code, name }))} />
             </div>
         </section>
     );

@@ -2,7 +2,7 @@ import "server-only";
 
 import { EVENT_SORT_FIELDS, type EventSortField, type EventStatusFilter } from "@/src/lib/event-query";
 import { EventResponse, EventsResponseSchema } from "../schemas/events-response";
-import { EventType } from "../schemas/event-type";
+import { getEventTypeCatalog } from "./event-types";
 
 export { EVENT_SORT_FIELDS };
 export type { EventSortField };
@@ -14,7 +14,8 @@ type FetchOptions = {
     searchKeyword?: string | null;
     size?: number;
     statusGroup?: EventStatusFilter;
-    types?: EventType[];
+    // Exact type codes from DuIt's list.
+    types?: readonly string[];
 }
 
 const API_BASE = process.env.API_BASE!;
@@ -50,7 +51,13 @@ export async function fetchEvents(opts: FetchOptions = {}, request?: { cache: "n
     });
     if (cursor != null) params.set("cursor", `${cursor}`);
     if (hostId != null) params.set("hostId", `${hostId}`);
-    if (types.length > 0) params.set("types", types.join(","));
+    if (types.length > 0) {
+        // `typeCodes` matches exactly. A DuIt server without the type list
+        // reads only the older `types`, which on a current server also
+        // returns the types DuIt added in place of the named original type.
+        const { source } = await getEventTypeCatalog();
+        params.set(source === "duit" ? "typeCodes" : "types", types.join(","));
+    }
     if (searchKeyword != null && searchKeyword.trim() !== "") {
         params.set("searchKeyword", searchKeyword.trim());
     }

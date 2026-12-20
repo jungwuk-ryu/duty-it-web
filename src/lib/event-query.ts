@@ -1,4 +1,4 @@
-import type { EventType } from "@/src/lib/schemas/event-type";
+import { normalizeEventTypeCodes } from "@/src/lib/event-types";
 
 export const EVENT_SORT_FIELDS = [
     "CREATED_AT",
@@ -22,7 +22,8 @@ export type EventFilters = {
     hostId: number | null;
     searchKeyword: string;
     statusGroup: EventStatusFilter;
-    types: EventType[];
+    // Type codes from DuIt's list (GET /api/v1/event-types), sorted.
+    types: string[];
 };
 
 export type EventPageRequest = EventFilters & {
@@ -40,20 +41,6 @@ export type EventSearchParams = {
     hostId?: string | string[] | null;
 };
 
-export const EVENT_TYPE_OPTIONS = [
-    "CONFERENCE",
-    "SEMINAR",
-    "WEBINAR",
-    "WORKSHOP",
-    "CONTEST",
-    "CONTINUING_EDUCATION",
-    "EDUCATION",
-    "VOLUNTEER",
-    "TRAINING",
-    "SUPPORTERS",
-    "ETC",
-] as const satisfies readonly EventType[];
-
 export const SORT_OPTIONS = [
     { value: "CREATED_AT", label: "최신 등록순" },
     { value: "START_DATE", label: "시작 임박순" },
@@ -62,27 +49,27 @@ export const SORT_OPTIONS = [
 ] as const satisfies readonly { value: EventSortField; label: string }[];
 
 const EVENT_SORT_FIELD_SET = new Set<string>(EVENT_SORT_FIELDS);
-const EVENT_TYPE_SET = new Set<string>(EVENT_TYPE_OPTIONS);
 const PUBLIC_STATUS_GROUP_SET = new Set<string>(PUBLIC_STATUS_GROUP_OPTIONS);
 
-export function getEventFilters(searchParams: EventSearchParams): EventFilters {
+// `knownTypes`: DuIt's current type codes; a code it does not list is dropped.
+export function getEventFilters(searchParams: EventSearchParams, knownTypes?: ReadonlySet<string>): EventFilters {
     return {
         field: getEventSortField(searchParams),
         hostId: getHostId(searchParams),
         searchKeyword: getSearchKeyword(searchParams),
         statusGroup: getStatusGroup(searchParams),
-        types: getEventTypes(searchParams),
+        types: getEventTypes(searchParams, knownTypes),
     };
 }
 
-export function getEventPageRequest(searchParams: EventSearchParams): EventPageRequest {
+export function getEventPageRequest(searchParams: EventSearchParams, knownTypes?: ReadonlySet<string>): EventPageRequest {
     return {
-        ...getEventFilters(searchParams),
+        ...getEventFilters(searchParams, knownTypes),
         cursor: getCursor(searchParams),
     };
 }
 
-export function getEventPageRequestFromUrlSearchParams(searchParams: URLSearchParams): EventPageRequest {
+export function getEventPageRequestFromUrlSearchParams(searchParams: URLSearchParams, knownTypes?: ReadonlySet<string>): EventPageRequest {
     const params: EventSearchParams = {};
 
     for (const key of ["cursor", "field", "q", "searchKeyword", "statusGroup", "types", "hostId"] as const) {
@@ -94,7 +81,7 @@ export function getEventPageRequestFromUrlSearchParams(searchParams: URLSearchPa
         }
     }
 
-    return getEventPageRequest(params);
+    return getEventPageRequest(params, knownTypes);
 }
 
 export function getCursor(searchParams: EventSearchParams): string | null {
@@ -123,7 +110,7 @@ export function getEventsSearchParams(filters: EventFilters, cursor: string | nu
     if (filters.field !== "CREATED_AT") params.set("field", filters.field);
     if (filters.searchKeyword !== "") params.set("q", filters.searchKeyword);
     if (filters.statusGroup !== "ACTIVE") params.set("statusGroup", filters.statusGroup);
-    if (filters.types.length > 0) params.set("types", filters.types.join(","));
+    if (filters.types.length > 0) params.set("types", normalizeEventTypeCodes(filters.types).join(","));
     if (filters.hostId != null) params.set("hostId", `${filters.hostId}`);
     if (cursor != null) params.set("cursor", cursor);
     return params;
@@ -154,13 +141,8 @@ function getStatusGroup(searchParams: EventSearchParams): EventStatusFilter {
         : "ACTIVE";
 }
 
-function getEventTypes(searchParams: EventSearchParams): EventType[] {
-    const values = getValues(searchParams.types)
-        .flatMap((value) => value.split(","))
-        .map((value) => value.trim())
-        .filter((value) => EVENT_TYPE_SET.has(value)) as EventType[];
-    const selected = new Set(values);
-    return EVENT_TYPE_OPTIONS.filter((type) => selected.has(type));
+function getEventTypes(searchParams: EventSearchParams, knownTypes?: ReadonlySet<string>): string[] {
+    return normalizeEventTypeCodes(getValues(searchParams.types).flatMap((value) => value.split(",")), knownTypes);
 }
 
 function getFirstValue(value: string | string[] | null | undefined): string | null {

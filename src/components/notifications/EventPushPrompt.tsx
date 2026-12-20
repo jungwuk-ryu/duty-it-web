@@ -5,8 +5,8 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, Check, LoaderCircle, X } from "lucide-react";
-import { getCurrentUserId, responseJson, sessionFetch, useAuth } from "@/src/lib/auth/client";
-import { SubscriptionSchema, SubscriptionsSchema } from "@/src/lib/notifications";
+import { getCurrentUserId, responseJson, SessionRequestError, sessionFetch, useAuth } from "@/src/lib/auth/client";
+import { EventTypeOptionsSchema, SubscriptionSchema, SubscriptionsSchema } from "@/src/lib/notifications";
 import { browserPushAvailability, enableBrowserPush, readBrowserPushRecord } from "@/src/lib/notifications/push";
 import { PUSH_CHANGE_EVENT, PUSH_STORAGE_KEY } from "@/src/lib/web-push";
 import {
@@ -123,15 +123,25 @@ function EventPushOffer({ userId, container }: { userId: number | null; containe
             }
             if (getCurrentUserId() !== userId) throw new Error("로그인 상태가 변경되었어요. 다시 확인해 주세요.");
             savePreference({ ...readPreference(), pendingSetupUserId: userId });
-            const subscriptions = SubscriptionsSchema.parse(await responseJson(await sessionFetch("/api/subscriptions")));
+            const [subscriptions, eventTypes] = await Promise.all([
+                sessionFetch("/api/subscriptions").then(responseJson).then((body) => SubscriptionsSchema.parse(body)),
+                fetch("/api/event-types").then(responseJson).then((body) => EventTypeOptionsSchema.parse(body).types),
+            ]);
             if (getCurrentUserId() !== userId) throw new Error("로그인 상태가 변경되었어요. 다시 확인해 주세요.");
-            const inputs = newEventSubscriptionInputs(subscriptions, readPreference().pendingAllUserId === userId);
+            const inputs = newEventSubscriptionInputs(subscriptions, eventTypes.map((type) => type.code), readPreference().pendingAllUserId === userId);
             if (inputs.length > 0) savePreference({ ...readPreference(), pendingAllUserId: userId });
             for (const input of inputs) {
                 if (getCurrentUserId() !== userId) throw new Error("로그인 상태가 변경되었어요. 다시 확인해 주세요.");
-                SubscriptionSchema.parse(await responseJson(await sessionFetch("/api/subscriptions", {
-                    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input),
-                })));
+                try {
+                    SubscriptionSchema.parse(await responseJson(await sessionFetch("/api/subscriptions", {
+                        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input),
+                    })));
+                } catch (caught) {
+                    // DuIt refuses a type deleted since the list was read, or
+                    // one already subscribed elsewhere; the other types still count.
+                    if (caught instanceof SessionRequestError && caught.status === 400) continue;
+                    throw caught;
+                }
             }
             if (getCurrentUserId() !== userId) return;
             savePreference({ ...readPreference(), pendingAllUserId: null, pendingSetupUserId: null });

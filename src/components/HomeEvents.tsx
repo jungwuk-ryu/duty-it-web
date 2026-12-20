@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { fetchEvents } from "@/src/lib/api/events";
 import HomeEventCollection from "@/src/components/home/HomeEventCollection";
@@ -34,6 +35,8 @@ async function HomeEventsContent() {
       const { content } = await fetchEvents({ field: "CREATED_AT", statusGroup: "ACTIVE", size: 4, types: [...group.types] });
       return { ...base, events: content };
     } catch (error) {
+      // Next's signal that the page renders per request is not a failure.
+      unstable_rethrow(error);
       console.error("Failed to load home event group", { group: group.id, message: error instanceof Error ? error.message : "Unknown error" });
       return { ...base, events: null };
     }

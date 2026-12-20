@@ -46,7 +46,7 @@ export default function EventCollectionCard({ event, position, summary, priority
       <div className={styles.body}>
         <div className={styles.meta}>
           <span className={styles.position} aria-label={`게시물 속 ${position}번째 행사`}>{String(position).padStart(2, "0")}</span>
-          <CategoryTag category={event.eventType} />
+          <CategoryTag event={event} />
           <span className={styles.status}>{getEventRecruitmentStatus(event)}</span>
         </div>
         <h2 id={titleId} className={styles.title}><EventLink eventId={event.id} onClick={openDetail}>{event.title}</EventLink></h2>

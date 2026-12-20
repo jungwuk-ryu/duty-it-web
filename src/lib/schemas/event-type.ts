@@ -1,31 +1,24 @@
 import { z } from "zod";
+import { fallbackEventTypeName } from "../event-types";
 
-export const EventTypeSchema = z.enum([
-    "CONFERENCE",
-    "SEMINAR",
-    "WEBINAR",
-    "WORKSHOP",
-    "CONTEST",
-    "CONTINUING_EDUCATION",
-    "EDUCATION",
-    "VOLUNTEER",
-    "TRAINING",
-    "SUPPORTERS",
-    "ETC",
-  ]).catch("ETC");
+// An event's type as DuIt sends it. `eventType` is one of the eleven original
+// types (for old apps, a type DuIt added later appears as the original type it
+// stands in for); `eventTypeCode` and `eventTypeName` name the actual type.
+// A DuIt server older than the type catalog sends only `eventType`.
+export const EventTypeFieldsSchema = {
+    eventType: z.string().catch("ETC"),
+    eventTypeCode: z.string().nullish(),
+    eventTypeName: z.string().nullish(),
+};
 
-  export type EventType = z.infer<typeof EventTypeSchema>;
-  
-  export const EventTypeLabel: Record<EventType, string> = {
-    CONFERENCE: "컨퍼런스/학술대회",
-    SEMINAR: "세미나",
-    WEBINAR: "웨비나",
-    WORKSHOP: "워크숍",
-    CONTEST: "콘테스트",
-    CONTINUING_EDUCATION: "보수교육",
-    EDUCATION: "교육",
-    VOLUNTEER: "봉사",
-    TRAINING: "연수",
-    SUPPORTERS: "서포터즈",
-    ETC: "기타",
-  };
+export type EventTypeFields = {
+    eventType: string;
+    eventTypeCode?: string | null;
+    eventTypeName?: string | null;
+};
+
+// The actual code and DuIt's name, falling back to the original type.
+export function resolveEventType<T extends EventTypeFields>({ eventTypeCode, eventTypeName, ...rest }: T) {
+    const code = eventTypeCode?.trim() || rest.eventType;
+    return { ...rest, eventTypeCode: code, eventTypeName: eventTypeName?.trim() || fallbackEventTypeName(code) };
+}

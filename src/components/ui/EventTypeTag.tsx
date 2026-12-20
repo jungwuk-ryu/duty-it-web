@@ -1,18 +1,22 @@
-import { EventTypeLabel } from "@/src/lib/event-labels";
-import type { EventType } from "@/src/lib/schemas/event-type";
+import type { Event } from "@/src/lib/schemas/event";
 import { cn } from "@/src/lib/utils";
 
-export default function CategoryTag({category} : CategoryTagProps) {
-    const color: string = CATEGORY_STYLE[category];
+type Props = {
+    event: Pick<Event, "eventType" | "eventTypeName">;
+};
 
-    return (
-        <span className={cn("inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-2.5 text-xs font-semibold", color)}>
-            {EventTypeLabel[category]}
-        </span>
+// DuIt's name for the type. A type DuIt added later takes the color of the
+// original type it stands in for (`eventType`).
+export default function CategoryTag({ event }: Props) {
+    const className = cn(
+        "inline-flex h-8 max-w-full shrink-0 items-center whitespace-nowrap rounded-full px-2.5 text-xs font-semibold",
+        CATEGORY_STYLE[event.eventType] ?? NEUTRAL_STYLE,
     );
+    return <span className={className}><span className="truncate">{event.eventTypeName}</span></span>;
 }
 
-const CATEGORY_STYLE = {
+const NEUTRAL_STYLE = "bg-muted text-foreground";
+const CATEGORY_STYLE: Readonly<Record<string, string>> = {
     CONFERENCE: "bg-category-conference/10 text-category-conference",
     SEMINAR: "bg-category-seminar/10 text-category-seminar",
     WORKSHOP: "bg-category-workshop/10 text-category-workshop",
@@ -23,9 +27,5 @@ const CATEGORY_STYLE = {
     VOLUNTEER: "bg-category-volunteer/10 text-category-volunteer",
     TRAINING: "bg-category-training/10 text-category-training",
     SUPPORTERS: "bg-category-supporters/10 text-category-supporters",
-    ETC: "bg-muted text-foreground",
-  } satisfies Record<EventType, string>;
-
-type CategoryTagProps = {
-    category: EventType
-}
+    ETC: NEUTRAL_STYLE,
+};

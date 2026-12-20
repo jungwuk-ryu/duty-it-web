@@ -18,10 +18,9 @@ import {
 import type { Event } from "@/src/lib/schemas/event";
 import type { EventResponse } from "@/src/lib/schemas/events-response";
 import type { EventStatusFilter } from "@/src/lib/event-query";
-import type { EventType } from "@/src/lib/schemas/event-type";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { type MouseEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type MouseEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { usePathname, useSearchParams } from "next/navigation";
 import { EVENTS_PAGE_HEADING, getEventsListMetadata } from "@/src/lib/list-seo";
@@ -36,7 +35,10 @@ type Props = {
     referenceDate: string;
     sortOptions: readonly Option<EventSortField>[];
     statusOptions: readonly Option<EventStatusFilter>[];
-    typeOptions: readonly Option<EventType>[];
+    typeOptions: readonly Option<string>[];
+    // false while DuIt's type list cannot be read: filters then keep every
+    // well-formed type code, as the server-rendered page does.
+    typeOptionsListed: boolean;
 };
 
 type HistoryMode = "none" | "push" | "replace";
@@ -64,6 +66,7 @@ export default function EventsResults({
     sortOptions,
     statusOptions,
     typeOptions,
+    typeOptionsListed,
 }: Props) {
     const searchParams = useSearchParams();
     const pathname = usePathname();
@@ -220,11 +223,15 @@ export default function EventsResults({
         return () => controller.abort();
     }, [isListView]);
 
+    const knownTypes = useMemo(
+        () => typeOptionsListed ? new Set(typeOptions.map((option) => option.value)) : undefined,
+        [typeOptions, typeOptionsListed],
+    );
     useEffect(() => {
         const handlePopState = () => {
             if (window.location.pathname !== "/events") return;
             const params = new URLSearchParams(window.location.search);
-            const nextRequest = getEventPageRequestFromUrlSearchParams(params);
+            const nextRequest = getEventPageRequestFromUrlSearchParams(params, knownTypes);
             const shouldScrollToEventList = nextRequest.cursor !== requestRef.current.cursor;
             setPreviousRequests([]);
             void loadPage(nextRequest, "none", false, shouldScrollToEventList);
@@ -232,7 +239,7 @@ export default function EventsResults({
 
         window.addEventListener("popstate", handlePopState);
         return () => window.removeEventListener("popstate", handlePopState);
-    }, [loadPage]);
+    }, [knownTypes, loadPage]);
 
     const handleExplore = (nextRequest: EventPageRequest) => {
         transitionView(() => {

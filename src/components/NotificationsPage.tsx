@@ -8,8 +8,11 @@ import { Button, buttonVariants } from "./ui/button";
 import BrowserPushSettings from "./notifications/BrowserPushSettings";
 import NotificationInbox from "./notifications/NotificationInbox";
 import EventSubscriptionsSettings from "./notifications/EventSubscriptionsSettings";
+import type { EventTypeOption } from "@/src/lib/event-types";
 
-export default function NotificationsPage({ tab, unread, hostId }: { tab: "inbox" | "subscriptions"; unread: boolean; hostId?: number }) {
+export default function NotificationsPage({ tab, unread, hostId, eventTypes }: {
+    tab: "inbox" | "subscriptions"; unread: boolean; hostId?: number; eventTypes: readonly EventTypeOption[];
+}) {
     const auth = useAuth();
     const { unreadCount } = useNotifications();
     const returnTo = tab === "subscriptions" ? "/notifications?tab=subscriptions" + (hostId ? "&hostId=" + hostId : "") : "/notifications";
@@ -27,7 +30,7 @@ export default function NotificationsPage({ tab, unread, hostId }: { tab: "inbox
         </nav>
         {auth.user ? <div key={auth.user.id}>
                 <BrowserPushSettings userId={auth.user.id} />
-                {tab === "subscriptions" ? <EventSubscriptionsSettings initialHostId={hostId} /> : <>
+                {tab === "subscriptions" ? <EventSubscriptionsSettings initialHostId={hostId} eventTypes={eventTypes} /> : <>
                     <nav aria-label="알림 읽음 상태" className="mb-5 flex gap-2">
                         <Link href="/notifications" aria-current={!unread ? "page" : undefined} className={buttonVariants({ variant: !unread ? "secondary" : "ghost", size: "sm" })}>전체</Link>
                         <Link href="/notifications?unread=true" aria-current={unread ? "page" : undefined} className={buttonVariants({ variant: unread ? "secondary" : "ghost", size: "sm" })}>안 읽은 알림</Link>

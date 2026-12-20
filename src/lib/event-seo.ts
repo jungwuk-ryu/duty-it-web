@@ -1,4 +1,4 @@
-import { EventStatusLabel, EventTypeLabel } from "./event-labels";
+import { EventStatusLabel } from "./event-labels";
 import { formatEventDateTime, formatEventPeriod } from "./event-detail";
 import type { Event } from "./schemas/event";
 import { isHttpUrl } from "./url";
@@ -15,11 +15,11 @@ export function getEventMetadataDescription(event: Event): string {
     ? `신청 마감 ${formatEventDateTime(event.recruitmentEndAt)}`
     : "신청 일정은 주최 페이지에서 확인";
 
-  return `${event.title} · ${EventTypeLabel[event.eventType]} · ${EventStatusLabel[event.eventStatus]} · ${event.host.name} 주최.${schedule} ${deadline}.`;
+  return `${event.title} · ${event.eventTypeName} · ${EventStatusLabel[event.eventStatus]} · ${event.host.name} 주최.${schedule} ${deadline}.`;
 }
 
 export function getEventKeywords(event: Event): string[] {
-  return [event.title, event.host.name, EventTypeLabel[event.eventType], EventStatusLabel[event.eventStatus], "간호 행사"];
+  return [event.title, event.host.name, event.eventTypeName, EventStatusLabel[event.eventStatus], "간호 행사"];
 }
 
 export function getEventSocialImage(event: Event): string {

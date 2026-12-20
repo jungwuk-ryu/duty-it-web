@@ -5,7 +5,6 @@ import {
     fetchEvents,
 } from "@/src/lib/api/events";
 import {
-    EVENT_TYPE_OPTIONS,
     PUBLIC_STATUS_GROUP_OPTIONS,
     SORT_OPTIONS,
     getCursor,
@@ -15,7 +14,8 @@ import {
     type EventFilters,
     type EventSearchParams,
 } from "@/src/lib/event-query";
-import { EventStatusGroupLabel, EventTypeLabel } from "@/src/lib/event-labels";
+import { EventStatusGroupLabel } from "@/src/lib/event-labels";
+import { getEventTypeCatalog } from "@/src/lib/api/event-types";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getEventsListMetadata } from "@/src/lib/list-seo";
@@ -28,13 +28,14 @@ const FILTER_STATUS_GROUP_OPTIONS = PUBLIC_STATUS_GROUP_OPTIONS.filter((value) =
 type Props = { searchParams: Promise<EventSearchParams> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-    return getEventsListMetadata(await searchParams);
+    const [params, catalog] = await Promise.all([searchParams, getEventTypeCatalog()]);
+    return getEventsListMetadata(params, knownTypeCodes(catalog));
 }
 
 export default async function EventsPage({ searchParams }: Props) {
-    const resolvedSearchParams = await searchParams;
+    const [resolvedSearchParams, catalog] = await Promise.all([searchParams, getEventTypeCatalog()]);
     const cursor = getCursor(resolvedSearchParams);
-    const filters = getEventFilters(resolvedSearchParams);
+    const filters = getEventFilters(resolvedSearchParams, knownTypeCodes(catalog));
     const events = await fetchEventsSafely(filters, cursor);
     if (events == null) redirect(getEventsHref(filters, null));
 
@@ -47,7 +48,7 @@ export default async function EventsPage({ searchParams }: Props) {
         <div className={eventStyles.page}>
             <EventsResults
                 key={`${isEventListView(resolvedSearchParams)}:${getEventsHref(initialRequest, initialRequest.cursor)}`}
-                categoryExplore={<EventCategoryExplore />}
+                categoryExplore={<EventCategoryExplore types={catalog.types} />}
                 initialData={events}
                 initialIsListView={isEventListView(resolvedSearchParams)}
                 initialRequest={initialRequest}
@@ -57,10 +58,17 @@ export default async function EventsPage({ searchParams }: Props) {
                     value,
                     label: EventStatusGroupLabel[value],
                 }))}
-                typeOptions={EVENT_TYPE_OPTIONS.map((value) => ({ value, label: EventTypeLabel[value] }))}
+                typeOptions={catalog.types.map((type) => ({ value: type.code, label: type.name }))}
+                typeOptionsListed={catalog.live}
             />
         </div>
     );
+}
+
+// While DuIt's list cannot be read, a filter keeps every well-formed code
+// rather than dropping a type the fallback list does not have.
+function knownTypeCodes(catalog: Awaited<ReturnType<typeof getEventTypeCatalog>>): ReadonlySet<string> | undefined {
+    return catalog.live ? new Set(catalog.types.map((type) => type.code)) : undefined;
 }
 
 async function fetchEventsSafely(filters: EventFilters, cursor: string | null): Promise<Awaited<ReturnType<typeof fetchEvents>> | null> {

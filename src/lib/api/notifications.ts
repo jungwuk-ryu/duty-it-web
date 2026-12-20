@@ -23,10 +23,19 @@ export async function fetchEventSubscriptions(accessToken: string) {
     const response = await upstreamFetch("/v1/subscriptions", accessToken);
     return SubscriptionsSchema.parse(await response.json()).filter(isEventSubscription);
 }
+// A page loaded before event types came from DuIt names the type `eventType`.
+function withTypeCode(body: unknown): unknown {
+    if (typeof body !== "object" || body === null) return body;
+    const { eventType, ...rest } = body as Record<string, unknown>;
+    return rest.type === "EVENT_TYPE" && eventType !== undefined && !("eventTypeCode" in rest) ? { ...rest, eventTypeCode: eventType } : body;
+}
 export async function createEventSubscription(accessToken: string, body: unknown) {
-    const parsed = EventSubscriptionInputSchema.safeParse(body);
+    const parsed = EventSubscriptionInputSchema.safeParse(withTypeCode(body));
     if (!parsed.success) throw new AuthError("구독 조건을 확인해 주세요. 키워드는 1~50자로 입력해 주세요.", 400);
-    const response = await upstreamFetch("/v1/subscriptions", accessToken, "POST", JSON.stringify(parsed.data));
+    // `eventType` repeats the code for a DuIt server older than the type
+    // catalog; a current one reads `eventTypeCode`.
+    const payload = parsed.data.type === "EVENT_TYPE" ? { ...parsed.data, eventType: parsed.data.eventTypeCode } : parsed.data;
+    const response = await upstreamFetch("/v1/subscriptions", accessToken, "POST", JSON.stringify(payload));
     const result = SubscriptionSchema.parse(await response.json());
     if (!isEventSubscription(result)) throw new AuthError("구독 결과를 확인하지 못했어요.", 502);
     return result;

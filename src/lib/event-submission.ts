@@ -1,34 +1,5 @@
+import { isEventTypeCode } from "@/src/lib/event-types";
 import { isHttpUrl } from "@/src/lib/url";
-
-export const EVENT_SUBMISSION_TYPES = [
-    "CONFERENCE",
-    "SEMINAR",
-    "WEBINAR",
-    "WORKSHOP",
-    "CONTEST",
-    "CONTINUING_EDUCATION",
-    "EDUCATION",
-    "VOLUNTEER",
-    "TRAINING",
-    "SUPPORTERS",
-    "ETC",
-] as const;
-
-export type EventSubmissionEventType = (typeof EVENT_SUBMISSION_TYPES)[number];
-
-export const EVENT_SUBMISSION_TYPE_LABEL: Record<EventSubmissionEventType, string> = {
-    CONFERENCE: "컨퍼런스/학술대회",
-    SEMINAR: "세미나",
-    WEBINAR: "웨비나",
-    WORKSHOP: "워크숍",
-    CONTEST: "공모전",
-    CONTINUING_EDUCATION: "보수교육",
-    EDUCATION: "교육",
-    VOLUNTEER: "봉사",
-    TRAINING: "연수",
-    SUPPORTERS: "서포터즈",
-    ETC: "기타",
-};
 
 export const MAX_IMAGE_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_TOTAL_UPLOAD_BYTES = 20 * 1024 * 1024;
@@ -46,9 +17,8 @@ export type EventSubmissionInput = {
     hostName?: string;
 };
 
-export type EventSubmissionPayload = Omit<EventSubmissionInput, "eventType"> & {
-    eventType: EventSubmissionEventType;
-};
+// `eventType` is a type code from DuIt's list (GET /api/v1/event-types).
+export type EventSubmissionPayload = EventSubmissionInput;
 
 export type EventSubmissionField =
     | "title"
@@ -68,10 +38,6 @@ export type EventSubmissionIssues = Partial<Record<EventSubmissionField, string>
 
 const LOCAL_DATE_TIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/;
 
-export function isEventSubmissionEventType(value: string): value is EventSubmissionEventType {
-    return (EVENT_SUBMISSION_TYPES as readonly string[]).includes(value);
-}
-
 export function formatDateTimeForApi(value: string): string {
     if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
         return `${value}:00`;
@@ -86,7 +52,9 @@ export function isValidLocalDateTime(value: string): boolean {
     return !Number.isNaN(Date.parse(value));
 }
 
-export function getEventSubmissionIssues(input: EventSubmissionInput): EventSubmissionIssues {
+// `typeCodes`: DuIt's current list. Without it any well-formed code passes and
+// DuIt decides.
+export function getEventSubmissionIssues(input: EventSubmissionInput, typeCodes?: ReadonlySet<string>): EventSubmissionIssues {
     const issues: EventSubmissionIssues = {};
     const title = input.title.trim();
     const uri = input.uri.trim();
@@ -122,8 +90,11 @@ export function getEventSubmissionIssues(input: EventSubmissionInput): EventSubm
         issues.uri = "http:// 또는 https://로 시작하는 주소를 입력해 주세요.";
     }
 
-    if (!isEventSubmissionEventType(input.eventType)) {
+    if (!isEventTypeCode(input.eventType)) {
         issues.eventType = "행사 유형을 선택해 주세요.";
+    } else if (typeCodes && !typeCodes.has(input.eventType)) {
+        // A page opened before DuIt deleted the type still offers it.
+        issues.eventType = "선택한 행사 유형이 지금은 없어요. 새로고침한 뒤 다시 선택해 주세요.";
     }
 
     const hostId = input.hostId;

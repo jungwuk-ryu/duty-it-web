@@ -1,21 +1,29 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Check, LoaderCircle, Plus, X } from "lucide-react";
 import { z } from "zod";
 import { responseJson, sessionFetch } from "@/src/lib/auth/client";
 import {
-    EventSubscriptionInputSchema, SubscriptionEventTypeSchema, SubscriptionSchema, SubscriptionsSchema,
+    EventSubscriptionInputSchema, SubscriptionSchema, SubscriptionsSchema,
     isEventSubscription, subscriptionLabel, type EventSubscription, type EventSubscriptionInput,
 } from "@/src/lib/notifications";
-import { EventTypeLabel } from "@/src/lib/schemas/event-type";
+import type { EventTypeOption } from "@/src/lib/event-types";
 import { Button } from "../ui/button";
 
 const HostsSchema = z.object({ hosts: z.array(z.object({ id: z.number().int().positive(), name: z.string() })) });
 const inputClass = "h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50";
 
-export default function EventSubscriptionsSettings({ initialHostId }: { initialHostId?: number }) {
+export default function EventSubscriptionsSettings({ initialHostId, eventTypes }: { initialHostId?: number; eventTypes: readonly EventTypeOption[] }) {
     const [subscriptions, setSubscriptions] = useState<EventSubscription[]>([]);
+    // DuIt's list as last confirmed. Queued changes read it when their turn
+    // comes, so a quick second tap acts on the result of the first.
+    const confirmed = useRef<EventSubscription[]>([]);
+    // Type chips show what was tapped at once and settle on DuIt's answer.
+    const [wantedTypes, setWantedTypes] = useState<ReadonlyMap<string, boolean>>(() => new Map());
+    const typeVersions = useRef(new Map<string, number>());
+    const queue = useRef<Promise<unknown>>(Promise.resolve());
+    const queued = useRef(0);
     const [hosts, setHosts] = useState<z.infer<typeof HostsSchema>["hosts"]>([]);
     const [loading, setLoading] = useState(true);
     const [loaded, setLoaded] = useState(false);
@@ -29,10 +37,21 @@ export default function EventSubscriptionsSettings({ initialHostId }: { initialH
     const busy = useRef(false);
     const controller = useRef<AbortController | null>(null);
 
+    const commit = useCallback((update: (current: EventSubscription[]) => EventSubscription[]) => {
+        confirmed.current = update(confirmed.current);
+        setSubscriptions(confirmed.current);
+    }, []);
+    // Changes reach DuIt one at a time, in the order they were made.
+    const enqueue = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
+        queued.current += 1;
+        const next = queue.current.then(task, task).finally(() => { queued.current -= 1; });
+        queue.current = next.catch(() => undefined);
+        return next;
+    }, []);
     const load = useCallback(async (signal?: AbortSignal) => {
         const result = SubscriptionsSchema.parse(await responseJson(await sessionFetch("/api/subscriptions", { signal })));
-        if (!signal?.aborted) { setSubscriptions(result.filter(isEventSubscription)); setLoading(false); setLoaded(true); }
-    }, []);
+        if (!signal?.aborted) { commit(() => result.filter(isEventSubscription)); setLoading(false); setLoaded(true); }
+    }, [commit]);
     const loadHosts = useCallback(async (signal?: AbortSignal) => {
         try {
             const response = await fetch("/api/hosts", { signal });
@@ -44,46 +63,91 @@ export default function EventSubscriptionsSettings({ initialHostId }: { initialH
     useEffect(() => {
         const current = new AbortController();
         controller.current = current;
-        // React state changes only after the asynchronous request settles.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        void load(current.signal).catch(() => {
+        // The first read takes its turn too, so a re-read on focus waits for it.
+        void enqueue(() => load(current.signal)).catch(() => {
             if (!current.signal.aborted) { setLoading(false); setError("구독 목록을 불러오지 못했어요. 다시 시도해 주세요."); }
         });
+        // React state changes only after the asynchronous request settles.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         void loadHosts(current.signal);
+        // The re-read takes its turn like a change, so a change made while it
+        // is under way is not overwritten by the list read before it.
         const resume = () => {
-            if (!busy.current && document.visibilityState === "visible") void load(current.signal).catch(() => undefined);
+            if (!busy.current && queued.current === 0 && document.visibilityState === "visible") {
+                void enqueue(() => load(current.signal)).catch(() => undefined);
+            }
         };
         window.addEventListener("focus", resume);
         return () => { current.abort(); window.removeEventListener("focus", resume); };
-    }, [load, loadHosts]);
+    }, [enqueue, load, loadHosts]);
 
     async function create(input: EventSubscriptionInput) {
         const validated = EventSubscriptionInputSchema.parse(input);
         const result = SubscriptionSchema.parse(await responseJson(await sessionFetch("/api/subscriptions", {
             method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(validated),
         })));
-        if (isEventSubscription(result)) setSubscriptions((previous) => [...previous.filter((item) => item.id !== result.id), result]);
+        if (isEventSubscription(result)) commit((previous) => [...previous.filter((item) => item.id !== result.id), result]);
     }
     async function remove(id: number) {
         await responseJson(await sessionFetch("/api/subscriptions/" + id, { method: "DELETE" }));
-        setSubscriptions((previous) => previous.filter((item) => item.id !== id));
+        commit((previous) => previous.filter((item) => item.id !== id));
+    }
+    // Called in a queued change's own turn, so no other change runs while
+    // DuIt's list replaces the local one.
+    async function recover(caught: unknown) {
+        setError(caught instanceof Error ? caught.message : "구독을 저장하지 못했어요. 다시 시도해 주세요.");
+        await load(controller.current?.signal).catch(() => {
+            if (!controller.current?.signal.aborted) setLoaded(false);
+        });
     }
     async function run(action: () => Promise<void>, success: string) {
         if (busy.current) return;
         busy.current = true;
         setPending(true); setError(null); setMessage("");
-        try { await action(); setMessage(success); }
-        catch (caught) {
-            setError(caught instanceof Error ? caught.message : "구독을 저장하지 못했어요. 다시 시도해 주세요.");
-            await load(controller.current?.signal).catch(() => {
-                if (!controller.current?.signal.aborted) setLoaded(false);
+        try {
+            const saved = await enqueue(async () => {
+                try { await action(); return true; } catch (caught) { await recover(caught); return false; }
             });
+            if (saved) setMessage(success);
         } finally { busy.current = false; setPending(false); }
     }
-    const types = SubscriptionEventTypeSchema.options;
-    const allTypes = types.every((type) => subscriptions.some((item) => item.type === "EVENT_TYPE" && item.eventType === type));
+    // DuIt's types, plus a subscribed type its list does not show right now.
+    const typeChoices = useMemo(() => {
+        const listed = new Set(eventTypes.map((type) => type.code));
+        const extra = subscriptions.flatMap((item) => item.type === "EVENT_TYPE" && !listed.has(item.eventTypeCode)
+            ? [{ code: item.eventTypeCode, name: item.eventTypeName }] : []);
+        return [...eventTypes, ...extra];
+    }, [eventTypes, subscriptions]);
+    const savedTypes = new Set(subscriptions.flatMap((item) => item.type === "EVENT_TYPE" ? [item.eventTypeCode] : []));
+    const typeOn = (code: string) => wantedTypes.get(code) ?? savedTypes.has(code);
+    const allTypes = typeChoices.length > 0 && typeChoices.every((type) => typeOn(type.code));
+    function setTypes(codes: readonly string[], on: boolean, success: string) {
+        const versions = codes.map((code) => [code, (typeVersions.current.get(code) ?? 0) + 1] as const);
+        for (const [code, version] of versions) typeVersions.current.set(code, version);
+        setWantedTypes((current) => new Map([...current, ...codes.map((code) => [code, on] as const)]));
+        setError(null); setMessage("");
+        void enqueue(async () => {
+            try {
+                for (const code of codes) {
+                    const saved = confirmed.current.find((item) => item.type === "EVENT_TYPE" && item.eventTypeCode === code);
+                    if (on && !saved) await create({ type: "EVENT_TYPE", eventTypeCode: code });
+                    if (!on && saved) await remove(saved.id);
+                }
+                setMessage(success);
+            } catch (caught) {
+                await recover(caught);
+            } finally {
+                // A later tap on the same type keeps its own wanted state.
+                const settled = versions.filter(([code, version]) => typeVersions.current.get(code) === version).map(([code]) => code);
+                if (settled.length > 0) {
+                    setWantedTypes((current) => new Map([...current].filter(([code]) => !settled.includes(code))));
+                }
+            }
+        });
+    }
     const disabled = loading || pending || !loaded;
     const listError = !loading && !loaded;
+    const typesDisabled = loading || !loaded;
 
     function addKeyword(event: FormEvent) {
         event.preventDefault();
@@ -93,7 +157,7 @@ export default function EventSubscriptionsSettings({ initialHostId }: { initialH
         }
         void run(async () => { await create({ type: "EVENT_KEYWORD", keyword: trimmed }); setKeyword(""); }, "키워드를 구독했어요.");
     }
-    return <section aria-label="새 행사 구독 설정" aria-busy={pending || loading}>
+    return <section aria-label="새 행사 구독 설정" aria-busy={pending || loading || wantedTypes.size > 0}>
         <p className="mb-6 text-sm leading-6 text-muted-foreground">새 행사가 공개되면 구독 조건에 맞는 소식을 알려드려요. 구독 설정은 듀잇 앱과 함께 적용돼요.</p>
         {loading && <p role="status" className="mb-5 flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle size={16} className="animate-spin motion-reduce:animate-none" aria-hidden />구독을 확인하고 있어요</p>}
         {error && <div role="alert" className="mb-5 flex flex-wrap items-center gap-3"><p className="text-sm text-destructive">{error}</p>
@@ -104,26 +168,19 @@ export default function EventSubscriptionsSettings({ initialHostId }: { initialH
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <h2 id="subscription-types-title" className="text-lg font-bold">관심 있는 행사 유형</h2>
                     <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm font-medium">
-                        <input type="checkbox" checked={allTypes} disabled={disabled || listError} className="size-4 accent-[var(--duit-brand)]"
-                            onChange={() => void run(async () => {
-                                if (allTypes) {
-                                    for (const item of subscriptions) if (item.type === "EVENT_TYPE") await remove(item.id);
-                                } else {
-                                    for (const eventType of types) {
-                                        if (!subscriptions.some((item) => item.type === "EVENT_TYPE" && item.eventType === eventType)) await create({ type: "EVENT_TYPE", eventType });
-                                    }
-                                }
-                            }, allTypes ? "전체 유형 구독을 해제했어요." : "모든 행사 유형을 구독했어요.")} />
+                        <input type="checkbox" checked={allTypes} disabled={typesDisabled || typeChoices.length === 0} className="size-4 accent-[var(--duit-brand)]"
+                            onChange={() => setTypes(typeChoices.map((type) => type.code), !allTypes,
+                                allTypes ? "전체 유형 구독을 해제했어요." : "모든 행사 유형을 구독했어요.")} />
                         모든 행사 유형
                     </label>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                    {types.map((eventType) => {
-                        const saved = subscriptions.find((item) => item.type === "EVENT_TYPE" && item.eventType === eventType);
-                        return <Button key={eventType} type="button" variant={saved ? "default" : "outline"} className="rounded-full"
-                            aria-pressed={Boolean(saved)} disabled={disabled || listError}
-                            onClick={() => void run(() => saved ? remove(saved.id) : create({ type: "EVENT_TYPE", eventType }), saved ? "유형 구독을 해제했어요." : "행사 유형을 구독했어요.")}>
-                            {saved && <Check size={15} aria-hidden />}{EventTypeLabel[eventType]}
+                    {typeChoices.map((type) => {
+                        const on = typeOn(type.code);
+                        return <Button key={type.code} type="button" variant={on ? "default" : "outline"} className="rounded-full"
+                            aria-pressed={on} disabled={typesDisabled}
+                            onClick={() => setTypes([type.code], !on, on ? "유형 구독을 해제했어요." : "행사 유형을 구독했어요.")}>
+                            {on && <Check size={15} aria-hidden />}{type.name}
                         </Button>;
                     })}
                 </div>

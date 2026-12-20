@@ -7,7 +7,10 @@ import {
 } from "./notifications.ts";
 
 const originalBase = process.env.API_BASE;
+// A DuIt server without the type list sends only the legacy value.
 const subscription = { id: 1, type: "EVENT_TYPE", eventType: "VOLUNTEER", createdAt: "2026-10-05T10:00:00" };
+// A current one names the type exactly; `eventType` stays one of the app's eleven values.
+const addedType = { id: 2, type: "EVENT_TYPE", eventType: "TRAINING", eventTypeCode: "INTERNSHIP", eventTypeName: "인턴십·수련", createdAt: "2026-10-05T10:00:00" };
 beforeEach(() => { process.env.API_BASE = "https://api.example.test/api"; });
 afterEach(() => {
     mock.restoreAll();
@@ -53,9 +56,17 @@ test("invalid notification pagination never reaches the upstream API", async () 
 test("event subscription settings preserve job subscriptions and reject deleting one", async () => {
     const spy = mock.method(globalThis, "fetch", async (_input: string, init: RequestInit) => {
         assert.equal(init.method, "GET");
-        return Response.json([subscription, { id: 8, type: "JOB_KEYWORD", keyword: "간호사", createdAt: "2026-10-05T10:00:00" }]);
+        return Response.json([
+            subscription, addedType,
+            { id: 8, type: "JOB_KEYWORD", keyword: "간호사", createdAt: "2026-10-05T10:00:00" },
+            // Kinds this site does not manage are left out, not a failed list.
+            { id: 9, type: "VOLUNTEER_REGION", region: "SEOUL", createdAt: "2026-10-05T10:00:00" },
+        ]);
     });
-    assert.deepEqual(await fetchEventSubscriptions("access"), [subscription]);
+    assert.deepEqual(await fetchEventSubscriptions("access"), [
+        { ...subscription, eventTypeCode: "VOLUNTEER", eventTypeName: "봉사" },
+        addedType,
+    ]);
     await assert.rejects(deleteEventSubscription("access", "8"), (error: unknown) => error instanceof AuthError && error.status === 404);
     assert.equal(spy.mock.callCount(), 2);
 });
@@ -66,14 +77,32 @@ test("subscription creation validates type-specific fields and trims keywords", 
         return Response.json({ id: 3, type: "EVENT_KEYWORD", keyword: "간호 연구", createdAt: "2026-10-05T10:00:00" });
     });
     for (const body of [
-        { type: "EVENT_TYPE", eventType: "UNKNOWN" }, { type: "EVENT_KEYWORD", keyword: " " },
+        { type: "EVENT_TYPE", eventTypeCode: "volunteer" }, { type: "EVENT_TYPE", eventType: "봉사" }, { type: "EVENT_TYPE" },
+        { type: "EVENT_KEYWORD", keyword: " " },
         { type: "EVENT_KEYWORD", keyword: "a".repeat(51) }, { type: "EVENT_HOST", hostId: 0 },
-        { type: "JOB_KEYWORD", keyword: "간호사" }, { type: "EVENT_TYPE", eventType: "VOLUNTEER", hostId: 1 },
+        { type: "JOB_KEYWORD", keyword: "간호사" }, { type: "EVENT_TYPE", eventTypeCode: "VOLUNTEER", hostId: 1 },
     ]) await assert.rejects(createEventSubscription("access", body), AuthError);
     assert.equal(spy.mock.callCount(), 0);
     const created = await createEventSubscription("access", { type: "EVENT_KEYWORD", keyword: " 간호 연구 " });
     assert.equal(created.type, "EVENT_KEYWORD");
     assert.equal(spy.mock.callCount(), 1);
+});
+
+test("type subscriptions send the exact code, repeated as eventType for a server without the type list", async () => {
+    const sent: unknown[] = [];
+    mock.method(globalThis, "fetch", async (_input: string, init: RequestInit) => {
+        const body = JSON.parse(String(init.body));
+        sent.push(body);
+        return Response.json({ ...addedType, eventTypeCode: body.eventTypeCode });
+    });
+    const created = await createEventSubscription("access", { type: "EVENT_TYPE", eventTypeCode: "INTERNSHIP" });
+    assert.equal(created.type === "EVENT_TYPE" && created.eventTypeName, "인턴십·수련");
+    // A page opened before this release still names the type `eventType`.
+    await createEventSubscription("access", { type: "EVENT_TYPE", eventType: "VOLUNTEER" });
+    assert.deepEqual(sent, [
+        { type: "EVENT_TYPE", eventTypeCode: "INTERNSHIP", eventType: "INTERNSHIP" },
+        { type: "EVENT_TYPE", eventTypeCode: "VOLUNTEER", eventType: "VOLUNTEER" },
+    ]);
 });
 
 test("device registration and removal affect only the submitted browser token", async () => {
