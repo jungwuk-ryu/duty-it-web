@@ -53,7 +53,10 @@ test("events name their actual type, with the original value as a fallback for a
 test("a type page describes its type with DuIt's definition and lists exactly the events it shows", () => {
   const type = { code: "VOLUNTEER", name: "봉사", description: "자원봉사자를 모집하는 활동.", displayOrder: 80 };
   assert.equal(getEventTypePageTitle(type), "간호 봉사 일정·모집 | 듀잇");
-  assert.match(getEventTypeMetadataDescription(type), /^자원봉사자를 모집하는 활동\. /);
+  assert.match(getEventTypeMetadataDescription(type), /^자원봉사자를 모집하는 활동\. 간호사·간호대학생을 위한 봉사 일정/);
+  // A definition without a final period still ends before the invitation.
+  assert.match(getEventTypeMetadataDescription({ ...type, description: "수련 프로그램 (인턴십 등)" }), /^수련 프로그램 \(인턴십 등\)\. 간호사·간호대학생을/);
+  assert.match(getEventTypeMetadataDescription({ ...type, description: " " }), /^간호사·간호대학생을 위한 봉사 일정/);
   const data = getEventTypePageStructuredData(type, [{ id: 3, title: "의료봉사" }]);
   const nodes = new Map(data["@graph"].map((node) => [node["@type"], node as Record<string, unknown>]));
   assert.deepEqual([...nodes.keys()], ["CollectionPage", "DefinedTerm", "ItemList", "BreadcrumbList"]);

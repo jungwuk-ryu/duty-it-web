@@ -17,9 +17,13 @@ export function getEventTypePageTitle(type: EventTypeInfo): string {
 }
 
 // DuIt's definition first: it answers "what is this type" in one sentence.
+// A definition an administrator wrote without a final period still ends
+// before the invitation.
 export function getEventTypeMetadataDescription(type: EventTypeInfo): string {
   const invitation = `간호사·간호대학생을 위한 ${type.name} 일정과 주최기관, 신청 기간을 듀잇에서 확인하세요.`;
-  return type.description ? `${type.description} ${invitation}` : invitation;
+  const definition = type.description.trim();
+  if (!definition) return invitation;
+  return `${/[.!?。]$/u.test(definition) ? definition : `${definition}.`} ${invitation}`;
 }
 
 export function getEventTypePageStructuredData(type: EventTypeInfo, events: readonly Pick<Event, "id" | "title">[]) {
