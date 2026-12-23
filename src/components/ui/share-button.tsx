@@ -7,7 +7,12 @@ import { cn } from "@/src/lib/utils";
 import { Button } from "./button";
 
 /** The device's own share sheet, or a copied link where it has none. */
-export function ShareButton({ title, url, className, label = "공유" }: { title: string; url: string; className?: string; label?: string }) {
+export function ShareButton({ title, url, sheetUrl = url, className, label = "공유" }: {
+  title: string; url: string;
+  /** What the share sheet sends, where that is a link that opens the app. */
+  sheetUrl?: string;
+  className?: string; label?: string;
+}) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {
@@ -20,7 +25,7 @@ export function ShareButton({ title, url, className, label = "공유" }: { title
     // On a computer the share sheet has little to offer over a link.
     if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
       try {
-        await navigator.share({ title, url });
+        await navigator.share({ title, url: sheetUrl });
         return;
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") return;

@@ -1,0 +1,27 @@
+.advice { margin: 8px 0 0; color: var(--duit-muted-foreground); font-size: 15px; line-height: 1.7; }
+.fit { position: relative; margin-top: 22px; font-variant-numeric: tabular-nums; }
+.fit ul { position: relative; display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.fit p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 7px; font-size: 14px; line-height: 1.5; }
+.name { font-weight: 700; }
+.name > span { margin-left: 8px; color: var(--duit-muted-foreground); font-size: 13px; font-weight: 400; }
+.verdict { color: var(--duit-muted-foreground); text-align: right; }
+.fit li[data-clash="true"] .verdict, .event p { color: var(--duit-foreground); font-weight: 700; }
+.track { position: relative; display: block; overflow: hidden; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--duit-foreground) 7%, transparent); }
+.track i { position: absolute; inset-block: 0; left: var(--start); width: max(6px, var(--length)); border-radius: 5px; background: var(--shift); }
+.event .track i { left: var(--from); width: max(6px, var(--span)); background: var(--duit-foreground); }
+.fit li[data-clash="false"] .track i { opacity: .38; }
+
+/* The event's hours, run down through every shift */
+.band { position: absolute; top: 34px; bottom: 26px; left: var(--from); width: max(6px, var(--span)); border-inline: 1.5px solid color-mix(in srgb, var(--duit-foreground) 32%, transparent); background: color-mix(in srgb, var(--duit-foreground) 6%, transparent); }
+.fit[data-open="true"] .band { border-right: 0; background: linear-gradient(to right, color-mix(in srgb, var(--duit-foreground) 9%, transparent), transparent); }
+
+.clock { position: relative; display: flex; justify-content: space-between; margin-top: 10px; color: var(--duit-muted-foreground); font-size: 11px; line-height: 16px; }
+.clock span { flex: 0 0 0; display: flex; justify-content: center; white-space: nowrap; }
+.clock span:first-child { justify-content: flex-start; }
+.clock span:last-child { justify-content: flex-end; }
+/* Where the words fill the width, only within each bar */
+@media (max-width: 640px) {
+  .band { display: none; }
+  .fit li:not(.event) .track::after { position: absolute; inset-block: 0; left: var(--from); width: max(6px, var(--span)); border-inline: 1.5px solid color-mix(in srgb, var(--duit-foreground) 55%, transparent); background: color-mix(in srgb, var(--duit-foreground) 16%, transparent); content: ""; }
+}
+.basis { margin: 16px 0 0; color: var(--duit-muted-foreground); font-size: 13px; line-height: 1.65; }

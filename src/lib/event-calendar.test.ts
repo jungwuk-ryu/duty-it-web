@@ -1,51 +1,43 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  createEventCalendarIcs,
-  getEventCalendarFilename,
-  getGoogleCalendarUrl,
-  type EventCalendarInput,
-} from "./event-calendar";
+import { createCalendarIcs, getGoogleCalendarUrl } from "./calendar";
+import { getEventCalendarEntries } from "./event-calendar";
+import { EventDateTimeSchema } from "./schemas/event";
 
-const event: EventCalendarInput = {
-  eventId: 727,
-  title: "간호, 세미나; 실무",
-  hostName: "대한의료봉사회",
-  startAt: new Date("2026-09-18T00:00:00.000Z"),
-  endAt: new Date("2026-09-18T07:00:00.000Z"),
-  eventUrl: "https://www.dutyit.net/events/727",
+const now = new Date("2026-12-24T12:00:00+09:00");
+const at = (time: string | null) => EventDateTimeSchema.parse(time);
+const event = {
+  id: 727, title: "간호, 세미나; 실무", hosts: [{ id: 1, name: "대한의료봉사회", thumbnail: null }, { id: 2, name: "간호협회", thumbnail: null }],
+  startAt: at("2027-01-18T09:00:00"), endAt: at("2027-01-18T16:00:00"), recruitmentEndAt: at("2027-01-13T23:59:00"),
 };
 
-test("calendar files contain the complete event schedule and escaped text", () => {
-  const ics = createEventCalendarIcs(event, new Date("2026-09-09T12:00:00.000Z"));
-  const unfolded = ics.replace(/\r\n /g, "");
+test("a calendar gets the last day to apply and the event itself", () => {
+  const entries = getEventCalendarEntries(event, now);
+  assert.deepEqual(entries.map(({ name, title }) => [name, title]), [["신청 마감", "[신청 마감] 간호, 세미나; 실무"], ["행사", "간호, 세미나; 실무"]]);
 
-  assert.match(unfolded, /DTSTART:20260918T000000Z\r\n/);
-  assert.match(unfolded, /DTEND:20260918T070000Z\r\n/);
-  assert.match(unfolded, /SUMMARY:간호\\, 세미나\\; 실무\r\n/);
-  assert.match(unfolded, /DESCRIPTION:주최: 대한의료봉사회\\n행사 상세:\\nhttps:\/\/www\.dutyit\.net\/events\/727\r\n/);
-  assert.match(unfolded, /URL:https:\/\/www\.dutyit\.net\/events\/727\r\n/);
-  assert.ok(ics.endsWith("END:VCALENDAR\r\n"));
-  assert.ok(ics.split("\r\n").every((line) => new TextEncoder().encode(line).length <= 75));
+  const ics = createCalendarIcs(entries).replace(/\r\n /g, "");
+  assert.match(ics, /DTSTART;VALUE=DATE:20270113\r\n/);
+  assert.match(ics, /DTSTART:20270118T000000Z\r\n/);
+  assert.match(ics, /DTEND:20270118T070000Z\r\n/);
+  assert.match(ics, /SUMMARY:간호\\, 세미나\\; 실무\r\n/);
+  assert.match(ics, /주최: 대한의료봉사회\\, 간호협회/);
+  assert.match(ics, /https:\/\/www\.dutyit\.net\/events\/727/);
 });
 
-test("calendar files default to a one-hour event when an end time is unavailable", () => {
-  const ics = createEventCalendarIcs({ ...event, endAt: null });
-  assert.match(ics, /DTEND:20260918T010000Z\r\n/);
+test("a deadline with a time keeps it", () => {
+  const [deadline] = getEventCalendarEntries({ ...event, recruitmentEndAt: at("2027-01-22T16:00:00") }, now);
+  assert.deepEqual(deadline.start, new Date("2027-01-22T07:00:00Z"));
 });
 
-test("Google Calendar links preserve the schedule, Korea timezone, and event details", () => {
-  const url = new URL(getGoogleCalendarUrl(event));
-
-  assert.equal(url.origin, "https://calendar.google.com");
-  assert.equal(url.searchParams.get("action"), "TEMPLATE");
-  assert.equal(url.searchParams.get("text"), event.title);
-  assert.equal(url.searchParams.get("dates"), "20260918T000000Z/20260918T070000Z");
-  assert.equal(url.searchParams.get("ctz"), "Asia/Seoul");
-  assert.match(url.searchParams.get("details") ?? "", /대한의료봉사회/);
-  assert.match(url.searchParams.get("details") ?? "", /https:\/\/www\.dutyit\.net\/events\/727/);
+test("days without hours are saved as whole days", () => {
+  const [entry] = getEventCalendarEntries({ ...event, recruitmentEndAt: null, startAt: at("2027-01-18T00:00:00"), endAt: at("2027-01-19T23:59:00") }, now);
+  assert.deepEqual([entry.start, entry.end], ["2027-01-18", "2027-01-19"]);
+  const dates = new URL(getGoogleCalendarUrl(entry)).searchParams.get("dates");
+  // The end of whole days is the day after the last.
+  assert.equal(dates, "20270118/20270120");
 });
 
-test("calendar filenames remove characters Windows and macOS cannot save", () => {
-  assert.equal(getEventCalendarFilename('간호: 실무/교육? "2026"'), "간호 실무교육 2026.ics");
+test("what is past is not saved", () => {
+  assert.deepEqual(getEventCalendarEntries(event, new Date("2027-01-14T00:00:00+09:00")).map(({ name }) => name), ["행사"]);
+  assert.deepEqual(getEventCalendarEntries(event, new Date("2027-01-18T10:00:00+09:00")), []);
 });

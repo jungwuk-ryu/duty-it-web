@@ -98,6 +98,11 @@ export function getEventsHref(filters: EventFilters, cursor: string | null): str
     return query ? `/events?${query}` : "/events?view=list";
 }
 
+/** The list of everything one host has open. */
+export function getHostEventsHref(hostId: number): string {
+    return `/events?view=list&hostId=${hostId}`;
+}
+
 export function isEventListView(searchParams: EventSearchParams): boolean {
     return getFirstValue(searchParams.view) === "list"
         || ["cursor", "field", "q", "searchKeyword", "statusGroup", "types", "hostId"].some(

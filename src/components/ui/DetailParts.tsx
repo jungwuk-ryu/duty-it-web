@@ -6,8 +6,11 @@ import { Fold } from "./fold";
 import styles from "./detail.module.css";
 
 /** One answer at the top of a page, leading to the part that tells the rest. */
-export function Tile({ icon: Icon, label, value, note, caution, blank, href, className = "", children }: {
-  icon: LucideIcon; label: string; value: string | null | undefined; note?: string | null; caution?: string | null;
+export function Tile({ icon: Icon, label, value, isCounting, note, caution, blank, href, className = "", children }: {
+  icon: LucideIcon; label: string; value: ReactNode;
+  /** While a deadline draws near. */
+  isCounting?: boolean;
+  note?: string | null; caution?: string | null;
   /** What stands in for a missing value. */
   blank: string; href?: string; className?: string; children?: ReactNode;
 }) {
@@ -15,7 +18,7 @@ export function Tile({ icon: Icon, label, value, note, caution, blank, href, cla
     <div className={`${styles.tile} ${className}`}>
       <dt><Icon size={16} aria-hidden />{label}</dt>
       <dd>
-        {value ? <strong className={styles.value}>{href ? <a href={href}>{value}</a> : value}</strong> : <Blank text={blank} />}
+        {value ? <strong className={styles.value} data-counting={isCounting}>{href ? <a href={href}>{value}</a> : value}</strong> : <Blank text={blank} />}
         {note && <span className={styles.note}>{note}</span>}
         {children}
         {caution && <Caution>{caution}</Caution>}
@@ -34,10 +37,16 @@ export function Caution({ children }: { children: ReactNode }) {
 }
 
 /** A part of the page: what it is about in small print, the answer in a sentence, and then the rest. */
-export function Section({ id, label, headline, children }: { id: string; label: string; headline: string; children?: ReactNode }) {
+export function Section({ id, label, headline, level = 2, children }: {
+  id: string; label: string; headline: string;
+  /** 3 where the page is told in a panel over another one. */
+  level?: 2 | 3;
+  children?: ReactNode;
+}) {
+  const Heading = `h${level}` as const;
   return (
     <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`}><span className={styles.kicker}>{label}</span><span className="sr-only">: </span><span className={styles.headline}>{headline}</span></h2>
+      <Heading id={`${id}-title`} className={styles.sectionHeading}><span className={styles.kicker}>{label}</span><span className="sr-only">: </span><span className={styles.headline}>{headline}</span></Heading>
       {children}
     </section>
   );

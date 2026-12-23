@@ -20,7 +20,7 @@ export function PayComparison({ comparison, readAt }: { comparison: Comparison; 
 
   return (
     <section id="pay" className={styles.section} aria-labelledby="pay-title">
-      <h2 id="pay-title"><span className={styles.kicker}>급여 비교</span><span className="sr-only">: </span><span className={styles.headline}>{scope} 공고 {values.length}건의 {verdict}</span></h2>
+      <h2 id="pay-title" className={styles.sectionHeading}><span className={styles.kicker}>급여 비교</span><span className="sr-only">: </span><span className={styles.headline}>{scope} 공고 {values.length}건의 {verdict}</span></h2>
       <div className={styles.plot} aria-hidden>
         <span className={styles.band} style={{ left: percent(low), right: `calc(100% - ${percent(high)})` }} />
         {values.map((amount, index) => <i key={index} style={{ left: percent(amount) }} />)}
