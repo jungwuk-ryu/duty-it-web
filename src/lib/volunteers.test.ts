@@ -17,7 +17,7 @@ import {
 } from "./volunteer-seo";
 import { findVolunteerType, suitsNurses, VOLUNTEER_TYPES } from "./volunteer-types";
 import {
-  ageText, areaText, getProgramHref, getVolunteerRegion, headcountText, isOnline, programChips, recruitment, scheduleText, timeText, weekdaysText,
+  ageText, areaText, getProgramHref, getVolunteerRegion, headcountText, isOnline, recruitment, scheduleText, timeText, weekdaysText,
 } from "./volunteers";
 
 const now = new Date("2026-12-24T03:00:00Z");
@@ -84,7 +84,6 @@ test("a program is placed by its region, and one done from home is not placed", 
     assert.equal(areaText(program(value)), "비대면");
   }
   assert.equal(getProgramHref(program({ eventId: 1209 })), "/events/1209");
-  assert.deepEqual(programChips(program({ tags: ["ONLINE", "STUDENT_WELCOME"], openSessionCount: 3 })), ["병원·보건 현장", "학생 가능", "1365 봉사", "회차 3개"]);
 });
 
 test("filters are read from an address and written back to it", () => {

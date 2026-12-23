@@ -127,5 +127,4 @@ export const VolunteerPageSchema = z.object({ content: z.array(VolunteerProgramS
 export type VolunteerProgram = z.infer<typeof VolunteerProgramSchema>;
 export type VolunteerSession = z.infer<typeof VolunteerSessionSchema>;
 export type VolunteerDetail = z.infer<typeof VolunteerDetailSchema>;
-export type VolunteerOrganization = z.infer<typeof VolunteerOrganizationSchema>;
 export type VolunteerPage = z.infer<typeof VolunteerPageSchema>;

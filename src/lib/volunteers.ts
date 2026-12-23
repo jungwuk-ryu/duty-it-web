@@ -119,13 +119,3 @@ export function eligibilityText(eligibleFor: VolunteerProgram["eligibleFor"]): s
 export function recordingPortals({ sources }: Pick<VolunteerProgram, "sources">): { name: string; short: string }[] {
   return sources.flatMap((source) => VOLUNTEER_PORTALS[source] ?? []);
 }
-
-/** What a card says of a program besides when and where. */
-export function programChips(program: Pick<VolunteerProgram, "category" | "tags" | "sources" | "openSessionCount">): string[] {
-  return [
-    ...(program.category === "OTHER" ? [] : [VOLUNTEER_CATEGORY_LABELS[program.category]]),
-    ...program.tags.filter((tag) => tag !== "ONLINE").map((tag) => VOLUNTEER_TAG_LABELS[tag]),
-    ...recordingPortals(program).map(({ short }) => `${short} 봉사`),
-    ...(program.openSessionCount > 1 ? [`회차 ${program.openSessionCount}개`] : []),
-  ];
-}
