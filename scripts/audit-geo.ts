@@ -19,12 +19,15 @@ type Row = {
 async function main() {
   const { values } = parseArgs({ options: {
     "base-url": { type: "string", default: SITE_ORIGIN }, output: { type: "string" },
-    "event-id": { type: "string" }, "job-id": { type: "string" },
+    "event-id": { type: "string" }, "job-id": { type: "string" }, "volunteer-id": { type: "string" },
   } });
   const base = parseAuditOrigin(values["base-url"]!);
   const eventId = parseAuditId(values["event-id"], "event-id");
   const jobId = parseAuditId(values["job-id"], "job-id");
-  const paths: string[] = [...GEO_PUBLIC_PATHS, ...(eventId ? [`/events/${eventId}`] : []), ...(jobId ? [`/jobs/${jobId}`] : [])];
+  const volunteerId = parseAuditId(values["volunteer-id"], "volunteer-id");
+  const paths: string[] = [
+    ...GEO_PUBLIC_PATHS, ...(eventId ? [`/events/${eventId}`] : []), ...(jobId ? [`/jobs/${jobId}`] : []), ...(volunteerId ? [`/volunteers/${volunteerId}`] : []),
+  ];
   const rows: Row[] = [];
   const defaultAgent = "DutyitGEOAudit/1.0";
   const startedAt = new Date().toISOString();
@@ -58,7 +61,7 @@ async function main() {
     for (const agent of GEO_AUDIT_AGENTS) {
       const { row, body } = await read(path, agent);
       row.checks.htmlContentType = row.contentType?.includes("text/html") ?? false;
-      const detail = /^\/(?:events|jobs)\/\d+$/.test(path);
+      const detail = /^\/(?:events|jobs|volunteers)\/\d+$/.test(path);
       row.html = inspectGeoHtml(body, {
         path, canonicalOrigin: SITE_ORIGIN, agent, xRobotsTag: row.xRobotsTag,
         requiredTypes: path === "/" ? ["WebSite", "Organization"] : path === "/about" ? ["AboutPage", "FAQPage"] : detail ? ["BreadcrumbList"] : [],
