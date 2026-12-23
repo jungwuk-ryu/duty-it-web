@@ -4,6 +4,8 @@ import { JOB_SOURCE_TYPES } from "../job-source";
 
 // Work24 text can arrive HTML-escaped; decode once before it reaches cards, details, or SEO.
 const OptionalTextSchema = z.string().nullable().optional().transform((value) => decode(value?.trim() ?? "", { scope: "strict" }));
+// A figure that is missing or malformed must not break the page.
+const OptionalNumberSchema = z.number().nullable().catch(null);
 
 export const JobCompanySchema = z.object({
     id: z.number(),
@@ -12,6 +14,8 @@ export const JobCompanySchema = z.object({
     homePg: OptionalTextSchema,
     busiCont: OptionalTextSchema,
     indTpCdNm: OptionalTextSchema,
+    busiSize: OptionalTextSchema,
+    totPsncnt: OptionalNumberSchema,
     updatedAt: OptionalTextSchema,
 });
 
@@ -62,7 +66,9 @@ export const JobPostingSchema = z.object({
     empTpCd: OptionalTextSchema,
     enterTpCd: OptionalTextSchema,
     salTpCd: OptionalTextSchema,
+    empChargerDpt: OptionalTextSchema,
     contactTelno: OptionalTextSchema,
+    chargerFaxNo: OptionalTextSchema,
     // Original Work24 posting date; createdAt is only the DuIt import date.
     postedAt: OptionalTextSchema,
     expiresAt: OptionalTextSchema,

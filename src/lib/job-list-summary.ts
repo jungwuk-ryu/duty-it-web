@@ -1,20 +1,16 @@
 import type { JobPosting } from "./schemas/job";
 import { getJobDday, getJobDeadlineLabel, isJobOpen } from "./jobs";
-
-const REGION_LABELS: Record<string, string> = {
-    서울특별시: "서울", 부산광역시: "부산", 대구광역시: "대구", 인천광역시: "인천",
-    광주광역시: "광주", 대전광역시: "대전", 울산광역시: "울산", 세종특별자치시: "세종",
-    경기도: "경기", 강원도: "강원", 강원특별자치도: "강원", 충청북도: "충북", 충청남도: "충남",
-    전라북도: "전북", 전북특별자치도: "전북", 전라남도: "전남", 경상북도: "경북", 경상남도: "경남", 제주특별자치도: "제주",
-};
+import { getWorkplaces, REGION_LABELS } from "./job-brief/places";
 
 function cleanText(value: string) {
     return value.replace(/\s+/g, " ").trim();
 }
 
 export function getJobLocationSummary(value: string): string {
+    const places = getWorkplaces(value);
+    if (places.length > 0) return `${places[0]} 외 ${places.length - 1}곳`;
     const address = cleanText(value).replace(/^(?:\(\d{5}\)|\d{5})\s*/, "");
-    if (!address) return "근무지 미정";
+    if (!address) return "근무지 미등록";
     const [region, district] = address.split(" ");
     const shortRegion = REGION_LABELS[region]
         ?? (Object.values(REGION_LABELS).includes(region) || /(?:특별시|광역시|자치시|자치도|[시도])$/.test(region) ? region : null);

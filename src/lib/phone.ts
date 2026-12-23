@@ -1,0 +1,21 @@
+/** A number as it was typed, without the zeros that stand for no area code: "0000-1544-0000". */
+export function phoneText(raw: string): string | null {
+  const text = raw.replace(/\s+/g, " ").trim().replace(/^0000-(?=\d)/, "");
+  return /\d/.test(text) ? text : null;
+}
+
+/** The digits a dialer takes, or null when it is no number. */
+export function dialable(phone: string): string | null {
+  const number = phone.replace(/[^0-9+]/g, "");
+  const digits = number.replaceAll("+", "");
+  if (digits.length < 7 || digits.length > 15 || number.lastIndexOf("+") > 0) return null;
+  return number;
+}
+
+/**
+ * Whether it is a local number without its area code, which a mobile phone cannot
+ * reach. "1544-0000" needs none.
+ */
+export function lacksAreaCode(phone: string): boolean {
+  return /^(?!0|1[568])\d{7,8}$/.test(phone.replace(/[^0-9+]/g, ""));
+}
