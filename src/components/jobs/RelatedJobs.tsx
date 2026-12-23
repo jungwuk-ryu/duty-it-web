@@ -1,12 +1,12 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import styles from "@/src/components/ui/related.module.css";
 import { jobEmployerHref } from "@/src/lib/job-employers";
 import { jobsOfEmployer, similarJobs, type MarketJob } from "@/src/lib/job-market";
 import { findJobRegion, jobRegionHref } from "@/src/lib/job-regions";
 import { JOB_TYPES, jobTypeHref } from "@/src/lib/job-types";
-import { JobGrid } from "./JobCard";
-import styles from "./related-jobs.module.css";
+import { JobGrid } from "./JobGrid";
 
 /** Where to go on from one posting: the same employer, the same kind of job, the same region. */
 export function RelatedJobs({ jobs, target, now }: { jobs: readonly MarketJob[]; target: MarketJob; now: Date }) {

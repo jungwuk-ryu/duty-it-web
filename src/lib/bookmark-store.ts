@@ -1,4 +1,4 @@
-import { BookmarkToggleSchema, type BookmarkKind } from "./bookmarks";
+import { BookmarkKindSchema, BookmarkToggleSchema, type BookmarkKind } from "./bookmarks";
 
 type Entry = { saved?: boolean; pending: boolean; error: string | null };
 type Entries = Record<string, Entry>;
@@ -7,6 +7,7 @@ type Cached = Record<string, { saved: boolean; at: number }>;
 const EMPTY: Entries = {};
 const MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 const keyOf = (kind: BookmarkKind, id: number) => `${kind}:${id}`;
+const KEY = new RegExp(`^(?:${BookmarkKindSchema.options.join("|")}):[1-9]\\d*$`);
 
 // Display hints only: no credentials, and never used to authorize a request.
 function readCache(storage: Storage | undefined, key: string): Cached {
@@ -15,7 +16,7 @@ function readCache(storage: Storage | undefined, key: string): Cached {
         if (value?.version !== 1 || !value.entries || typeof value.entries !== "object") return {};
         return Object.fromEntries(Object.entries(value.entries).filter(([id, entry]) => {
             const item = entry as { saved?: unknown; at?: unknown } | null;
-            return /^(events|jobs):[1-9]\d*$/.test(id) && item && typeof item.saved === "boolean"
+            return KEY.test(id) && item && typeof item.saved === "boolean"
                 && typeof item.at === "number" && item.at <= Date.now() && item.at > Date.now() - MAX_AGE;
         })) as Cached;
     } catch { return {}; }

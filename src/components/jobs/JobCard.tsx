@@ -1,21 +1,17 @@
 import Link from "next/link";
 import { BookmarkIconButton } from "@/src/components/ui/bookmark-icon-button";
-import type { JobBrief } from "@/src/lib/job-brief/brief";
-import { getJobCardFacts } from "@/src/lib/job-card";
-import { getJobTitle } from "@/src/lib/jobs";
-import type { JobPosting } from "@/src/lib/schemas/job";
+import styles from "@/src/components/ui/posting-card.module.css";
+import type { JobCardData } from "@/src/lib/schemas/job-card";
 import { ShiftStrip } from "./ShiftTimeline";
-import styles from "./job-card.module.css";
 
 /** A posting in a list: what it pays and when one works stand where the eye compares them. */
-export function JobCard({ job, brief, now, heading: Heading = "h3" }: { job: JobPosting; brief: JobBrief; now?: Date; heading?: "h2" | "h3" }) {
-  const title = getJobTitle(job);
-  const { deadline, pay, hours, shifts, career, contract, place } = getJobCardFacts(job, brief, now);
+export function JobCard({ job, heading: Heading = "h3" }: { job: JobCardData; heading?: "h2" | "h3" }) {
+  const { id, title, employer, isBookmarked, deadline, pay, hours, shifts, career, contract, place } = job;
   return (
     <article className={styles.card}>
-      <Link href={`/jobs/${job.id}`} prefetch={false} className={styles.link}>
+      <Link href={`/jobs/${id}`} prefetch={false} className={styles.link}>
         <p className={styles.deadline} data-counting={deadline.isCounting}><span className="sr-only">접수 마감: </span>{deadline.label}</p>
-        <p className={styles.employer}>{job.company.corpNm || "기관 이름 미등록"}</p>
+        <p className={styles.employer}>{employer}</p>
         <Heading className={styles.title}>{title}</Heading>
         <dl className={styles.facts}>
           {pay || hours ? <>
@@ -28,11 +24,7 @@ export function JobCard({ job, brief, now, heading: Heading = "h3" }: { job: Job
           </div>
         </dl>
       </Link>
-      <BookmarkIconButton kind="jobs" itemId={job.id} title={title} initialSaved={job.isBookmarked} className={styles.bookmark} />
+      <BookmarkIconButton kind="jobs" itemId={id} title={title} initialSaved={isBookmarked} className={styles.bookmark} />
     </article>
   );
-}
-
-export function JobGrid({ jobs, now, heading }: { jobs: readonly { job: JobPosting; brief: JobBrief }[]; now?: Date; heading?: "h2" | "h3" }) {
-  return <ul className={styles.grid}>{jobs.map(({ job, brief }) => <li key={job.id}><JobCard job={job} brief={brief} now={now} heading={heading} /></li>)}</ul>;
 }

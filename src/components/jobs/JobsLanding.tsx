@@ -6,7 +6,7 @@ import { JOB_SORTS, landingHref, type JobSort, type LandingQuery } from "@/src/l
 import { inManwon, SHIFT_KIND_LABELS, type JobsSummary, type MarketJob, type ShiftKind } from "@/src/lib/job-market";
 import { LEAST_LISTED } from "@/src/lib/landing";
 import type { Breadcrumb } from "@/src/lib/seo";
-import { JobGrid } from "./JobCard";
+import { JobGrid } from "./JobGrid";
 
 /** Open postings with something in common: their pay, shifts and employers in numbers, then each of them. */
 export function JobsLanding({ path, breadcrumbs, heading, intro, sentences, summary, filters, query, page, now, before, children }: {

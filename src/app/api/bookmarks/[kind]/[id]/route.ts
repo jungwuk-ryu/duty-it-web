@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse, PRIVATE_HEADERS, requireSameOrigin, requireSession, upstreamFetch } from "@/src/lib/auth/server";
-import { BookmarkIdSchema, BookmarkKindSchema, BookmarkToggleSchema } from "@/src/lib/bookmarks";
+import { BookmarkIdSchema, BookmarkKindSchema, BookmarkToggleSchema, type BookmarkKind } from "@/src/lib/bookmarks";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ kind: string; id: string }> };
+
+const PATHS: Record<BookmarkKind, { item: string; toggle: string }> = {
+    events: { item: "/v2/events", toggle: "/v1/bookmarks" },
+    jobs: { item: "/v1/job-postings", toggle: "/v1/job-bookmarks" },
+    volunteers: { item: "/v1/volunteers", toggle: "/v1/volunteer-bookmarks" },
+};
 
 async function handle(context: Context, toggle: boolean) {
     const params = await context.params;
@@ -11,11 +17,10 @@ async function handle(context: Context, toggle: boolean) {
     const id = BookmarkIdSchema.safeParse(params.id);
     if (!kind.success || !id.success) throw new AuthError("북마크 정보를 확인해 주세요.", 400);
     const session = await requireSession();
-    const path = toggle
-        ? kind.data === "events" ? `/v1/bookmarks/${id.data}` : `/v1/job-bookmarks/${id.data}`
-        : kind.data === "events" ? `/v2/events/${id.data}` : `/v1/job-postings/${id.data}`;
-    const response = await upstreamFetch(path, session.accessToken, toggle ? "POST" : "GET");
-    const result = BookmarkToggleSchema.parse(await response.json());
+    const response = await upstreamFetch(`${PATHS[kind.data][toggle ? "toggle" : "item"]}/${id.data}`, session.accessToken, toggle ? "POST" : "GET");
+    const body = await response.json();
+    // A volunteer program carries it in its summary.
+    const result = BookmarkToggleSchema.parse(kind.data === "volunteers" && !toggle ? body?.summary : body);
     return NextResponse.json(result, { headers: PRIVATE_HEADERS });
 }
 

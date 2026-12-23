@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import JobFiltersForm from "@/src/components/JobFiltersForm";
-import { JobGrid } from "@/src/components/jobs/JobCard";
+import { JobGrid } from "@/src/components/jobs/JobGrid";
 import Breadcrumbs from "@/src/components/ui/Breadcrumbs";
 import { ChipNav } from "@/src/components/ui/Landing";
 import styles from "@/src/components/ui/landing.module.css";
