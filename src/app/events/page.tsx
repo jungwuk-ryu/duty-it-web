@@ -5,6 +5,7 @@ import {
     fetchEvents,
 } from "@/src/lib/api/events";
 import { getEventMarketSoon } from "@/src/lib/api/event-market";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import {
     PUBLIC_STATUS_GROUP_OPTIONS,
     SORT_OPTIONS,
@@ -30,8 +31,8 @@ const FILTER_STATUS_GROUP_OPTIONS = PUBLIC_STATUS_GROUP_OPTIONS.filter((value) =
 type Props = { searchParams: Promise<EventSearchParams> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-    const [params, catalog] = await Promise.all([searchParams, getEventTypeCatalog()]);
-    return getEventsListMetadata(params, knownTypeCodes(catalog));
+    const [params, catalog, image] = await Promise.all([searchParams, getEventTypeCatalog(), loadShareImage("/events")]);
+    return getEventsListMetadata(params, knownTypeCodes(catalog), image);
 }
 
 export default async function EventsPage({ searchParams }: Props) {

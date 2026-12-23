@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { LinkCounts } from "@/src/components/ui/Landing";
 import { VolunteersLanding } from "@/src/components/volunteers/VolunteersLanding";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import { getVolunteerMarket } from "@/src/lib/api/volunteer-market";
 import { findJobRegion, JOB_REGIONS } from "@/src/lib/job-regions";
 import { getLandingMetadata, LEAST_LISTED, paginate, type LandingSearchParams } from "@/src/lib/landing";
@@ -34,6 +35,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return getLandingMetadata({
     title: `${region.label} 병원 봉사활동 | 보건소·헌혈·요양병원 봉사 모집 | 듀잇`, description,
     path, href: volunteerLandingHref(path, query), page: query.page, isListed: summary.total >= LEAST_LISTED,
+    image: await loadShareImage(path),
   });
 }
 

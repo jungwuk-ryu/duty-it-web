@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { RelatedVolunteers } from "@/src/components/volunteers/RelatedVolunteers";
 import { VolunteerDetail } from "@/src/components/volunteers/VolunteerDetail";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import { fetchVolunteer } from "@/src/lib/api/volunteer-detail";
 import { getVolunteerMarketSoon } from "@/src/lib/api/volunteer-market";
 import { getBreadcrumbList, getPageMetadata, serializeJsonLd } from "@/src/lib/seo";
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return getPageMetadata({
     title: getVolunteerPageTitle(detail.summary),
     description: getVolunteerDescription(detail),
-    url: getVolunteerUrl(detail.summary.id),
+    url: getVolunteerUrl(detail.summary.id), image: await loadShareImage(`/volunteers/${detail.summary.id}`),
     index: isVolunteerListed(detail.summary),
   });
 }

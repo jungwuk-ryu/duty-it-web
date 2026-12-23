@@ -11,6 +11,7 @@ import styles from "@/src/components/ui/landing.module.css";
 import { getEventMarketSoon } from "@/src/lib/api/event-market";
 import { getEventTypeCatalog } from "@/src/lib/api/event-types";
 import { fetchEvents } from "@/src/lib/api/events";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import {
   describeEvents, EVENT_SORTS, eventLandingHref, openEvents, readEventLandingQuery, sortEvents, startMonth, summarizeEvents, type EventSort,
 } from "@/src/lib/event-landing";
@@ -61,7 +62,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const query = readEventLandingQuery(asked);
   return getLandingMetadata({
     title: getEventTypePageTitle(type), description: getEventTypeMetadataDescription(type, summary, readAt),
-    path, href: eventLandingHref(path, query), page: query.page,
+    path, href: eventLandingHref(path, query), page: query.page, image: await loadShareImage(path),
     // A type without any event yet has nothing to find.
     isListed: open.length + closed.length + finished.length > 0,
   });

@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import { getPageMetadata, serializeJsonLd, SITE_ORIGIN } from "@/src/lib/seo";
 import { CONTACT_EMAIL, getAboutStructuredData, INFORMATION_POLICIES, OFFICIAL_APP_LINKS, SERVICE_FAQS, SERVICE_OVERVIEW, SITE_INTRO } from "@/src/lib/site-info";
 
-export const metadata = getPageMetadata({
+export const generateMetadata = async () => getPageMetadata({
   title: "듀잇 소개 · 간호 채용·대외활동·봉사 이용 안내 | 듀잇",
   description: "간호사와 간호대학생을 위한 듀잇의 정보 출처와 웹 이용 안내입니다. 채용 공고와 대외활동, 봉사활동을 로그인 없이 찾는 방법, 내 근무표에 맞는 행사 찾기, 북마크와 캘린더 저장, 새 행사 구독을 알아보세요.",
-  url: `${SITE_ORIGIN}/about`,
+  url: `${SITE_ORIGIN}/about`, image: await loadShareImage("/about"),
 });
 
 const linkClassName = "font-semibold text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand";

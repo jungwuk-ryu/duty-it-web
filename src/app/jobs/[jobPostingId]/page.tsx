@@ -4,6 +4,7 @@ import { PayComparison } from "@/src/components/jobs/PayComparison";
 import { RelatedJobs } from "@/src/components/jobs/RelatedJobs";
 import { fetchJobDetail } from "@/src/lib/api/job-detail";
 import { getJobMarketSoon } from "@/src/lib/api/job-market";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import { comparePay, openJobs, toMarketJob } from "@/src/lib/job-market";
 import { isJobOpen } from "@/src/lib/jobs";
 import { getJobBrief, getJobBreadcrumbStructuredData, getJobCanonicalUrl, getJobMetadataDescription, getJobPageTitle, getJobStructuredData } from "@/src/lib/job-seo";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return getPageMetadata({
     title: getJobPageTitle(job),
     description: getJobMetadataDescription(job, brief),
-    url: getJobCanonicalUrl(job.id),
+    url: getJobCanonicalUrl(job.id), image: await loadShareImage(`/jobs/${job.id}`),
     index: isJobOpen(job) && !brief.mayBeOver,
   });
 }

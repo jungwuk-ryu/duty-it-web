@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getPageMetadata, SITE_ORIGIN } from "./seo";
+import { getPageMetadata, SITE_ORIGIN, type PageImage } from "./seo";
 
 /**
  * What the pages that gather open postings by region, type and organization share. Each
@@ -27,16 +27,17 @@ export function paginate<Item>(items: readonly Item[], page: number): { items: I
   return page > pages ? null : { items: items.slice((page - 1) * LANDING_PAGE_SIZE, page * LANDING_PAGE_SIZE), pages };
 }
 
-export function getLandingMetadata({ title, description, path, href, page, isListed }: {
+export function getLandingMetadata({ title, description, path, href, page, isListed, image }: {
   title: string; description: string;
   /** The page itself, and the same with what was asked of it. */
   path: string; href: string; page: number;
   /** Whether it has enough to be found by. */
   isListed: boolean;
+  image?: PageImage;
 }): Metadata {
   return getPageMetadata({
     title: page > 1 ? title.replace(/ \| 듀잇$/, ` (${page}쪽) | 듀잇`) : title,
-    description, url: `${SITE_ORIGIN}${href}`,
+    description, url: `${SITE_ORIGIN}${href}`, image,
     // Filtered, sorted and later pages only rearrange the same postings.
     index: isListed && href === path,
   });

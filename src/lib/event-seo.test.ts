@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getEventBreadcrumbs, getEventMetadataDescription, getEventPageTitle, getEventSocialImage } from "./event-seo";
+import { getEventBreadcrumbs, getEventMetadataDescription, getEventPageTitle } from "./event-seo";
 import { EventSchema, type Event } from "./schemas/event";
-import { DEFAULT_SOCIAL_IMAGE, getBreadcrumbList, serializeJsonLd } from "./seo";
+import { getBreadcrumbList, serializeJsonLd } from "./seo";
 
 const now = new Date("2026-12-24T12:00:00+09:00");
 const raw = {
@@ -54,12 +54,6 @@ test("every host is named", () => {
   // An older answer has only the first.
   assert.deepEqual(event().hosts, [raw.host]);
   assert.equal(EventSchema.safeParse({ ...raw, host: undefined }).success, false);
-});
-
-test("a poster is shared under an address any header takes", () => {
-  assert.equal(getEventSocialImage(event({ thumbnail: "https://api.dutyit.net/uploads/events/포스터.webp" })), "https://api.dutyit.net/uploads/events/%ED%8F%AC%EC%8A%A4%ED%84%B0.webp");
-  assert.equal(getEventSocialImage(event({ thumbnail: "https://elsewhere.example/poster.webp" })), DEFAULT_SOCIAL_IMAGE);
-  assert.equal(getEventSocialImage(event()), DEFAULT_SOCIAL_IMAGE);
 });
 
 test("event JSON-LD stays valid without fabricating a required physical location", () => {

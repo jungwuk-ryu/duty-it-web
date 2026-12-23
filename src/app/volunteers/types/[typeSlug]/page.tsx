@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { LinkCounts } from "@/src/components/ui/Landing";
 import { VolunteersLanding } from "@/src/components/volunteers/VolunteersLanding";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import { getVolunteerMarket } from "@/src/lib/api/volunteer-market";
 import { JOB_REGIONS } from "@/src/lib/job-regions";
 import { getLandingMetadata, LEAST_LISTED, paginate, type LandingSearchParams } from "@/src/lib/landing";
@@ -35,6 +36,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return getLandingMetadata({
     title: `${type.heading} | 지역별 모집과 활동 요일 | 듀잇`, description,
     path, href: volunteerLandingHref(path, query), page: query.page, isListed: summary.total >= LEAST_LISTED,
+    image: await loadShareImage(path),
   });
 }
 

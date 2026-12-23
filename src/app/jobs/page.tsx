@@ -12,6 +12,7 @@ import {
   fetchJobPostings, JOB_CLOSE_TYPES, JOB_EMPLOYMENT_TYPES, JOB_WORK_REGIONS, JobPostingsFetchError,
   type JobCloseType, type JobEmploymentType,
 } from "@/src/lib/api/jobs";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import { readJobBrief } from "@/src/lib/job-brief/brief";
 import { describeJobs, getLandingStructuredData } from "@/src/lib/job-landing";
 import { openJobs, summarizeJobs, type MarketJob } from "@/src/lib/job-market";
@@ -34,7 +35,7 @@ const breadcrumbs: Breadcrumb[] = [{ name: "듀잇", path: "/" }, { name: "간�
 type Props = { searchParams: Promise<JobsSearchParams> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  return getJobsListMetadata(await searchParams);
+  return getJobsListMetadata(await searchParams, await loadShareImage("/jobs"));
 }
 
 export default async function JobsPage({ searchParams }: Props) {

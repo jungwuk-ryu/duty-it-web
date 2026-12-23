@@ -7,6 +7,7 @@ import { LinkCounts } from "@/src/components/ui/Landing";
 import styles from "@/src/components/ui/landing.module.css";
 import { fetchCompany } from "@/src/lib/api/company";
 import { getJobMarket } from "@/src/lib/api/job-market";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import { tidyAddress } from "@/src/lib/job-brief/address";
 import { employeeCount, homepage } from "@/src/lib/job-brief/employer";
 import { FACILITY_LABELS } from "@/src/lib/job-brief/facility";
@@ -39,6 +40,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return getLandingMetadata({
     title: `${name} 간호사 채용 | ${area ?? "모집 중인"} 공고 모음 | 듀잇`, description,
     path, href: landingHref(path, query), page: query.page, isListed: summary.total >= LEAST_EMPLOYER_JOBS,
+    image: await loadShareImage(path),
   });
 }
 

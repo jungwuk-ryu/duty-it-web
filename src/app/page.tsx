@@ -6,6 +6,7 @@ import { RegionMap } from "@/src/components/home/RegionMap";
 import styles from "@/src/components/home/home.module.css";
 import { getEventMarketSoon } from "@/src/lib/api/event-market";
 import { getJobMarketSoon } from "@/src/lib/api/job-market";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import { getVolunteerMarketSoon } from "@/src/lib/api/volunteer-market";
 import { getEventStanding } from "@/src/lib/event-schedule";
 import { examDaysAhead } from "@/src/lib/exam-days";
@@ -18,7 +19,9 @@ import { getKoreanDate } from "@/src/lib/seo-date";
 import { getWebsiteStructuredData } from "@/src/lib/site-info";
 import { openPrograms } from "@/src/lib/volunteer-market";
 
-export const metadata = getPageMetadata({ title: SITE_TITLE, description: SITE_DESCRIPTION, url: `${SITE_ORIGIN}/` });
+export async function generateMetadata() {
+  return getPageMetadata({ title: SITE_TITLE, description: SITE_DESCRIPTION, url: `${SITE_ORIGIN}/`, image: await loadShareImage("/") });
+}
 
 export default async function Home() {
   const [eventMarket, jobMarket, volunteerMarket] = await Promise.all([getEventMarketSoon(), getJobMarketSoon(), getVolunteerMarketSoon()]);

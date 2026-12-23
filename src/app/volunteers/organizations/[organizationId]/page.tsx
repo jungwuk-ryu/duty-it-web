@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Landing } from "@/src/components/ui/Landing";
 import styles from "@/src/components/ui/landing.module.css";
 import { VolunteerGrid } from "@/src/components/volunteers/VolunteerCard";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import { fetchVolunteerOrganization } from "@/src/lib/api/volunteer-detail";
 import { getPageMetadata, serializeJsonLd, SITE_ORIGIN, type Breadcrumb } from "@/src/lib/seo";
 import { byRecruitmentEnd } from "@/src/lib/volunteer-market";
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { organization, now, open, description } = await loadOrganization((await params).organizationId);
   return getPageMetadata({
     title: `${organization.name} 봉사활동 | 모집 중인 봉사 모음 | 듀잇`, description,
-    url: `${SITE_ORIGIN}${organizationHref(organization.id)}`,
+    url: `${SITE_ORIGIN}${organizationHref(organization.id)}`, image: await loadShareImage(organizationHref(organization.id)),
     index: open.filter((program) => isVolunteerListed(program, now)).length >= LEAST_PROGRAMS,
   });
 }

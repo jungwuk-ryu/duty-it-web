@@ -1,8 +1,7 @@
 import { eventWhen, getEventStanding } from "./event-schedule";
 import { compactEventTypeName, eventTypeHref } from "./event-types";
 import type { Event } from "./schemas/event";
-import { DEFAULT_SOCIAL_IMAGE, SITE_ORIGIN, type Breadcrumb } from "./seo";
-import { uploadUrl } from "./upload";
+import { SITE_ORIGIN, type Breadcrumb } from "./seo";
 
 /** The longest title that still has room for the host and the type. */
 const SHORT_TITLE = 40;
@@ -36,10 +35,6 @@ export function getEventMetadataDescription(event: Event, about: string | null =
   const rest = about ?? (isOpen === false ? null : "신청 방법과 자세한 내용은 주최 페이지에서 확인하세요.");
   const description = [`${facts}.`, rest].filter(Boolean).join(" ").replace(/\s+/g, " ");
   return description.length <= DESCRIPTION_LENGTH ? description : `${description.slice(0, DESCRIPTION_LENGTH - 1).replace(/\s+\S*$/, "")}…`;
-}
-
-export function getEventSocialImage(event: Pick<Event, "thumbnail">): string {
-  return uploadUrl(event.thumbnail) ?? DEFAULT_SOCIAL_IMAGE;
 }
 
 /** The type level is the page that collects the type's events. */

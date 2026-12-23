@@ -1,6 +1,6 @@
 import { getCursor, getEventFilters, getEventsSearchParams, type EventSearchParams } from "./event-query";
 import { getJobCursor, getJobFilters, getJobsHref, type JobsSearchParams } from "./job-query";
-import { getPageMetadata, SITE_ORIGIN, type Breadcrumb } from "./seo";
+import { getPageMetadata, SITE_ORIGIN, type Breadcrumb, type PageImage } from "./seo";
 import { getVolunteerCursor, getVolunteerFilters, getVolunteersHref, type VolunteerSearchParams } from "./volunteer-query";
 
 export const EVENTS_BREADCRUMBS: readonly Breadcrumb[] = [{ name: "듀잇", path: "/" }, { name: "대외활동·행사", path: "/events" }];
@@ -10,7 +10,7 @@ export const EVENTS_PAGE_DESCRIPTION = "간호대학생 대외활동과 간호�
 export const JOBS_PAGE_HEADING = "간호사 채용 공고";
 export const JOBS_PAGE_DESCRIPTION = "신규 간호사부터 경력 간호사까지, 병원·요양병원·복지시설·공공기관의 채용 공고를 급여, 근무 시간, 경력 조건, 마감일로 비교해 보세요. 고용24·잡알리오·병원 채용 페이지 원문으로 바로 이동해 지원할 수 있어요.";
 
-export function getEventsListMetadata(params: EventSearchParams, knownTypes?: ReadonlySet<string>) {
+export function getEventsListMetadata(params: EventSearchParams, knownTypes?: ReadonlySet<string>, image?: PageImage) {
   const filters = getEventFilters(params, knownTypes);
   const query = getEventsSearchParams(filters, getCursor(params));
   const url = `${SITE_ORIGIN}/events${query.size ? `?${query}` : ""}`;
@@ -19,24 +19,25 @@ export function getEventsListMetadata(params: EventSearchParams, knownTypes?: Re
   return getPageMetadata({
     title: filters.searchKeyword ? `${filters.searchKeyword} 대외활동·행사 검색 | 듀잇` : `${EVENTS_PAGE_HEADING} | 봉사·서포터즈·공모전 | 듀잇`,
     description: EVENTS_PAGE_DESCRIPTION,
-    url, index,
+    url, index, image,
   });
 }
 
-export function getJobsListMetadata(params: JobsSearchParams) {
+export function getJobsListMetadata(params: JobsSearchParams, image?: PageImage) {
   const filters = getJobFilters(params);
   return getPageMetadata({
     title: filters.searchKeyword ? `${filters.searchKeyword} 채용 공고 | 듀잇` : `${JOBS_PAGE_HEADING} | 신규·3교대·상근·지역별 | 듀잇`,
     description: JOBS_PAGE_DESCRIPTION,
     url: `${SITE_ORIGIN}${getJobsHref(filters, getJobCursor(params))}`,
     index: !filters.searchKeyword && !filters.workRegion && !filters.employmentType && !filters.closeType,
+    image,
   });
 }
 
 export const VOLUNTEERS_PAGE_HEADING = "간호대학생·간호사 봉사활동";
 export const VOLUNTEERS_PAGE_DESCRIPTION = "병원·보건소·치매안심센터·헌혈 캠페인처럼 간호와 가까운 봉사를 모았어요. 하는 일과 활동 요일, 시간, 장소, 모집 마감일을 비교하고 1365·VMS에서 바로 신청해 보세요.";
 
-export function getVolunteersListMetadata(params: VolunteerSearchParams) {
+export function getVolunteersListMetadata(params: VolunteerSearchParams, image?: PageImage) {
   const filters = getVolunteerFilters(params);
   const href = getVolunteersHref(filters, getVolunteerCursor(params));
   return getPageMetadata({
@@ -45,5 +46,6 @@ export function getVolunteersListMetadata(params: VolunteerSearchParams) {
     url: `${SITE_ORIGIN}${href}`,
     // Later pages carry a cursor that is good for a few minutes.
     index: href === "/volunteers",
+    image,
   });
 }

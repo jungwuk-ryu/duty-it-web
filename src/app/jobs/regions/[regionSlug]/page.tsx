@@ -4,6 +4,7 @@ import { cache } from "react";
 import { JobsLanding } from "@/src/components/jobs/JobsLanding";
 import { LinkCounts } from "@/src/components/ui/Landing";
 import { getJobMarket } from "@/src/lib/api/job-market";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import { jobEmployerHref, listEmployers } from "@/src/lib/job-employers";
 import { describeJobs, filterLanding, getLandingDescription, getLandingStructuredData, landingHref, readLandingQuery, sortLanding } from "@/src/lib/job-landing";
 import { openJobs, summarizeJobs } from "@/src/lib/job-market";
@@ -31,6 +32,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     title: `${region.label} 간호사 채용 | 신규·3교대·상근 공고 모음 | 듀잇`,
     description: getLandingDescription(`${region.label} 간호사 채용`, summary, market.readAt),
     path, href: landingHref(path, query), page: query.page, isListed: summary.total >= LEAST_LISTED,
+    image: await loadShareImage(path),
   });
 }
 

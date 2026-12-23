@@ -4,6 +4,7 @@ import { cache } from "react";
 import { JobsLanding } from "@/src/components/jobs/JobsLanding";
 import { LinkCounts } from "@/src/components/ui/Landing";
 import { getJobMarket } from "@/src/lib/api/job-market";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import { describeJobs, filterLanding, getLandingDescription, getLandingStructuredData, landingHref, readLandingQuery, sortLanding } from "@/src/lib/job-landing";
 import { openJobs, summarizeJobs } from "@/src/lib/job-market";
 import { JOB_REGIONS } from "@/src/lib/job-regions";
@@ -30,6 +31,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     title: `${type.heading} | 지역별 공고와 급여 비교 | 듀잇`,
     description: getLandingDescription(type.heading, summary, market.readAt),
     path, href: landingHref(path, query), page: query.page, isListed: summary.total >= LEAST_LISTED,
+    image: await loadShareImage(path),
   });
 }
 

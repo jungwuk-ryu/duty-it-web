@@ -5,6 +5,7 @@ import statsStyles from "@/src/components/jobs/job-stats.module.css";
 import Breadcrumbs from "@/src/components/ui/Breadcrumbs";
 import styles from "@/src/components/ui/landing.module.css";
 import { getJobMarket } from "@/src/lib/api/job-market";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import { LEAST_LISTED } from "@/src/lib/landing";
 import { inManwon, LEAST_SAMPLE, openJobs, summarizeJobs } from "@/src/lib/job-market";
 import { describeStats, getPayScale, getStatsStructuredData, getStatsTables, JOB_STATS_HEADING, JOB_STATS_PATH } from "@/src/lib/job-stats";
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return getPageMetadata({
     title: "간호사 월급·근무 형태·지역별 채용 공고 통계 | 듀잇",
     description: `모집 중인 간호 채용 공고 ${total.toLocaleString("ko-KR")}건을 지역, 근무 형태, 기관 유형, 신규·경력별로 비교했어요.${pay ? ` 월급 시작 금액의 가운데 값은 ${inManwon(pay.middle)}이에요.` : ""} 집계 기준과 표본 수도 함께 적었어요.`,
-    url: `${SITE_ORIGIN}${JOB_STATS_PATH}`, index: total >= LEAST_LISTED,
+    url: `${SITE_ORIGIN}${JOB_STATS_PATH}`, index: total >= LEAST_LISTED, image: await loadShareImage(JOB_STATS_PATH),
   });
 }
 

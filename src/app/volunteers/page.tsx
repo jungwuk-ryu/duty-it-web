@@ -8,6 +8,7 @@ import styles from "@/src/components/ui/landing.module.css";
 import { VolunteerFiltersForm } from "@/src/components/volunteers/VolunteerFiltersForm";
 import { VolunteerGrid } from "@/src/components/volunteers/VolunteerCard";
 import { VolunteerGuide } from "@/src/components/volunteers/VolunteerGuide";
+import { loadShareImage } from "@/src/lib/api/share-card";
 import { getVolunteerMarketSoon } from "@/src/lib/api/volunteer-market";
 import { fetchVolunteers, VolunteersFetchError } from "@/src/lib/api/volunteers";
 import { JOB_REGIONS } from "@/src/lib/job-regions";
@@ -30,7 +31,7 @@ const breadcrumbs: Breadcrumb[] = [{ name: "듀잇", path: "/" }, { name: "봉�
 type Props = { searchParams: Promise<VolunteerSearchParams> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  return getVolunteersListMetadata(await searchParams);
+  return getVolunteersListMetadata(await searchParams, await loadShareImage("/volunteers"));
 }
 
 export default async function VolunteersPage({ searchParams }: Props) {
