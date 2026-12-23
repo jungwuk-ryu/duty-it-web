@@ -86,7 +86,7 @@ export default function LoginForm() {
                                     듀잇에 로그인하세요
                                 </h1>
                                 <p className="mt-3 text-[15px] leading-6 text-muted-foreground sm:text-base">
-                                    관심 있는 간호 행사와 채용 소식을 놓치지 마세요.
+                                    관심 있는 채용 공고와 간호 행사, 봉사를 북마크로 모아 보세요.
                                 </p>
 
                                 <div className="mt-9 flex w-full flex-col gap-3">
@@ -160,7 +160,7 @@ function LoginSuccess({ nickname, isNewUser }: { nickname: string; isNewUser: bo
         <div className="flex w-full flex-col items-center">
             <h1 className="text-3xl font-bold tracking-[-0.04em] text-foreground sm:text-[2.25rem]">{greeting}</h1>
             <p className="mt-3 text-[15px] leading-6 text-muted-foreground sm:text-base">
-                듀잇에서 나에게 맞는 행사와 채용 정보를 찾아보세요.
+                듀잇에서 나에게 맞는 채용과 행사, 봉사를 찾아보세요.
             </p>
             <Button asChild className="mt-9 h-12 w-full rounded-xl px-6 text-[15px] font-semibold">
                 <Link href={safeReturnTo(searchParams.get("next"))}>계속 둘러보기</Link>
