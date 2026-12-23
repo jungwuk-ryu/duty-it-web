@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import { Bars, Landing, type LandingFilter } from "@/src/components/ui/Landing";
 import styles from "@/src/components/ui/landing.module.css";
 import { FACILITY_LABELS } from "@/src/lib/job-brief/facility";
-import { JOB_SORTS, landingHref, LEAST_LISTED, type JobSort, type LandingQuery } from "@/src/lib/job-landing";
+import { JOB_SORTS, landingHref, type JobSort, type LandingQuery } from "@/src/lib/job-landing";
 import { inManwon, SHIFT_KIND_LABELS, type JobsSummary, type MarketJob, type ShiftKind } from "@/src/lib/job-market";
+import { LEAST_LISTED } from "@/src/lib/landing";
 import type { Breadcrumb } from "@/src/lib/seo";
 import { JobGrid } from "./JobCard";
 
@@ -17,7 +18,7 @@ export function JobsLanding({ path, breadcrumbs, heading, intro, sentences, summ
   summary: JobsSummary;
   filters: LandingFilter[];
   query: LandingQuery;
-  page: { jobs: MarketJob[]; pages: number };
+  page: { items: MarketJob[]; pages: number };
   now: Date;
   before?: ReactNode;
   children?: ReactNode;
@@ -29,7 +30,7 @@ export function JobsLanding({ path, breadcrumbs, heading, intro, sentences, summ
       list={{
         title: isFiltered ? "조건에 맞는 공고" : "모집 중인 공고", total: summary.total, filters,
         sorts: (Object.entries(JOB_SORTS) as [JobSort, string][]).map(([sort, label]) => ({ label, href: landingHref(path, { ...query, sort, page: 1 }), isCurrent: query.sort === sort })),
-        grid: <JobGrid jobs={page.jobs} now={now} />,
+        grid: <JobGrid jobs={page.items} now={now} />,
         empty: isFiltered
           ? { message: "조건에 맞는 공고가 지금은 없어요.", label: "조건 지우기", href: path }
           : { message: "지금은 모집 중인 공고가 없어요.", label: "전체 채용 공고 보기", href: "/jobs" },

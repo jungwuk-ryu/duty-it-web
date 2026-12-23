@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readJobBrief } from "./job-brief/brief";
-import { describeJobs, filterLanding, getLandingDescription, getLandingMetadata, getLandingStructuredData, LANDING_PAGE_SIZE, landingHref, pageOf, readLandingQuery, type LandingSearchParams } from "./job-landing";
+import { describeJobs, filterLanding, getLandingDescription, getLandingStructuredData, landingHref, readLandingQuery, sortLanding } from "./job-landing";
 import { summarizeJobs, toMarketJob, type MarketJob } from "./job-market";
+import { getLandingMetadata, LANDING_PAGE_SIZE, paginate, type LandingSearchParams } from "./landing";
 import { describeStats, getPayScale, getStatsStructuredData, getStatsTables } from "./job-stats";
 import { JobPostingSchema } from "./schemas/job";
 
@@ -33,11 +34,11 @@ test("an address keeps only the conditions that change something", () => {
 test("lists are filtered, sorted and cut into pages", () => {
   const jobs = many(LANDING_PAGE_SIZE + 1, (index) => index === 3 ? { workRegion: "경상남도 창원시 듀잇로 1", receiptCloseDt: "20261225" } : {});
   const query = readLandingQuery({});
-  assert.deepEqual([pageOf(jobs, query)!.jobs.length, pageOf(jobs, query)!.pages], [LANDING_PAGE_SIZE, 2]);
-  assert.equal(pageOf(jobs, { ...query, page: 2 })!.jobs.length, 1);
-  assert.equal(pageOf(jobs, { ...query, page: 3 }), null);
-  assert.deepEqual(pageOf([], query), { jobs: [], pages: 1 });
-  assert.equal(pageOf(jobs, { ...query, sort: "deadline" })!.jobs[0], jobs[3]);
+  assert.deepEqual([paginate(jobs, 1)!.items.length, paginate(jobs, 1)!.pages], [LANDING_PAGE_SIZE, 2]);
+  assert.equal(paginate(jobs, 2)!.items.length, 1);
+  assert.equal(paginate(jobs, 3), null);
+  assert.deepEqual(paginate([], 1), { items: [], pages: 1 });
+  assert.equal(sortLanding(jobs, "deadline")[0], jobs[3]);
   assert.deepEqual(filterLanding(jobs, { ...query, district: "창원시" }), [jobs[3]]);
 });
 
@@ -56,7 +57,10 @@ test("sentences carry their date and count, and leave out what few postings say"
 });
 
 test("only the page itself is for search, and only with enough to list", () => {
-  const meta = (params: LandingSearchParams, isListed = true) => getLandingMetadata({ title: "경남 간호사 채용 | 듀잇", description: "설명", path: PATH, query: readLandingQuery(params), isListed });
+  const meta = (params: LandingSearchParams, isListed = true) => {
+    const query = readLandingQuery(params);
+    return getLandingMetadata({ title: "경남 간호사 채용 | 듀잇", description: "설명", path: PATH, href: landingHref(PATH, query), page: query.page, isListed });
+  };
   const robots = (metadata: ReturnType<typeof meta>) => (metadata.robots as { index: boolean }).index;
   assert.equal(robots(meta({})), true);
   assert.equal(robots(meta({}, false)), false);

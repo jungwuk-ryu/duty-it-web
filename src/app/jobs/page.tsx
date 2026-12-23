@@ -13,12 +13,13 @@ import {
   type JobCloseType, type JobEmploymentType,
 } from "@/src/lib/api/jobs";
 import { readJobBrief } from "@/src/lib/job-brief/brief";
-import { describeJobs, getLandingStructuredData, LANDING_PAGE_SIZE } from "@/src/lib/job-landing";
+import { describeJobs, getLandingStructuredData } from "@/src/lib/job-landing";
 import { openJobs, summarizeJobs, type MarketJob } from "@/src/lib/job-market";
 import { getJobCursor, getJobFilters, getJobsHref, type JobFilters, type JobsSearchParams } from "@/src/lib/job-query";
 import { JOB_REGIONS, jobRegionHref, WORK_REGION_LABELS } from "@/src/lib/job-regions";
 import { JOB_STATS_PATH } from "@/src/lib/job-stats";
 import { JOB_TYPES, jobTypeHref } from "@/src/lib/job-types";
+import { LANDING_PAGE_SIZE } from "@/src/lib/landing";
 import { getJobsListMetadata, JOBS_PAGE_DESCRIPTION, JOBS_PAGE_HEADING } from "@/src/lib/list-seo";
 import { serializeJsonLd, type Breadcrumb } from "@/src/lib/seo";
 

@@ -1,22 +1,14 @@
 import "server-only";
 
-import type { Metadata } from "next";
 import { byDeadline, byNewest, inManwon, SHIFT_KIND_LABELS, type JobsSummary, type MarketJob } from "./job-market";
 import { JOB_REGIONS, type JobRegion } from "./job-regions";
 import { getJobCanonicalUrl } from "./job-seo";
 import { JOB_TYPES, type JobType } from "./job-types";
 import { getJobTitle } from "./jobs";
-import { getBreadcrumbList, getPageMetadata, SITE_ORIGIN, type Breadcrumb } from "./seo";
-import { getKoreanDate } from "./seo-date";
+import { LEAST_LISTED, readPage, readParam, type LandingSearchParams } from "./landing";
+import { getBreadcrumbList, SITE_ORIGIN, type Breadcrumb } from "./seo";
+import { getKoreanDate, koreanDate } from "./seo-date";
 import { WEBSITE_ID } from "./site-info";
-
-/**
- * Pages that gather open postings by region, by type and by employer. Each stands on
- * its own list and its own numbers; one with too few postings for that is kept out of
- * search until it has them again.
- */
-export const LEAST_LISTED = 5;
-export const LANDING_PAGE_SIZE = 24;
 
 export const JOB_SORTS = { newest: "최신 등록순", deadline: "마감 임박순" } as const;
 export type JobSort = keyof typeof JOB_SORTS;
@@ -28,13 +20,11 @@ export type LandingQuery = {
   region: JobRegion | null;
   district: string | null;
 };
-export type LandingSearchParams = Record<string, string | string[] | undefined>;
 
 export function readLandingQuery(params: LandingSearchParams): LandingQuery {
-  const value = (name: string) => { const raw = params[name]; return (Array.isArray(raw) ? raw[0] : raw)?.trim() ?? ""; };
-  const page = /^[1-9]\d{0,3}$/.test(value("page")) ? Number(value("page")) : 1;
+  const value = (name: string) => readParam(params, name);
   return {
-    page,
+    page: readPage(params),
     sort: value("sort") === "deadline" ? "deadline" : "newest",
     type: JOB_TYPES.find(({ slug }) => slug === value("type")) ?? null,
     region: JOB_REGIONS.find(({ slug }) => slug === value("region")) ?? null,
@@ -57,17 +47,8 @@ export function filterLanding(jobs: readonly MarketJob[], { type, region, distri
   return jobs.filter((job) => (!type || type.matches(job)) && (!region || job.regions.includes(region.slug)) && (!district || job.district === district));
 }
 
-/** The jobs of one page, or null past the last. */
-export function pageOf(jobs: readonly MarketJob[], { page, sort }: Pick<LandingQuery, "page" | "sort">): { jobs: MarketJob[]; pages: number } | null {
-  const pages = Math.max(1, Math.ceil(jobs.length / LANDING_PAGE_SIZE));
-  if (page > pages) return null;
-  const sorted = sort === "deadline" ? byDeadline(jobs) : byNewest(jobs);
-  return { jobs: sorted.slice((page - 1) * LANDING_PAGE_SIZE, page * LANDING_PAGE_SIZE), pages };
-}
-
-export function koreanDate(date: Date): string {
-  const [year, month, day] = getKoreanDate(date)!.split("-").map(Number);
-  return `${year}년 ${month}월 ${day}일`;
+export function sortLanding(jobs: readonly MarketJob[], sort: JobSort): MarketJob[] {
+  return sort === "deadline" ? byDeadline(jobs) : byNewest(jobs);
 }
 
 /**
@@ -98,20 +79,6 @@ export function getLandingDescription(subject: string, summary: JobsSummary, rea
     facts && `${facts}.`,
     "급여와 근무 시간, 경력 조건, 마감일을 한눈에 비교해 보세요.",
   ].filter(Boolean).join(" ");
-}
-
-export function getLandingMetadata({ title, description, path, query, isListed }: {
-  title: string; description: string; path: string; query: LandingQuery;
-  /** Whether it has enough postings to be found by. */
-  isListed: boolean;
-}): Metadata {
-  const href = landingHref(path, query);
-  return getPageMetadata({
-    title: query.page > 1 ? title.replace(/ \| 듀잇$/, ` (${query.page}쪽) | 듀잇`) : title,
-    description, url: `${SITE_ORIGIN}${href}`,
-    // Filtered, sorted and later pages only rearrange the same postings.
-    index: isListed && href === path,
-  });
 }
 
 export function getLandingStructuredData({ path, name, description, jobs, total, breadcrumbs, readAt, about }: {

@@ -5,7 +5,7 @@ import statsStyles from "@/src/components/jobs/job-stats.module.css";
 import Breadcrumbs from "@/src/components/ui/Breadcrumbs";
 import styles from "@/src/components/ui/landing.module.css";
 import { getJobMarket } from "@/src/lib/api/job-market";
-import { LEAST_LISTED } from "@/src/lib/job-landing";
+import { LEAST_LISTED } from "@/src/lib/landing";
 import { inManwon, LEAST_SAMPLE, openJobs, summarizeJobs } from "@/src/lib/job-market";
 import { describeStats, getPayScale, getStatsStructuredData, getStatsTables, JOB_STATS_HEADING, JOB_STATS_PATH } from "@/src/lib/job-stats";
 import { getBreadcrumbList, getPageMetadata, serializeJsonLd, SITE_ORIGIN, type Breadcrumb } from "@/src/lib/seo";

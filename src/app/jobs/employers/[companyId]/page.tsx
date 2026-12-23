@@ -11,13 +11,11 @@ import { tidyAddress } from "@/src/lib/job-brief/address";
 import { employeeCount, homepage } from "@/src/lib/job-brief/employer";
 import { FACILITY_LABELS } from "@/src/lib/job-brief/facility";
 import { jobEmployerHref, LEAST_EMPLOYER_JOBS, listEmployers } from "@/src/lib/job-employers";
-import {
-  describeJobs, filterLanding, getLandingDescription, getLandingMetadata, getLandingStructuredData, landingHref, pageOf, readLandingQuery,
-  type LandingSearchParams,
-} from "@/src/lib/job-landing";
+import { describeJobs, filterLanding, getLandingDescription, getLandingStructuredData, landingHref, readLandingQuery, sortLanding } from "@/src/lib/job-landing";
 import { openJobs, summarizeJobs } from "@/src/lib/job-market";
 import { findJobRegion, jobRegionHref } from "@/src/lib/job-regions";
 import { JOB_TYPES, jobTypeHref } from "@/src/lib/job-types";
+import { getLandingMetadata, paginate, type LandingSearchParams } from "@/src/lib/landing";
 import { serializeJsonLd, type Breadcrumb } from "@/src/lib/seo";
 
 type Props = { params: Promise<{ companyId: string }>; searchParams: Promise<LandingSearchParams> };
@@ -32,10 +30,11 @@ const loadEmployer = cache(async (id: string) => {
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { company, name, market, summary } = await loadEmployer((await params).companyId);
+  const [path, query] = [jobEmployerHref(company.id), readLandingQuery(await searchParams)];
   return getLandingMetadata({
     title: `${name} 간호사 채용 | 모집 중인 공고 모음 | 듀잇`,
     description: getLandingDescription(`${name} 간호사 채용`, summary, market.readAt),
-    path: jobEmployerHref(company.id), query: readLandingQuery(await searchParams), isListed: summary.total >= LEAST_EMPLOYER_JOBS,
+    path, href: landingHref(path, query), page: query.page, isListed: summary.total >= LEAST_EMPLOYER_JOBS,
   });
 }
 
@@ -44,7 +43,7 @@ export default async function JobEmployerPage({ params, searchParams }: Props) {
   const query = { ...readLandingQuery(await searchParams), region: null, district: null };
   const path = jobEmployerHref(company.id);
   const found = filterLanding(jobs, query);
-  const page = pageOf(found, query);
+  const page = paginate(sortLanding(found, query.sort), query.page);
   if (!page) redirect(landingHref(path, { ...query, page: 1 }));
 
   const region = findJobRegion(jobs[0]?.regions[0] ?? "");
@@ -70,7 +69,7 @@ export default async function JobEmployerPage({ params, searchParams }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(getLandingStructuredData({
         path, name: `${name} 간호사 채용`, description: getLandingDescription(`${name} 간호사 채용`, summary, market.readAt),
-        jobs: page.jobs, total: summary.total, breadcrumbs, readAt: market.readAt,
+        jobs: page.items, total: summary.total, breadcrumbs, readAt: market.readAt,
         about: { "@type": "Organization", name, ...(site ? { url: site.url } : {}), ...(address ? { address } : {}) },
       })) }} />
       <JobsLanding path={path} breadcrumbs={breadcrumbs} heading={`${name} 간호사 채용`} sentences={describeJobs(`${name} 간호사`, summarizeJobs(found), market.readAt)}

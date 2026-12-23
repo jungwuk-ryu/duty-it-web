@@ -4,13 +4,11 @@ import { cache } from "react";
 import { JobsLanding } from "@/src/components/jobs/JobsLanding";
 import { LinkCounts } from "@/src/components/ui/Landing";
 import { getJobMarket } from "@/src/lib/api/job-market";
-import {
-  describeJobs, filterLanding, getLandingDescription, getLandingMetadata, getLandingStructuredData, landingHref, LEAST_LISTED,
-  pageOf, readLandingQuery, type LandingSearchParams,
-} from "@/src/lib/job-landing";
+import { describeJobs, filterLanding, getLandingDescription, getLandingStructuredData, landingHref, readLandingQuery, sortLanding } from "@/src/lib/job-landing";
 import { openJobs, summarizeJobs } from "@/src/lib/job-market";
 import { JOB_REGIONS } from "@/src/lib/job-regions";
 import { findJobType, JOB_TYPE_GROUPS, JOB_TYPES, jobTypeHref, type JobType } from "@/src/lib/job-types";
+import { getLandingMetadata, LEAST_LISTED, paginate, type LandingSearchParams } from "@/src/lib/landing";
 import { serializeJsonLd, type Breadcrumb } from "@/src/lib/seo";
 
 type Props = { params: Promise<{ typeSlug: string }>; searchParams: Promise<LandingSearchParams> };
@@ -27,10 +25,11 @@ const loadType = cache(async (slug: string) => {
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { type, market, summary } = await loadType((await params).typeSlug);
+  const [path, query] = [jobTypeHref(type), readLandingQuery(await searchParams)];
   return getLandingMetadata({
     title: `${type.heading} | 지역별 공고와 급여 비교 | 듀잇`,
     description: getLandingDescription(type.heading, summary, market.readAt),
-    path: jobTypeHref(type), query: readLandingQuery(await searchParams), isListed: summary.total >= LEAST_LISTED,
+    path, href: landingHref(path, query), page: query.page, isListed: summary.total >= LEAST_LISTED,
   });
 }
 
@@ -39,7 +38,7 @@ export default async function JobTypePage({ params, searchParams }: Props) {
   const query = { ...readLandingQuery(await searchParams), type: null, district: null };
   const path = jobTypeHref(type);
   const found = filterLanding(jobs, query);
-  const page = pageOf(found, query);
+  const page = paginate(sortLanding(found, query.sort), query.page);
   if (!page) redirect(landingHref(path, { ...query, page: 1 }));
 
   const subject = type.heading.replace(/ 채용$/, "");
@@ -52,7 +51,7 @@ export default async function JobTypePage({ params, searchParams }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(getLandingStructuredData({
         path, name: type.heading, description: getLandingDescription(type.heading, summary, market.readAt),
-        jobs: page.jobs, total: shown.total, breadcrumbs, readAt: market.readAt,
+        jobs: page.items, total: shown.total, breadcrumbs, readAt: market.readAt,
       })) }} />
       <JobsLanding path={path} breadcrumbs={breadcrumbs} heading={query.region ? `${query.region.label} ${type.heading}` : type.heading} intro={type.rule}
         sentences={describeJobs(query.region ? `${query.region.label} ${subject}` : subject, shown, market.readAt)} summary={shown}

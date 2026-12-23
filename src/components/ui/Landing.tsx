@@ -20,6 +20,8 @@ export function Landing({ breadcrumbs, heading, intro, sentences, before, list, 
   list: {
     title: string;
     total: number;
+    /** What one counts them with. */
+    unit?: string;
     sorts: { label: string; href: string; isCurrent: boolean }[];
     filters: LandingFilter[];
     /** The cards of this page, or nothing. */
@@ -42,7 +44,7 @@ export function Landing({ breadcrumbs, heading, intro, sentences, before, list, 
       {before}
       <section aria-labelledby="list-title" className={styles.list}>
         <div className={styles.toolbar}>
-          <h2 id="list-title">{list.title} <span>{list.total.toLocaleString("ko-KR")}건</span></h2>
+          <h2 id="list-title">{list.title} <span>{list.total.toLocaleString("ko-KR")}{list.unit ?? "건"}</span></h2>
           {list.total > 1 && (
             <ul className={styles.sorts} aria-label="정렬">
               {list.sorts.map(({ label, href, isCurrent }) => (

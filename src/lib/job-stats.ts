@@ -2,11 +2,10 @@ import "server-only";
 
 import { FACILITY_LABELS, type FacilityType } from "./job-brief/facility";
 import { takesNewcomers } from "./job-brief/requirements";
-import { koreanDate } from "./job-landing";
 import { getShiftKind, inManwon, SHIFT_KIND_LABELS, summarizeJobs, type JobsSummary, type MarketJob, type ShiftKind, type Spread } from "./job-market";
 import { JOB_REGIONS, jobRegionHref } from "./job-regions";
 import { findJobType, jobTypeHref } from "./job-types";
-import { getKoreanDate } from "./seo-date";
+import { getKoreanDate, koreanDate } from "./seo-date";
 import { SITE_ORIGIN } from "./seo";
 import { ORGANIZATION_ID, WEBSITE_ID } from "./site-info";
 
