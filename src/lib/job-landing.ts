@@ -1,6 +1,6 @@
 import "server-only";
 
-import { byDeadline, byNewest, inManwon, SHIFT_KIND_LABELS, type JobsSummary, type MarketJob } from "./job-market";
+import { byDeadline, byNewest, inManwon, SHIFT_KIND_LABELS, type JobSort, type JobsSummary, type MarketJob } from "./job-market";
 import { JOB_REGIONS, type JobRegion } from "./job-regions";
 import { getJobCanonicalUrl } from "./job-seo";
 import { JOB_TYPES, type JobType } from "./job-types";
@@ -10,22 +10,24 @@ import { getBreadcrumbList, SITE_ORIGIN, type Breadcrumb } from "./seo";
 import { getKoreanDate, koreanDate } from "./seo-date";
 import { WEBSITE_ID } from "./site-info";
 
-export const JOB_SORTS = { newest: "최신 등록순", deadline: "마감 임박순" } as const;
-export type JobSort = keyof typeof JOB_SORTS;
+export const JOB_SORTS: Record<JobSort, string> = { newest: "최신 등록순", deadline: "마감 임박순" };
 
 export type LandingQuery = {
   page: number;
   sort: JobSort;
+  /** The order the page starts out with. */
+  firstSort?: JobSort;
   type: JobType | null;
   region: JobRegion | null;
   district: string | null;
 };
 
-export function readLandingQuery(params: LandingSearchParams): LandingQuery {
+export function readLandingQuery(params: LandingSearchParams, firstSort: JobSort = "newest"): LandingQuery {
   const value = (name: string) => readParam(params, name);
+  const sort = value("sort");
   return {
-    page: readPage(params),
-    sort: value("sort") === "deadline" ? "deadline" : "newest",
+    page: readPage(params), firstSort,
+    sort: Object.hasOwn(JOB_SORTS, sort) ? sort as JobSort : firstSort,
     type: JOB_TYPES.find(({ slug }) => slug === value("type")) ?? null,
     region: JOB_REGIONS.find(({ slug }) => slug === value("region")) ?? null,
     district: value("district").slice(0, 20) || null,
@@ -33,12 +35,12 @@ export function readLandingQuery(params: LandingSearchParams): LandingQuery {
 }
 
 /** The address of a landing page with `query`, without what it starts out with. */
-export function landingHref(path: string, { page = 1, sort = "newest", type = null, region = null, district = null }: Partial<LandingQuery>): string {
+export function landingHref(path: string, { page = 1, firstSort = "newest", sort = firstSort, type = null, region = null, district = null }: Partial<LandingQuery>): string {
   const params = new URLSearchParams();
   if (type) params.set("type", type.slug);
   if (region) params.set("region", region.slug);
   if (district) params.set("district", district);
-  if (sort !== "newest") params.set("sort", sort);
+  if (sort !== firstSort) params.set("sort", sort);
   if (page > 1) params.set("page", String(page));
   return params.size > 0 ? `${path}?${params}` : path;
 }
@@ -61,7 +63,7 @@ export function describeJobs(subject: string, summary: JobsSummary, readAt: Date
   const sentences = [`${koreanDate(readAt)} 기준으로 모집 중인 ${subject} 공고는 ${total.toLocaleString("ko-KR")}건이에요.`];
   if (careerKnown >= LEAST_LISTED && newcomers < careerKnown && newcomers > 0) sentences.push(`신규 간호사도 지원할 수 있는 공고가 ${newcomers}건 있어요.`);
   if (pay) sentences.push(`월급이나 연봉을 적은 ${pay.values.length}건의 시작 금액은 한 달 기준 가운데 값이 ${inManwon(pay.middle)}이에요.`);
-  if (soon > 0) sentences.push(`일주일 안에 접수를 마감하는 공고는 ${soon}건이에요.`);
+  if (soon > 0 && soon < total) sentences.push(`일주일 안에 접수를 마감하는 공고는 ${soon}건이에요.`);
   return sentences;
 }
 

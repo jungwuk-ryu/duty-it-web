@@ -141,6 +141,8 @@ export function similarJobs(jobs: readonly MarketJob[], target: MarketJob, limit
   return scored.sort((a, b) => b.score - a.score || b.other.job.id - a.other.job.id).slice(0, limit).map(({ other }) => other);
 }
 
+export type JobSort = "newest" | "deadline";
+
 /** The latest first, and those that may be over after all others. */
 export function byNewest(jobs: readonly MarketJob[]): MarketJob[] {
   return [...jobs].sort((a, b) => Number(a.brief.mayBeOver) - Number(b.brief.mayBeOver)

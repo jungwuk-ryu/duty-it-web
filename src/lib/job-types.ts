@@ -2,7 +2,8 @@ import "server-only";
 
 import { takesNewcomers } from "./job-brief/requirements";
 import { quoteText } from "./job-brief/text";
-import { getShiftKind, isPartTime, type MarketJob } from "./job-market";
+import { getShiftKind, isPartTime, type JobSort, type MarketJob } from "./job-market";
+import { daysUntil } from "./korean-day";
 
 /** A kind of job nurses look for by name, with a page of its own. */
 export type JobType = {
@@ -16,6 +17,8 @@ export type JobType = {
   /** What is counted as one, for the reader. */
   rule: string;
   matches: (job: MarketJob) => boolean;
+  /** How its page starts out, if not with the latest. */
+  sort?: JobSort;
 };
 
 export const JOB_TYPE_GROUPS: Record<JobType["group"], string> = {
@@ -49,6 +52,11 @@ export const JOB_TYPES: readonly JobType[] = [
     slug: "graduating", label: "졸업예정자", heading: "졸업예정 간호사 채용", group: "terms",
     rule: "졸업예정자도 지원할 수 있다고 적은 공고예요. 지난 졸업 연도를 적은 공고는 뺐어요.",
     matches: ({ brief }) => brief.takesGraduating && !brief.mayBeOver,
+  },
+  {
+    slug: "closing-soon", label: "이번 주 마감", heading: "마감 임박 간호사 채용", group: "terms", sort: "deadline",
+    rule: "오늘부터 7일 안에 접수가 끝나는 공고예요.",
+    matches: ({ brief: { closing: { date } } }) => date != null && daysUntil(date) >= 0 && daysUntil(date) <= 7,
   },
   {
     slug: "three-shifts", label: "3교대", heading: "3교대 간호사 채용", group: "terms",

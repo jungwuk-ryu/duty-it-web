@@ -25,7 +25,7 @@ const loadType = cache(async (slug: string) => {
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { type, market, summary } = await loadType((await params).typeSlug);
-  const [path, query] = [jobTypeHref(type), readLandingQuery(await searchParams)];
+  const [path, query] = [jobTypeHref(type), readLandingQuery(await searchParams, type.sort)];
   return getLandingMetadata({
     title: `${type.heading} | 지역별 공고와 급여 비교 | 듀잇`,
     description: getLandingDescription(type.heading, summary, market.readAt),
@@ -35,7 +35,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export default async function JobTypePage({ params, searchParams }: Props) {
   const { type, market, now, all, jobs, summary } = await loadType((await params).typeSlug);
-  const query = { ...readLandingQuery(await searchParams), type: null, district: null };
+  const query = { ...readLandingQuery(await searchParams, type.sort), type: null, district: null };
   const path = jobTypeHref(type);
   const found = filterLanding(jobs, query);
   const page = paginate(sortLanding(found, query.sort), query.page);

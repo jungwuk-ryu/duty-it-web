@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { Bars, Landing, type LandingFilter } from "@/src/components/ui/Landing";
 import styles from "@/src/components/ui/landing.module.css";
 import { FACILITY_LABELS } from "@/src/lib/job-brief/facility";
-import { JOB_SORTS, landingHref, type JobSort, type LandingQuery } from "@/src/lib/job-landing";
-import { inManwon, SHIFT_KIND_LABELS, type JobsSummary, type MarketJob, type ShiftKind } from "@/src/lib/job-market";
+import { JOB_SORTS, landingHref, type LandingQuery } from "@/src/lib/job-landing";
+import { inManwon, SHIFT_KIND_LABELS, type JobSort, type JobsSummary, type MarketJob, type ShiftKind } from "@/src/lib/job-market";
 import { LEAST_LISTED } from "@/src/lib/landing";
 import type { Breadcrumb } from "@/src/lib/seo";
 import { JobGrid } from "./JobGrid";
@@ -72,7 +72,7 @@ function SummaryPanel({ summary }: { summary: JobsSummary }) {
   );
 }
 
-const SHIFT_COLORS: Partial<Record<ShiftKind, string>> = {
+export const SHIFT_COLORS: Partial<Record<ShiftKind, string>> = {
   daytime: "var(--duit-shift-day)",
   dayEvening: "linear-gradient(90deg, var(--duit-shift-day) 50%, var(--duit-shift-evening) 50%)",
   night: "var(--duit-shift-night)",

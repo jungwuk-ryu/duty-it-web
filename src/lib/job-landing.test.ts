@@ -31,6 +31,14 @@ test("an address keeps only the conditions that change something", () => {
   }
 });
 
+test("a page may start out with another order", () => {
+  const path = "/jobs/types/closing-soon";
+  const first = readLandingQuery({}, "deadline");
+  assert.deepEqual([first.sort, landingHref(path, first)], ["deadline", path]);
+  assert.equal(landingHref(path, { ...first, sort: "newest" }), `${path}?sort=newest`);
+  assert.equal(readLandingQuery({ sort: "newest" }, "deadline").sort, "newest");
+});
+
 test("lists are filtered, sorted and cut into pages", () => {
   const jobs = many(LANDING_PAGE_SIZE + 1, (index) => index === 3 ? { workRegion: "경상남도 창원시 듀잇로 1", receiptCloseDt: "20261225" } : {});
   const query = readLandingQuery({});
@@ -50,6 +58,8 @@ test("sentences carry their date and count, and leave out what few postings say"
     "월급이나 연봉을 적은 12건의 시작 금액은 한 달 기준 가운데 값이 305만원이에요.",
     "일주일 안에 접수를 마감하는 공고는 2건이에요.",
   ]);
+  // That all of them do is what the page is about.
+  assert.equal(describeJobs("마감 임박 간호사", summarizeJobs(many(2, () => ({ receiptCloseDt: "20261228" }))), now).length, 1);
   assert.deepEqual(describeJobs("경남 간호사", summarizeJobs(many(2)), now), ["2026년 12월 24일 기준으로 모집 중인 경남 간호사 공고는 2건이에요."]);
   assert.deepEqual(describeJobs("세종 간호사", summarizeJobs([]), now), ["2026년 12월 24일 기준으로 모집 중인 세종 간호사 공고가 없어요."]);
   assert.equal(getLandingDescription("경남 간호사 채용", summarizeJobs(jobs), now), "12월 24일 기준 경남 간호사 채용 공고 12건. 신규 지원 가능 10건, 월급 시작 금액 가운데 값 305만원. 급여와 근무 시간, 경력 조건, 마감일을 한눈에 비교해 보세요.");
