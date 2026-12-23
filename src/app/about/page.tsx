@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { loadShareImage } from "@/src/lib/api/share-card";
+import { FEEDS } from "@/src/lib/feed";
 import { getPageMetadata, serializeJsonLd, SITE_ORIGIN } from "@/src/lib/seo";
 import { CONTACT_EMAIL, getAboutStructuredData, INFORMATION_POLICIES, OFFICIAL_APP_LINKS, SERVICE_FAQS, SERVICE_OVERVIEW, SITE_INTRO } from "@/src/lib/site-info";
 
@@ -65,6 +66,14 @@ export default function AboutPage() {
             </section>
           ))}
         </div>
+      </section>
+
+      <section aria-labelledby="feeds-title" className="mt-12 border-t border-border pt-9">
+        <h2 id="feeds-title" className="text-xl font-bold">새 글을 자동으로 받기</h2>
+        <p className="mt-4 leading-7 text-muted-foreground">RSS를 읽는 앱이나 협업 도구에 아래 주소를 넣으면 듀잇에 새로 올라온 글을 받아볼 수 있어요. 급여와 근무, 일정, 마감일을 함께 담아 최근 50개까지 보내 드려요.</p>
+        <ul className="mt-5 space-y-3">
+          {Object.values(FEEDS).map(({ path, title }) => <li key={path}><a href={path} type="application/rss+xml" className={linkClassName}>{title.replace("듀잇 ", "")} RSS</a></li>)}
+        </ul>
       </section>
 
       <section aria-labelledby="contact-title" className="mt-12 border-t border-border pt-9">

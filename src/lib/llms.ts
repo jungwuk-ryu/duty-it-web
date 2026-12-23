@@ -3,6 +3,7 @@ import "server-only";
 import type { EventMarket } from "./api/event-market";
 import { describeEvents, openEvents, summarizeEvents } from "./event-landing";
 import { eventTypeHref, type EventTypeInfo } from "./event-types";
+import { FEEDS } from "./feed";
 import { describeJobs } from "./job-landing";
 import { openJobs, summarizeJobs, type JobMarket } from "./job-market";
 import { JOB_REGIONS, jobRegionHref } from "./job-regions";
@@ -61,6 +62,7 @@ export function getLlmsText({ eventTypes, events, jobs, volunteers }: LlmsSource
       { name: "이용약관", path: "/terms", about: "서비스 이용 조건, 행사·채용 정보의 성격, 권리침해 게시물의 신고·삭제 절차" },
       { name: "개인정보 처리방침", path: "/privacy", about: "처리하는 개인정보, 처리위탁과 국외 이전, 정보주체의 권리와 개인정보 보호책임자" },
     ]),
+    section("새 글 피드", "새로 올라온 글을 최근 50개까지 담은 RSS 2.0 피드입니다.", Object.values(FEEDS).map(({ title, path, description }) => ({ name: title, path, about: description }))),
     section("채용 조건별 페이지", "공고 원문에서 읽은 근무 조건, 부서, 일하는 곳으로 나눈 목록입니다. 설명은 무엇을 그 조건으로 세는지 적은 것입니다.",
       jobPages(JOB_TYPES.map((type) => ({ name: type.heading, path: jobTypeHref(type), about: type.rule })))),
     section("채용 지역별 페이지", "근무지가 그 지역인 공고입니다.", jobPages(JOB_REGIONS.map((region) => ({ name: `${region.label} 간호사 채용`, path: jobRegionHref(region) })))),

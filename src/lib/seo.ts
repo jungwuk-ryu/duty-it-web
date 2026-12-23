@@ -25,12 +25,15 @@ export function getRobotsContent(robots: ReturnType<typeof getRobots>): string {
 export type PageImage = { url: string; width: number; height: number; alt: string };
 
 export function getPageMetadata({
-  title, description, url, image = DEFAULT_SOCIAL_IMAGE, index = true,
-}: { title: string; description: string; url: string; image?: string | PageImage; index?: boolean }) {
+  title, description, url, image = DEFAULT_SOCIAL_IMAGE, index = true, feeds = [],
+}: { title: string; description: string; url: string; image?: string | PageImage; index?: boolean; feeds?: readonly { path: string; title: string }[] }) {
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      ...(feeds.length > 0 ? { types: { "application/rss+xml": feeds.map((feed) => ({ url: `${SITE_ORIGIN}${feed.path}`, title: feed.title })) } } : {}),
+    },
     robots: getRobots(index),
     openGraph: { type: "website", siteName: "듀잇", locale: "ko_KR", title, description, url, images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image] },

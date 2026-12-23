@@ -10,6 +10,7 @@ import { loadShareImage } from "@/src/lib/api/share-card";
 import { getVolunteerMarketSoon } from "@/src/lib/api/volunteer-market";
 import { getEventStanding } from "@/src/lib/event-schedule";
 import { examDaysAhead } from "@/src/lib/exam-days";
+import { FEEDS } from "@/src/lib/feed";
 import { describeHome, eventsForStudents, getHomeRoster, isWithoutNights } from "@/src/lib/home";
 import { openJobs } from "@/src/lib/job-market";
 import { findJobType } from "@/src/lib/job-types";
@@ -20,7 +21,7 @@ import { getWebsiteStructuredData } from "@/src/lib/site-info";
 import { openPrograms } from "@/src/lib/volunteer-market";
 
 export async function generateMetadata() {
-  return getPageMetadata({ title: SITE_TITLE, description: SITE_DESCRIPTION, url: `${SITE_ORIGIN}/`, image: await loadShareImage("/") });
+  return getPageMetadata({ title: SITE_TITLE, description: SITE_DESCRIPTION, url: `${SITE_ORIGIN}/`, image: await loadShareImage("/"), feeds: Object.values(FEEDS) });
 }
 
 export default async function Home() {

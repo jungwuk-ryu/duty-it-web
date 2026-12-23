@@ -1,4 +1,5 @@
 import { getCursor, getEventFilters, getEventsSearchParams, type EventSearchParams } from "./event-query";
+import { FEEDS } from "./feed";
 import { getJobCursor, getJobFilters, getJobsHref, type JobsSearchParams } from "./job-query";
 import { getPageMetadata, SITE_ORIGIN, type Breadcrumb, type PageImage } from "./seo";
 import { getVolunteerCursor, getVolunteerFilters, getVolunteersHref, type VolunteerSearchParams } from "./volunteer-query";
@@ -19,7 +20,7 @@ export function getEventsListMetadata(params: EventSearchParams, knownTypes?: Re
   return getPageMetadata({
     title: filters.searchKeyword ? `${filters.searchKeyword} 대외활동·행사 검색 | 듀잇` : `${EVENTS_PAGE_HEADING} | 봉사·서포터즈·공모전 | 듀잇`,
     description: EVENTS_PAGE_DESCRIPTION,
-    url, index, image,
+    url, index, image, feeds: [FEEDS.events],
   });
 }
 
@@ -30,7 +31,7 @@ export function getJobsListMetadata(params: JobsSearchParams, image?: PageImage)
     description: JOBS_PAGE_DESCRIPTION,
     url: `${SITE_ORIGIN}${getJobsHref(filters, getJobCursor(params))}`,
     index: !filters.searchKeyword && !filters.workRegion && !filters.employmentType && !filters.closeType,
-    image,
+    image, feeds: [FEEDS.jobs],
   });
 }
 
@@ -46,6 +47,6 @@ export function getVolunteersListMetadata(params: VolunteerSearchParams, image?:
     url: `${SITE_ORIGIN}${href}`,
     // Later pages carry a cursor that is good for a few minutes.
     index: href === "/volunteers",
-    image,
+    image, feeds: [FEEDS.volunteers],
   });
 }
