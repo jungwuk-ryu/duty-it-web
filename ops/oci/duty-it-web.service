@@ -12,7 +12,9 @@ WorkingDirectory=/opt/duty-it-web/current
 Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=127.0.0.1 PORT=38210
 EnvironmentFile=/etc/duty-it-web/web.env
 ExecStart=/opt/duty-it-web/current/node server.js
-Restart=on-failure
+# Next exits with 128 + SIGTERM on a controlled systemd stop.
+SuccessExitStatus=143
+Restart=always
 RestartSec=3
 TimeoutStopSec=20
 UMask=0077
