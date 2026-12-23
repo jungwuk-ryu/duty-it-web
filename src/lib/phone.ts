@@ -19,3 +19,10 @@ export function dialable(phone: string): string | null {
 export function lacksAreaCode(phone: string): boolean {
   return /^(?!0|1[568])\d{7,8}$/.test(phone.replace(/[^0-9+]/g, ""));
 }
+
+const MOBILE_NUMBER = /01[016-9][-.\s)]{0,2}\d{3,4}[-.\s]{0,2}\d{4}(?!\d)/g;
+
+/** `text` without the mobile numbers in it, which belong to a person and not to a place. */
+export function hideMobileNumbers(text: string): string {
+  return text.replace(MOBILE_NUMBER, "[휴대전화]");
+}

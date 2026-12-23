@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dialable, lacksAreaCode, phoneText } from "./phone";
+import { dialable, hideMobileNumbers, lacksAreaCode, phoneText } from "./phone";
 
 test("only a phone number is dialed", () => {
   assert.equal(dialable("02-000-0000"), "020000000");
@@ -20,4 +20,9 @@ test("zeros that stand for no area code are left out", () => {
   assert.equal(phoneText("0000-1544-0000"), "1544-0000");
   assert.equal(phoneText(" 02-200-0000 "), "02-200-0000");
   for (const nothing of ["", "--", " - "]) assert.equal(phoneText(nothing), null);
+});
+
+test("mobile numbers are hidden from a text, the numbers of a place are not", () => {
+  assert.equal(hideMobileNumbers("담당 010-0000-0000, 010.0000.0000 또는 01000000000 (대표 02-000-0000)"), "담당 [휴대전화], [휴대전화] 또는 [휴대전화] (대표 02-000-0000)");
+  for (const kept of ["접수번호 20101234567890", "2010-1234", "1577-0000"]) assert.equal(hideMobileNumbers(kept), kept);
 });

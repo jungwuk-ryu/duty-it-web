@@ -1,6 +1,7 @@
 import { getCursor, getEventFilters, getEventsSearchParams, type EventSearchParams } from "./event-query";
 import { getJobCursor, getJobFilters, getJobsHref, type JobsSearchParams } from "./job-query";
 import { getPageMetadata, SITE_ORIGIN } from "./seo";
+import { getVolunteerCursor, getVolunteerFilters, getVolunteersHref, type VolunteerSearchParams } from "./volunteer-query";
 
 export const EVENTS_PAGE_HEADING = "간호대학생·간호사 대외활동";
 export const EVENTS_PAGE_DESCRIPTION = "간호대학생 대외활동과 간호사 참여 행사를 찾아보세요. 봉사·서포터즈·공모전부터 학술대회·교육까지, 주최기관과 모집 기간을 확인하고 관심 활동을 북마크하세요.";
@@ -28,5 +29,20 @@ export function getJobsListMetadata(params: JobsSearchParams) {
     description: JOBS_PAGE_DESCRIPTION,
     url: `${SITE_ORIGIN}${getJobsHref(filters, getJobCursor(params))}`,
     index: !filters.searchKeyword && !filters.workRegion && !filters.employmentType && !filters.closeType,
+  });
+}
+
+export const VOLUNTEERS_PAGE_HEADING = "간호대학생·간호사 봉사활동";
+export const VOLUNTEERS_PAGE_DESCRIPTION = "병원·보건소·치매안심센터·헌혈 캠페인처럼 간호와 가까운 봉사를 모았어요. 하는 일과 활동 요일, 시간, 장소, 모집 마감일을 비교하고 1365·VMS에서 바로 신청해 보세요.";
+
+export function getVolunteersListMetadata(params: VolunteerSearchParams) {
+  const filters = getVolunteerFilters(params);
+  const href = getVolunteersHref(filters, getVolunteerCursor(params));
+  return getPageMetadata({
+    title: filters.keyword ? `${filters.keyword} 봉사활동 | 듀잇` : `${VOLUNTEERS_PAGE_HEADING} | 병원·보건소·헌혈 봉사 | 듀잇`,
+    description: VOLUNTEERS_PAGE_DESCRIPTION,
+    url: `${SITE_ORIGIN}${href}`,
+    // Later pages carry a cursor that is good for a few minutes.
+    index: href === "/volunteers",
   });
 }
