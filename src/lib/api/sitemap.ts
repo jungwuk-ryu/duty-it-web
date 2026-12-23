@@ -1,13 +1,23 @@
 import "server-only";
 
 import { fetchEvents } from "./events";
-import { fetchJobPostings } from "./jobs";
-import { buildSitemapDocuments, collectSitemapEntries, createSitemapCache } from "../sitemap";
+import { getFreshJobMarket } from "./job-market";
+import { getFreshVolunteerMarket } from "./volunteer-market";
+import { eventTypeHref } from "../event-types";
+import { openJobs, type MarketJob } from "../job-market";
+import { getJobCanonicalUrl } from "../job-seo";
+import { listJobPages, listVolunteerPages } from "../list-pages";
+import type { VolunteerProgram } from "../schemas/volunteer";
 import { getLastModified } from "../seo-date";
 import { SITE_ORIGIN } from "../seo";
-import { isJobOpen } from "../jobs";
+import { buildSitemapDocuments, collectSitemapEntries, createSitemapCache, type SitemapEntry } from "../sitemap";
 import { isHttpUrl } from "../url";
-import { eventTypeHref } from "../event-types";
+import { openPrograms } from "../volunteer-market";
+import { getVolunteerUrl, isVolunteerListed } from "../volunteer-seo";
+
+const SITEMAP_GROUPS = ["static", "types", "job-lists", "volunteer-lists", "events", "jobs", "volunteers"] as const;
+const SITEMAP_NAME = new RegExp(`^(?:${SITEMAP_GROUPS.join("|")})-(?:0|[1-9]\\d*)$`);
+const MARKET_AGE = 5 * 60_000;
 
 const getSnapshot = createSitemapCache(async () => {
   const now = new Date();
@@ -18,44 +28,58 @@ const getSnapshot = createSitemapCache(async () => {
   // indexed from then on. DuIt refuses to delete a type that events use, so
   // every such type has a page.
   const usedTypes = new Set<string>();
-  const results = await Promise.allSettled([
-    ...(["ACTIVE", "FINISHED"] as const).map((statusGroup) => collectSitemapEntries(
-      (cursor) => fetchEvents({ cursor, size: 100, statusGroup }, request),
-      (event) => {
-        if (event.eventStatusGroup === "PENDING" || event.eventStatus === "PENDING") return null;
-        usedTypes.add(event.eventTypeCode);
-        return {
-          url: `${SITE_ORIGIN}/events/${event.id}`,
-          lastModified: getLastModified([event.updatedAt, event.createdAt], now),
-          ...(event.thumbnail && isHttpUrl(event.thumbnail) ? { images: [event.thumbnail] } : {}),
-        };
-      },
-    )),
-    collectSitemapEntries(
-      (cursor) => fetchJobPostings({ cursor, size: 100 }, request),
-      (job) => isJobOpen(job, now) ? ({
-        url: `${SITE_ORIGIN}/jobs/${job.id}`,
-        lastModified: getLastModified([job.updatedAt, job.createdAt, job.company.updatedAt], now),
-      }) : null,
-    ),
+  const collectEvents = (statusGroup: "ACTIVE" | "FINISHED") => collectSitemapEntries(
+    (cursor) => fetchEvents({ cursor, size: 100, statusGroup }, request),
+    (event) => {
+      if (event.eventStatusGroup === "PENDING" || event.eventStatus === "PENDING") return null;
+      usedTypes.add(event.eventTypeCode);
+      return {
+        url: `${SITE_ORIGIN}/events/${event.id}`,
+        lastModified: getLastModified([event.updatedAt, event.createdAt], now),
+        ...(event.thumbnail && isHttpUrl(event.thumbnail) ? { images: [event.thumbnail] } : {}),
+      };
+    },
+  );
+  const [active, finished, jobMarket, volunteerMarket] = await allOrNone([
+    collectEvents("ACTIVE"), collectEvents("FINISHED"), getFreshJobMarket(MARKET_AGE), getFreshVolunteerMarket(MARKET_AGE),
   ]);
-  const pages = results.map((result) => {
-    if (result.status === "rejected") throw result.reason;
-    return result.value;
-  });
   // An event can move from ACTIVE to FINISHED while the two groups are read.
-  const events = [...new Map([...pages[0], ...pages[1]].map((entry) => [entry.url, entry])).values()]
+  const events = [...new Map([...active, ...finished].map((entry) => [entry.url, entry])).values()]
     .sort((a, b) => Number(a.url.split("/").at(-1)) - Number(b.url.split("/").at(-1)));
+
+  const jobs = openJobs(jobMarket, now);
+  const programs = openPrograms(volunteerMarket, now);
+  const jobChanged = ({ job }: MarketJob) => getLastModified([job.updatedAt, job.createdAt, job.company.updatedAt], now);
+  const programChanged = (program: VolunteerProgram) => getLastModified([program.lastPostedAt], now);
+  // A list changes with the newest posting on it.
+  const newestOf = (days: (string | undefined)[]) => getLastModified(days, now);
+  const [jobsChanged, programsChanged] = [newestOf(jobs.map(jobChanged)), newestOf(programs.map(programChanged))];
+
   return buildSitemapDocuments({
-    static: ["/", "/events", "/jobs", "/about", "/terms", "/privacy"].map((path) => ({ url: `${SITE_ORIGIN}${path}` })),
+    static: [
+      { path: "/", lastModified: newestOf([jobsChanged, programsChanged]) }, { path: "/events" },
+      { path: "/jobs", lastModified: jobsChanged }, { path: "/volunteers", lastModified: programsChanged },
+      { path: "/about" }, { path: "/terms" }, { path: "/privacy" },
+    ].map(({ path, lastModified }) => ({ url: `${SITE_ORIGIN}${path}`, lastModified })),
     types: [...usedTypes].sort().map((code) => ({ url: `${SITE_ORIGIN}${eventTypeHref(code)}` })),
+    "job-lists": listJobPages(jobs).map(({ path, items }) => ({ url: `${SITE_ORIGIN}${path}`, lastModified: newestOf(items.map(jobChanged)) })),
+    "volunteer-lists": listVolunteerPages(programs, now).map(({ path, items }) => ({ url: `${SITE_ORIGIN}${path}`, lastModified: newestOf(items.map(programChanged)) })),
     events,
-    jobs: pages[2],
-  });
+    jobs: jobs.filter(({ brief }) => !brief.mayBeOver).sort((a, b) => a.job.id - b.job.id)
+      .map((entry) => ({ url: getJobCanonicalUrl(entry.job.id), lastModified: jobChanged(entry) })),
+    volunteers: programs.filter((program) => isVolunteerListed(program, now)).sort((a, b) => a.id - b.id)
+      .map((program) => ({ url: getVolunteerUrl(program.id), lastModified: programChanged(program) })),
+  } satisfies Record<(typeof SITEMAP_GROUPS)[number], SitemapEntry[]>);
 });
 
+/** Every result, or the first failure once all requests have ended. */
+async function allOrNone<Values extends readonly unknown[]>(promises: { [Index in keyof Values]: Promise<Values[Index]> }): Promise<Values> {
+  await Promise.allSettled(promises);
+  return Promise.all(promises) as Promise<Values>;
+}
+
 export async function getSitemapResponse(name: string): Promise<Response> {
-  if (name !== "index" && !/^(static|types|events|jobs)-(0|[1-9]\d*)$/.test(name)) {
+  if (name !== "index" && !SITEMAP_NAME.test(name)) {
     return new Response("Not found", { status: 404 });
   }
   try {
