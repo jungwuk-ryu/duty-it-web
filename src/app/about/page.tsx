@@ -3,8 +3,8 @@ import { getPageMetadata, serializeJsonLd, SITE_ORIGIN } from "@/src/lib/seo";
 import { CONTACT_EMAIL, getAboutStructuredData, INFORMATION_POLICIES, OFFICIAL_APP_LINKS, SERVICE_FAQS, SERVICE_OVERVIEW, SITE_INTRO } from "@/src/lib/site-info";
 
 export const metadata = getPageMetadata({
-  title: "듀잇 소개 · 간호 행사와 채용 이용 안내 | 듀잇",
-  description: "간호사와 간호대학생을 위한 듀잇의 정보 출처와 웹 이용 안내입니다. 로그인 없는 탐색, 북마크, 캘린더 저장, 새 행사 구독과 브라우저 알림을 알아보세요.",
+  title: "듀잇 소개 · 간호 채용·대외활동·봉사 이용 안내 | 듀잇",
+  description: "간호사와 간호대학생을 위한 듀잇의 정보 출처와 웹 이용 안내입니다. 채용 공고와 대외활동, 봉사활동을 로그인 없이 찾는 방법, 내 근무표에 맞는 행사 찾기, 북마크와 캘린더 저장, 새 행사 구독을 알아보세요.",
   url: `${SITE_ORIGIN}/about`,
 });
 
@@ -31,8 +31,10 @@ export default function AboutPage() {
           ))}
         </dl>
         <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
-          <Link href="/events" className={linkClassName}>간호 행사·대외활동 보기</Link>
-          <Link href="/jobs" className={linkClassName}>간호 채용 공고 보기</Link>
+          <Link href="/jobs" className={linkClassName}>간호사 채용 공고 보기</Link>
+          <Link href="/events" className={linkClassName}>간호 대외활동·행사 보기</Link>
+          <Link href="/volunteers" className={linkClassName}>병원·보건 봉사활동 보기</Link>
+          <Link href="/jobs/stats" className={linkClassName}>간호사 채용 공고 통계 보기</Link>
         </div>
       </header>
 
@@ -46,7 +48,7 @@ export default function AboutPage() {
             </div>
           ))}
         </dl>
-        <p className="mt-4 rounded-xl bg-muted/60 p-5 text-sm leading-6 text-muted-foreground">듀잇은 행사 주최자가 아니며 참가·환불은 주최 측 정책을 따릅니다. 행사와 채용 정보는 변경될 수 있으니 신청·지원 전에 원문을 확인해 주세요.</p>
+        <p className="mt-4 rounded-xl bg-muted/60 p-5 text-sm leading-6 text-muted-foreground">듀잇은 행사 주최자가 아니며 참가·환불은 주최 측 정책을 따릅니다. 행사와 채용, 봉사 정보는 변경될 수 있으니 신청·지원 전에 원문을 확인해 주세요.</p>
       </section>
 
       <section id="faq" aria-labelledby="faq-title" className="mt-12 border-t border-border pt-9">
