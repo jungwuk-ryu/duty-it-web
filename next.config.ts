@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: process.cwd(),
   },
+  // Read by their paths when a share card is drawn.
+  outputFileTracingIncludes: {
+    "/og/*": ["./assets/fonts/*", "./public/app-icon-transparent.png"],
+  },
   images: {
     qualities: [70, 75],
     remotePatterns: [

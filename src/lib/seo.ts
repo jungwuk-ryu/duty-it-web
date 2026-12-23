@@ -21,9 +21,12 @@ export function getRobotsContent(robots: ReturnType<typeof getRobots>): string {
   return [index ? "index" : "noindex", follow ? "follow" : "nofollow", ...Object.entries(previews).map(([rule, value]) => `${rule}:${value}`)].join(", ");
 }
 
+/** The picture that goes with a shared link. */
+export type PageImage = { url: string; width: number; height: number; alt: string };
+
 export function getPageMetadata({
   title, description, url, image = DEFAULT_SOCIAL_IMAGE, index = true,
-}: { title: string; description: string; url: string; image?: string; index?: boolean }) {
+}: { title: string; description: string; url: string; image?: string | PageImage; index?: boolean }) {
   return {
     title,
     description,
