@@ -1,6 +1,6 @@
 import { JOB_REGIONS, WORK_REGION_LABELS, type JobRegion } from "./job-regions";
+import { dayText, daysUntil } from "./korean-day";
 import { WEEKDAYS, TIME_SLOTS, type TimeSlot, type VolunteerCategory, type VolunteerProgram, type VolunteerSource, type VolunteerStatus, type VolunteerTag, type Weekday } from "./schemas/volunteer";
-import { getKoreanDate } from "./seo-date";
 
 // How a volunteer program reads. The rules follow the DuIt app
 // (lib/app/core/utils/volunteer_text.dart), so that it reads the same in both.
@@ -47,32 +47,6 @@ export function getVolunteerRegion({ region }: Pick<VolunteerProgram, "region">)
 /** Whether one does it from home. Not every program that says so carries the tag. */
 export function isOnline({ tags, title, place }: Pick<VolunteerProgram, "tags" | "title" | "place">): boolean {
   return tags.includes("ONLINE") || /^\[?\s*비대면/.test(title) || /재택|비대면|^온라인/.test(place ?? "");
-}
-
-/** Days from today in Korea until `day`, negative once it has passed. */
-export function daysUntil(day: string, now = new Date()): number {
-  return Math.round((Date.parse(day) - Date.parse(getKoreanDate(now)!)) / 86_400_000);
-}
-
-const yearOf = (day: string) => Number(day.slice(0, 4));
-const monthDay = (day: string) => `${Number(day.slice(5, 7))}월 ${Number(day.slice(8, 10))}일`;
-
-/** `12월 11일`, or `2027년 1월 6일` outside this year. */
-export function dayText(day: string, now = new Date()): string {
-  return yearOf(day) === yearOf(getKoreanDate(now)!) ? monthDay(day) : `${yearOf(day)}년 ${monthDay(day)}`;
-}
-
-/** `12월 11일 (목)` */
-export function dayWithWeekday(day: string, now = new Date()): string {
-  return `${dayText(day, now)} (${WEEKDAY_LABELS[WEEKDAYS[(new Date(day).getUTCDay() + 6) % 7]]})`;
-}
-
-/** `12월 11일 ~ 12월 20일`, a single day as itself. */
-export function periodText(start: string | null, end: string | null, now = new Date()): string | null {
-  if (start == null) return end && `${dayText(end, now)}까지`;
-  if (end == null || end === start) return dayText(start, now);
-  // The year is said once.
-  return `${dayText(start, now)} ~ ${yearOf(end) === yearOf(start) ? monthDay(end) : dayText(end, now)}`;
 }
 
 /** Where applications stand. `isCounting` while a deadline draws near. */

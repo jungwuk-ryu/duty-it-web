@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { periodText } from "./korean-day";
 import { getLandingMetadata, LANDING_PAGE_SIZE, paginate } from "./landing";
 import { getVolunteersListMetadata } from "./list-seo";
 import { VolunteerDetailSchema, VolunteerProgramSchema, type VolunteerDetail, type VolunteerProgram } from "./schemas/volunteer";
@@ -16,7 +17,7 @@ import {
 } from "./volunteer-seo";
 import { findVolunteerType, suitsNurses, VOLUNTEER_TYPES } from "./volunteer-types";
 import {
-  ageText, areaText, getProgramHref, getVolunteerRegion, headcountText, isOnline, periodText, programChips, recruitment, scheduleText, timeText, weekdaysText,
+  ageText, areaText, getProgramHref, getVolunteerRegion, headcountText, isOnline, programChips, recruitment, scheduleText, timeText, weekdaysText,
 } from "./volunteers";
 
 const now = new Date("2026-12-24T03:00:00Z");

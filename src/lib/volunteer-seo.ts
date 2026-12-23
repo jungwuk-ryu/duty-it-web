@@ -2,6 +2,7 @@ import "server-only";
 
 import { streetAddress } from "./job-brief/address";
 import { textBlock } from "./job-brief/text";
+import { dayText } from "./korean-day";
 import type { VolunteerDetail, VolunteerProgram } from "./schemas/volunteer";
 import { getBreadcrumbList, SITE_ORIGIN, type Breadcrumb } from "./seo";
 import { getIsoDateTime, getKoreanDate } from "./seo-date";
@@ -9,7 +10,7 @@ import { WEBSITE_ID } from "./site-info";
 import { isHttpUrl } from "./url";
 import { readAiDetails } from "./volunteer-detail";
 import {
-  areaText, dayText, getProgramHref, getVolunteerRegion, isOnline, recordingPortals, recruitment, scheduleText, VOLUNTEER_PORTALS,
+  areaText, getProgramHref, getVolunteerRegion, isOnline, recordingPortals, recruitment, scheduleText, VOLUNTEER_PORTALS,
   volunteerHref, volunteerRegionHref,
 } from "./volunteers";
 

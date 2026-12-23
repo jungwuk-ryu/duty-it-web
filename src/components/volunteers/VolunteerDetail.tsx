@@ -9,13 +9,14 @@ import { Tile } from "@/src/components/ui/DetailParts";
 import { SectionNav } from "@/src/components/ui/SectionNav";
 import { ShareButton } from "@/src/components/ui/share-button";
 import { nameInitial } from "@/src/lib/job-brief/employer";
+import { dayWithWeekday, periodText } from "@/src/lib/korean-day";
 import { dialable } from "@/src/lib/phone";
 import type { VolunteerDetail as Detail } from "@/src/lib/schemas/volunteer";
 import { isHttpUrl } from "@/src/lib/url";
 import { getVolunteerApply, getVolunteerDeadlineEntry, getWeek, getWhen, getWho } from "@/src/lib/volunteer-detail";
 import { getVolunteerBreadcrumbs, getVolunteerUrl } from "@/src/lib/volunteer-seo";
 import {
-  areaText, dayWithWeekday, getVolunteerRegion, headcountText, isOnline, organizationHref, periodText, recordingPortals, recruitment,
+  areaText, getVolunteerRegion, headcountText, isOnline, organizationHref, recordingPortals, recruitment,
   VOLUNTEER_CATEGORY_LABELS, VOLUNTEER_PORTALS, VOLUNTEER_TAG_LABELS, volunteerRegionHref,
 } from "@/src/lib/volunteers";
 import { WeekTable } from "./Week";

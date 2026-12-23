@@ -1,8 +1,9 @@
 import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { periodText } from "@/src/lib/korean-day";
 import type { VolunteerSession } from "@/src/lib/schemas/volunteer";
 import { isHttpUrl } from "@/src/lib/url";
 import { sessionSchedule } from "@/src/lib/volunteer-detail";
-import { headcountText, periodText, recruitment, VOLUNTEER_PORTALS } from "@/src/lib/volunteers";
+import { headcountText, recruitment, VOLUNTEER_PORTALS } from "@/src/lib/volunteers";
 import styles from "./volunteer-detail.module.css";
 
 const SHOWN = 5;
