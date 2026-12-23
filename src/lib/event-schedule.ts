@@ -213,6 +213,14 @@ export type ShiftFit = {
   text: string;
 };
 
+/** Which comes first, and how many minutes lie between them. Null when they overlap, undefined when one cannot tell. */
+export function gapBetween(event: { start: number; end: number | null }, shift: Pick<JobShift, "start" | "end">): { first: "shift" | "event"; minutes: number } | null | undefined {
+  if (event.start >= shift.end) return { first: "shift", minutes: event.start - shift.end };
+  if (event.start >= shift.start) return null;
+  if (event.end == null) return undefined;
+  return event.end > shift.start ? null : { first: "event", minutes: shift.start - event.end };
+}
+
 /** How an event of one day fits around work that day. Null when its hours are not known, or there are several days. */
 export function fitAroundShifts(event: Pick<Event, "startAt" | "endAt">): { start: number; end: number | null; fits: ShiftFit[] } | null {
   const span = spanOf(event);
@@ -223,11 +231,14 @@ export function fitAroundShifts(event: Pick<Event, "startAt" | "endAt">): { star
   const fits = USUAL_SHIFTS.map((shift): ShiftFit => {
     const name = shift.isLastNight ? "전날 나이트" : shift.name;
     if (shift.name === "상근" && isDayOff) return { shift, name, overlaps: false, text: "주말이라 쉬는 날" };
-    if (start >= shift.end) return { shift, name, overlaps: false, text: start === shift.end ? "퇴근하면 바로 시작" : `퇴근 ${durationText(start - shift.end)} 뒤 시작` };
-    if (start >= shift.start) return { shift, name, overlaps: true, text: "근무와 겹침" };
-    if (end == null) return { shift, name, overlaps: null, text: "끝나는 시각 확인" };
-    if (end > shift.start) return { shift, name, overlaps: true, text: "근무와 겹침" };
-    return { shift, name, overlaps: false, text: end === shift.start ? "끝나면 바로 출근" : `끝나고 ${durationText(shift.start - end)} 뒤 출근` };
+    const gap = gapBetween({ start, end }, shift);
+    if (gap === undefined) return { shift, name, overlaps: null, text: "끝나는 시각 확인" };
+    if (gap === null) return { shift, name, overlaps: true, text: "근무와 겹침" };
+    const wait = gap.minutes > 0 && durationText(gap.minutes);
+    return {
+      shift, name, overlaps: false,
+      text: gap.first === "shift" ? (wait ? `퇴근 ${wait} 뒤 시작` : "퇴근하면 바로 시작") : wait ? `끝나고 ${wait} 뒤 출근` : "끝나면 바로 출근",
+    };
   });
   return { start, end, fits };
 }
