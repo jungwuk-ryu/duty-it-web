@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { eventsThatFit, fillOfficeWeeks, fitRoster, parseRoster, type Roster, type RosterEvent } from "./roster";
+import { eventsThatFit, fillOfficeWeeks, fitRoster, groupByDay, parseRoster, type Roster, type RosterEvent } from "./roster";
 
 const at = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 const on = (days: string | string[], start?: string, end?: string): RosterEvent => ({
@@ -39,6 +39,7 @@ test("an event of several days takes all of them off", () => {
   const days = ["2027-01-15", "2027-01-16", "2027-01-17"];
   assert.deepEqual(fit(on(days), { "2027-01-15": "off", "2027-01-16": "off", "2027-01-17": "off" }), [true, "3일 모두 오프예요"]);
   assert.deepEqual(fit(on(days), { "2027-01-15": "off", "2027-01-16": "day" }), [false, "3일 중 1일이 근무예요"]);
+  assert.deepEqual(fit(on(days), { "2027-01-15": "day", "2027-01-16": "night", "2027-01-17": "day" }), [false, "3일 모두 근무예요"]);
   assert.equal(fit(on(days), { "2027-01-15": "off" }), null);
   assert.equal(fit({ ...on("2027-03-02"), isLong: true }, { "2027-03-02": "off" }), null);
 });
@@ -51,6 +52,16 @@ test("those that fit come in order, without the ones that no longer take anyone"
   ];
   const roster: Roster = { "2027-01-14": "day", "2027-01-15": "day", "2027-01-16": "off" };
   assert.deepEqual(eventsThatFit(events, roster).map(({ event }) => event.id), [5, 2, 1]);
+});
+
+test("a day has what starts on it, what goes on, and what closes", () => {
+  const camp = { ...on(["2027-01-15", "2027-01-16"]), id: 1, deadline: "2027-01-10" };
+  const closed = { ...on("2027-01-16", "09:00", "12:00"), id: 2, deadline: "2027-01-10", isOpen: false };
+  const days = groupByDay([camp, closed]);
+  const ids = (day: string) => Object.values(days.get(day) ?? {}).map((events) => events.map(({ id }) => id));
+  assert.deepEqual(ids("2027-01-15"), [[1], [], []]);
+  assert.deepEqual(ids("2027-01-16"), [[2], [1], []]);
+  assert.deepEqual(ids("2027-01-10"), [[], [], [1]]);
 });
 
 test("a kept roster is read with care", () => {

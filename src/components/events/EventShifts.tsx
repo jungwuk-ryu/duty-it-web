@@ -2,7 +2,10 @@ import type { CSSProperties } from "react";
 import { Section } from "@/src/components/ui/DetailParts";
 import { daysOffHeadline, fitAroundShifts, fitHeadline, rosterAdvice } from "@/src/lib/event-schedule";
 import { clockTime, DAY_MINUTES, shiftRange, shiftTime, type ShiftTime } from "@/src/lib/job-brief/shift";
+import { rosterTimes } from "@/src/lib/roster";
 import type { Event } from "@/src/lib/schemas/event";
+import { getKoreanDate } from "@/src/lib/seo-date";
+import { EventRoster } from "./EventRoster";
 import styles from "./event-shifts.module.css";
 
 const COLORS: Record<ShiftTime, string> = {
@@ -16,9 +19,10 @@ const partOfDay = (minutes: number) => `${(minutes / DAY_MINUTES) * 100}%`;
 export function EventShifts({ event, now, level }: { event: Event; now: Date; level?: 2 | 3 }) {
   const fit = fitAroundShifts(event);
   const advice = rosterAdvice(event, now);
+  const own = <EventRoster times={rosterTimes(event)} today={getKoreanDate(now)!} />;
   if (!fit) {
     const headline = daysOffHeadline(event);
-    return headline && advice ? <Section id="work" label="근무와 비교" headline={headline} level={level}><p className={styles.advice}>{advice}</p></Section> : null;
+    return headline && advice ? <Section id="work" label="근무와 비교" headline={headline} level={level}><p className={styles.advice}>{advice}</p>{own}</Section> : null;
   }
   const { start, end, fits } = fit;
   return (
@@ -43,7 +47,8 @@ export function EventShifts({ event, now, level }: { event: Event; now: Date; le
         </ul>
         <div className={styles.clock} aria-hidden>{HOURS.map((hour) => <span key={hour}>{hour}</span>)}</div>
       </div>
-      <p className={styles.basis}>채용 공고에 가장 많이 적힌 근무 시간과 비교했어요. 병원마다 다르니 내 근무표로 한 번 더 확인해 주세요.</p>
+      <p className={styles.basis}>채용 공고에 가장 많이 적힌 근무 시간과 비교했어요. 병원마다 다르니 내 근무 시간으로 한 번 더 확인해 주세요.</p>
+      {own}
     </Section>
   );
 }

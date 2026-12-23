@@ -1,12 +1,16 @@
 "use client";
 
+import { Check } from "lucide-react";
 import Link from "next/link";
 import EventLink from "@/src/components/events/EventLink";
 import type { MouseEvent } from "react";
 import { EventCover } from "@/src/components/events/EventCover";
 import { eventWhenShort, getEventBadge } from "@/src/lib/event-schedule";
 import { compactEventTypeName } from "@/src/lib/event-types";
+import { fitRoster, rosterTimes } from "@/src/lib/roster";
 import type { Event } from "@/src/lib/schemas/event";
+import { getKoreanDate } from "@/src/lib/seo-date";
+import { useRoster } from "@/src/lib/use-roster";
 import EventThumbnail from "./EventThumbnail";
 import { BookmarkIconButton } from "./bookmark-icon-button";
 import styles from "./event-item.module.css";
@@ -23,6 +27,8 @@ export default function EventCard({ event, referenceDate, eager = false, onHostC
     const now = new Date(referenceDate);
     const badge = getEventBadge(event, now);
     const when = eventWhenShort(event, now);
+    const [roster] = useRoster(getKoreanDate(now)!);
+    const fit = event.eventStatus === "FINISHED" ? null : fitRoster(rosterTimes(event), roster);
 
     return (
         <article className={styles.item}>
@@ -39,6 +45,7 @@ export default function EventCard({ event, referenceDate, eager = false, onHostC
             </div>
             <h3><EventLink eventId={event.id}>{event.title}</EventLink></h3>
             {when && <p className={styles.when}><span className="sr-only">일정: </span>{when}</p>}
+            {fit && <p className={styles.fit} data-fits={fit.fits ?? "unknown"}><span className="sr-only">내 근무표: </span>{fit.fits && <Check size={14} strokeWidth={3} aria-hidden />}{fit.text}</p>}
             <p className={styles.host}>
                 <Link href={`/events?hostId=${event.host.id}`} prefetch={false}
                     title={`${event.host.name}의 행사 보기`}

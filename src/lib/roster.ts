@@ -1,7 +1,7 @@
-import { gapBetween, USUAL_SHIFTS } from "./event-schedule";
-import type { EventBadge } from "./event-schedule";
+import { eventDays, gapBetween, momentOf, USUAL_SHIFTS, type EventBadge } from "./event-schedule";
 import { durationText } from "./job-brief/shift";
 import { addDays, isWeekend } from "./korean-day";
+import type { Event } from "./schemas/event";
 
 // A month of events, and one's own shifts to hold them against. Runs in the browser,
 // where the shifts stay.
@@ -34,12 +34,8 @@ export function fillOfficeWeeks(from: string, days: number): Roster {
   return Object.fromEntries(Array.from({ length: days }, (_, index) => addDays(from, index)).map((day) => [day, isWeekend(day) ? "off" : "office"] as const));
 }
 
-/** An event as the roster shows it. */
-export type RosterEvent = {
-  id: number;
-  title: string;
-  type: string;
-  host: string;
+/** What has to fit between one's shifts. */
+export type RosterTimes = {
   /** Every day it takes place; of one that runs for weeks only the first. Empty when it has none. */
   days: string[];
   /** Whether it goes on for weeks. */
@@ -47,6 +43,26 @@ export type RosterEvent = {
   /** Minutes from midnight, for an event of one day. */
   start: number | null;
   end: number | null;
+};
+
+export function rosterTimes(event: Pick<Event, "startAt" | "endAt">): RosterTimes {
+  const start = momentOf(event.startAt);
+  const days = eventDays(event);
+  const isLong = start != null && days.length === 0;
+  const isOneDay = days.length === 1;
+  const hasEnd = event.startAt != null && event.endAt != null && event.endAt > event.startAt;
+  return {
+    days: isLong ? [start.day] : days, isLong,
+    start: isOneDay ? start!.minute : null, end: isOneDay && hasEnd ? momentOf(event.endAt)!.minute : null,
+  };
+}
+
+/** An event as the roster shows it. */
+export type RosterEvent = RosterTimes & {
+  id: number;
+  title: string;
+  type: string;
+  host: string;
   /** `13:00 – 17:00`, `3일 동안`, `약 1년 동안` */
   time: string | null;
   /** The last day to apply. */
@@ -83,11 +99,11 @@ const HOURS = Object.fromEntries(USUAL_SHIFTS.filter(({ isLastNight }) => !isLas
 const LAST_NIGHT = USUAL_SHIFTS.find(({ isLastNight }) => isLastNight)!;
 
 /** Whether one can go to an event with these shifts. Null while the days it is on are blank. */
-export function fitRoster({ days, isLong, start, end }: Pick<RosterEvent, "days" | "isLong" | "start" | "end">, roster: Roster): RosterFit | null {
+export function fitRoster({ days, isLong, start, end }: RosterTimes, roster: Roster): RosterFit | null {
   if (days.length === 0 || isLong) return null;
   if (days.length > 1) {
     const working = days.filter((day) => roster[day] != null && roster[day] !== "off").length;
-    if (working > 0) return { fits: false, text: `${days.length}일 중 ${working}일이 근무예요` };
+    if (working > 0) return { fits: false, text: working === days.length ? `${working}일 모두 근무예요` : `${days.length}일 중 ${working}일이 근무예요` };
     return days.every((day) => roster[day] === "off") ? { fits: true, text: `${days.length}일 모두 오프예요` } : null;
   }
 

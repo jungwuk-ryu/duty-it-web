@@ -17,6 +17,9 @@
 .item h3 { display: -webkit-box; min-height: 56px; overflow: hidden; margin-top: 11px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 18px; font-weight: 700; line-height: 1.6; letter-spacing: -.05em; overflow-wrap: anywhere; }
 .item h3 a:hover { color: var(--event-accent); }
 .when { margin: 8px 0 0; font-size: 14px; line-height: 1.6; }
+.fit { display: flex; gap: 4px; margin: 2px 0 0; color: var(--event-muted); font-size: 13px; line-height: 1.6; }
+.fit svg { flex-shrink: 0; margin-top: 3px; }
+.fit[data-fits="true"] { color: var(--duit-positive); font-weight: 700; }
 .host { display: flex; margin-top: 2px; color: var(--event-muted); font-size: 14px; line-height: 1.7; }
 .host a { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .host a:hover { color: var(--event-accent); text-decoration: underline; text-underline-offset: 3px; }

@@ -1,4 +1,4 @@
-.card { container-type: inline-size; min-width: 0; padding: 20px 20px 18px; border: 1px solid var(--duit-border); border-radius: 24px; background: var(--duit-background); color: var(--duit-foreground); word-break: keep-all; }
+.card { container-type: inline-size; scroll-margin-top: 96px; min-width: 0; padding: 20px 20px 18px; border: 1px solid var(--duit-border); border-radius: 24px; background: var(--duit-background); color: var(--duit-foreground); word-break: keep-all; }
 .card button { cursor: pointer; }
 .card :is(a, button):focus-visible { outline: 2px solid var(--duit-brand); outline-offset: 2px; }
 .header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -24,11 +24,6 @@
 .day[data-today="true"] .date { justify-self: start; min-width: 24px; margin-left: -4px; padding: 0 6px; border-radius: 12px; background: var(--duit-inverse); color: var(--duit-inverse-foreground); line-height: 24px; text-align: center; }
 .examMark { grid-area: 2 / 3; align-self: end; color: var(--duit-brand); font-size: 12px; font-weight: 700; line-height: 16px; }
 .day .duty { grid-area: 1 / 3; }
-.duty { display: inline-grid; place-items: center; align-self: center; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--duit-muted); font-size: 12px; font-weight: 700; line-height: 1; }
-.duty[data-duty="day"] { background: color-mix(in srgb, var(--duit-shift-day) 34%, var(--duit-background)); }
-.duty[data-duty="evening"] { background: color-mix(in srgb, var(--duit-shift-evening) 30%, var(--duit-background)); }
-.duty[data-duty="night"] { background: color-mix(in srgb, var(--duit-shift-night) 34%, var(--duit-background)); }
-.duty[data-duty="off"] { background: color-mix(in srgb, var(--duit-positive) 16%, var(--duit-background)); color: var(--duit-positive); }
 .counts { display: grid; grid-area: 2 / 1 / auto / 3; align-content: end; white-space: nowrap; font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
 .counts i { font-style: normal; }
 .counts [data-kind="due"] { color: var(--duit-brand); }
@@ -62,15 +57,10 @@
 .also a:hover { border-color: var(--duit-foreground); }
 
 .edit { padding: 8px 2px 0; }
-.edit p { margin: 0; font-size: 14px; line-height: 1.6; }
-.keys { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
-.keys button { display: grid; justify-items: center; gap: 3px; padding: 10px 4px 9px; border: 1px solid var(--duit-input); border-radius: 12px; font-size: 14px; font-weight: 700; line-height: 1.4; }
-.keys button:hover, .keys button[aria-pressed="true"] { border-color: var(--duit-foreground); }
-.keys button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--duit-foreground); }
-.keys small { color: var(--duit-muted-foreground); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.edit p { margin: 0 0 10px; font-size: 14px; line-height: 1.6; }
 .shortcuts { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 6px; }
 .shortcuts button { min-height: 36px; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-.edit .small { color: var(--duit-muted-foreground); font-size: 13px; }
+.edit .small { margin: 0; color: var(--duit-muted-foreground); font-size: 13px; }
 
 /* Squares too small for words take a dot and a number, with the words below them. */
 @container (max-width: 480px) {
@@ -80,9 +70,9 @@
   .day { grid-template: 22px 18px 1fr / minmax(0, 1fr); justify-items: center; height: 64px; padding: 4px 1px 3px; }
   .day[data-today="true"] .date { justify-self: center; margin: 0; min-width: 22px; line-height: 22px; }
   .day .duty, .examMark { grid-area: 2 / 1; }
+  .day .duty { min-width: 22px; height: 17px; padding: 0 4px; border-radius: 5px; font-size: 11px; }
   .examMark { align-self: center; font-size: 11px; line-height: 17px; }
   .day:has(.duty) .examMark { display: none; }
-  .duty { min-width: 22px; height: 17px; padding: 0 4px; border-radius: 5px; font-size: 11px; }
   .counts { display: flex; grid-area: 3 / 1; gap: 5px; align-items: center; align-self: end; line-height: 14px; }
   .counts i { display: none; }
   .counts [data-kind]::before, .legend span::before { display: inline-block; width: 5px; height: 5px; margin-right: 2px; border-radius: 50%; background: currentColor; content: ""; vertical-align: 2px; }
@@ -94,9 +84,6 @@
   .what strong { display: -webkit-box; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .what > span { align-items: flex-start; white-space: normal; }
   .what svg { margin-top: 3px; }
-  .keys { gap: 4px; }
-  .keys button { padding-inline: 2px; }
-  .keys small { font-size: 11px; }
 }
 @media (max-width: 640px) {
   .card { padding: 16px 12px 14px; border-radius: 20px; }

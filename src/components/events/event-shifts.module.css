@@ -25,3 +25,15 @@
   .fit li:not(.event) .track::after { position: absolute; inset-block: 0; left: var(--from); width: max(6px, var(--span)); border-inline: 1.5px solid color-mix(in srgb, var(--duit-foreground) 55%, transparent); background: color-mix(in srgb, var(--duit-foreground) 16%, transparent); content: ""; }
 }
 .basis { margin: 16px 0 0; color: var(--duit-muted-foreground); font-size: 13px; line-height: 1.65; }
+
+/* One's own shift that day */
+.roster { margin-top: 20px; padding: 18px; border-radius: 16px; background: color-mix(in srgb, var(--duit-foreground) 4%, transparent); font-size: 14px; line-height: 1.6; }
+.roster p { margin: 0; }
+.roster .ask { margin-bottom: 10px; font-size: 15px; font-weight: 700; }
+.roster .own { display: flex; gap: 8px; margin-top: 12px; font-size: 15px; font-weight: 700; }
+.roster > .own { margin-top: 0; }
+.own svg { flex-shrink: 0; margin-top: 3px; }
+.own[data-fits="true"] { color: var(--duit-positive); }
+.own[data-fits="false"] svg { color: var(--duit-brand); }
+.own + p, .roster div + p { margin-top: 4px; color: var(--duit-muted-foreground); font-size: 13px; }
+.roster a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

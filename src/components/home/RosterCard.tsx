@@ -4,11 +4,11 @@ import { Check, ChevronLeft, ChevronRight, PencilLine } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import EventLink from "@/src/components/events/EventLink";
-import { USUAL_SHIFTS } from "@/src/lib/event-schedule";
+import { DutyKeys, DutyMark } from "@/src/components/ui/Duty";
 import type { HomeRoster } from "@/src/lib/home";
 import { clockTime } from "@/src/lib/job-brief/shift";
 import { addDays, dayWithWeekday, daysBetween, isWeekend, nearDayText, weekdayLetter } from "@/src/lib/korean-day";
-import { DUTIES, DUTY_LABELS, eventsThatFit, fillOfficeWeeks, fitRoster, groupByDay, type Duty, type Roster, type RosterDay, type RosterEvent } from "@/src/lib/roster";
+import { DUTY_LABELS, eventsThatFit, fillOfficeWeeks, fitRoster, groupByDay, type Duty, type Roster, type RosterDay, type RosterEvent } from "@/src/lib/roster";
 import { WEEKDAYS } from "@/src/lib/schemas/volunteer";
 import { useRoster } from "@/src/lib/use-roster";
 import styles from "./roster-card.module.css";
@@ -17,11 +17,6 @@ const WEEKS_SHOWN = 5;
 const ROWS_SHOWN = 3;
 /** By the key's place, as a Korean keyboard gives another letter for it. */
 const DUTY_KEYS: Record<string, Duty | null> = { KeyD: "day", KeyE: "evening", KeyN: "night", KeyS: "office", KeyO: "off", Backspace: null, Delete: null };
-
-const hoursOf = (duty: Duty) => {
-  const shift = USUAL_SHIFTS.find(({ name, isLastNight }) => name === DUTY_LABELS[duty].name && !isLastNight);
-  return shift ? `${clockTime(shift.start).slice(0, 2)}–${clockTime(shift.end).slice(0, 2)}시` : "쉬는 날";
-};
 
 type Row = { event: RosterEvent; lead: string; note: string; tone?: "fits" | "due" };
 
@@ -89,7 +84,7 @@ export function RosterCard({ roster }: { roster: HomeRoster }) {
   }
 
   return (
-    <section aria-labelledby="roster-title" className={styles.card}>
+    <section id="roster" aria-labelledby="roster-title" className={styles.card}>
       <header className={styles.header}>
         <h2 id="roster-title">쉬는 날에 맞춰 찾아보세요</h2>
         <div className={styles.pager}>
@@ -130,14 +125,7 @@ export function RosterCard({ roster }: { roster: HomeRoster }) {
         {shown === "edit" ? (
           <div className={styles.edit}>
             <p aria-live="polite"><strong>{say(day)}</strong> 근무를 골라 주세요. 고르면 다음 날로 넘어가요.</p>
-            <div className={styles.keys} role="group" aria-label={`${say(day)} 근무`}>
-              {DUTIES.map((duty) => (
-                <button key={duty} type="button" data-duty={duty} aria-pressed={own[day] === duty} onClick={() => put(duty)}>
-                  <span className={styles.duty} data-duty={duty} aria-hidden>{DUTY_LABELS[duty].code}</span>
-                  <span>{DUTY_LABELS[duty].name}</span><small>{hoursOf(duty)}</small>
-                </button>
-              ))}
-            </div>
+            <DutyKeys value={own[day]} label={`${say(day)} 근무`} onPick={put} />
             <div className={styles.shortcuts}>
               <button type="button" onClick={() => save({ ...fillOfficeWeeks(today, daysBetween(today, last) + 1), ...own })}>평일 근무·수업으로 채우기</button>
               {own[day] && <button type="button" onClick={() => put(null)}>이날 지우기</button>}
@@ -186,7 +174,7 @@ function DayButton({ day, isPast, isToday, isFirst, isChosen, label, duty, own, 
     <button type="button" className={styles.day} data-day={day} data-today={isToday} data-chosen={isChosen} disabled={isPast} tabIndex={isChosen ? 0 : -1} aria-label={spoken} onClick={onChoose}>
       <span className={styles.date}>{(isFirst || date === 1) && `${month}/`}{date}</span>
       {exam && <span className={styles.examMark}>{exam}</span>}
-      {duty && <span className={styles.duty} data-duty={duty}>{DUTY_LABELS[duty].code}</span>}
+      {duty && <DutyMark duty={duty} className={styles.duty} />}
       <span className={styles.counts}>
         {on.length > 0 && <span data-kind="on" data-fits={canGo}><i>행사 </i>{on.length}</span>}
         {closing > 0 && <span data-kind="due"><i>마감 </i>{closing}</span>}

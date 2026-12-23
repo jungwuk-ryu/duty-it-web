@@ -1,13 +1,13 @@
 import "server-only";
 
-import { eventDays, eventLength, getEventBadge, getEventStanding, momentOf } from "./event-schedule";
+import { eventLength, getEventBadge, getEventStanding, momentOf } from "./event-schedule";
 import { compactEventTypeName } from "./event-types";
 import { examDaysAhead, type ExamDay } from "./exam-days";
 import { clockTime } from "./job-brief/shift";
 import { addDays, daysUntil, mondayOf, weekdayLetter } from "./korean-day";
 import { objectParticle } from "./job-brief/particle";
 import { byDeadline, byNewest, getShiftKind, type MarketJob, type Spread } from "./job-market";
-import type { RosterEvent } from "./roster";
+import { rosterTimes, type RosterEvent } from "./roster";
 import type { Event } from "./schemas/event";
 import { WEEKDAYS, type VolunteerProgram, type Weekday } from "./schemas/volunteer";
 import { getKoreanDate } from "./seo-date";
@@ -20,17 +20,11 @@ import { suitsNurses } from "./volunteer-types";
 export const ROSTER_WEEKS = 10;
 
 export function toRosterEvent(event: Event, now: Date): RosterEvent {
-  const start = momentOf(event.startAt);
-  const end = event.endAt && event.startAt && event.endAt > event.startAt ? momentOf(event.endAt) : null;
-  const days = eventDays(event);
-  const isLong = start != null && days.length === 0;
-  const isOneDay = days.length === 1;
-  const from = isOneDay ? start!.minute : null;
-  const to = isOneDay ? end?.minute ?? null : null;
+  const times = rosterTimes(event);
+  const { days, isLong, start, end } = times;
   return {
-    id: event.id, title: event.title, type: compactEventTypeName(event.eventTypeName), host: event.host.name,
-    days: isLong ? [start.day] : days, isLong, start: from, end: to,
-    time: from != null ? (to != null ? `${clockTime(from)} – ${clockTime(to)}` : `${clockTime(from)}부터`) : days.length > 1 || isLong ? eventLength(event)!.split(" · ")[0] : null,
+    id: event.id, title: event.title, type: compactEventTypeName(event.eventTypeName), host: event.host.name, ...times,
+    time: start != null ? (end != null ? `${clockTime(start)} – ${clockTime(end)}` : `${clockTime(start)}부터`) : days.length > 1 || isLong ? eventLength(event)!.split(" · ")[0] : null,
     deadline: momentOf(event.recruitmentEndAt)?.day ?? null,
     badge: getEventBadge(event, now), isOpen: getEventStanding(event, now).isOpen,
   };
