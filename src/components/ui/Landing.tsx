@@ -122,7 +122,7 @@ function Pagination({ page, pages, href }: { page: number; pages: number; href: 
   );
 }
 
-export type LinkCount = { label: string; href: string; count: number };
+export type LinkCount = { label: string; href: string; /** Null while it is not known. */ count: number | null };
 
 /** Links to neighbouring pages, with how much each has. */
 export function LinkCounts({ id, title, links }: { id: string; title: string; links: LinkCount[] }) {
@@ -130,7 +130,7 @@ export function LinkCounts({ id, title, links }: { id: string; title: string; li
   return (
     <nav aria-labelledby={id} className={styles.links}>
       <h2 id={id}>{title}</h2>
-      <ul>{links.map(({ label, href, count }) => <li key={href}><Link href={href} prefetch={false}>{label} <span>{count.toLocaleString("ko-KR")}</span></Link></li>)}</ul>
+      <ul>{links.map(({ label, href, count }) => <li key={href}><Link href={href} prefetch={false}>{label}{count != null && <> <span>{count.toLocaleString("ko-KR")}</span></>}</Link></li>)}</ul>
     </nav>
   );
 }

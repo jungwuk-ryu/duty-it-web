@@ -1,12 +1,17 @@
+import { describeEvents, getEventsDescription, openEvents, sortEvents, summarizeEvents, type EventsSummary } from "./event-landing";
 import type { EventTypeInfo } from "./event-types";
-import { eventTypeHeading, eventTypeHref } from "./event-types";
+import { compactEventTypeName, eventTypeHeading, eventTypeHref } from "./event-types";
 import { getEventCanonicalUrl } from "./event-seo";
+import { EVENTS_BREADCRUMBS, EVENTS_PAGE_DESCRIPTION, EVENTS_PAGE_HEADING } from "./list-seo";
 import type { Event } from "./schemas/event";
-import { SITE_ORIGIN } from "./seo";
+import { getBreadcrumbList, SITE_ORIGIN, type Breadcrumb } from "./seo";
 import { WEBSITE_ID } from "./site-info";
 
-// DuIt's types as one vocabulary; each type page describes one term of it.
+/** DuIt's types as one vocabulary, told on the overview; each type page is about one term of it. */
 export const EVENT_TYPE_SET_ID = `${SITE_ORIGIN}/events#event-types`;
+const EVENT_TYPE_SET = { "@type": "DefinedTermSet", "@id": EVENT_TYPE_SET_ID, name: "듀잇 행사 유형", url: `${SITE_ORIGIN}/events` };
+/** How many events a list tells search engines of. */
+const LISTED = 30;
 
 export function getEventTypeCanonicalUrl(code: string): string {
   return `${SITE_ORIGIN}${eventTypeHref(code)}`;
@@ -16,46 +21,80 @@ export function getEventTypePageTitle(type: EventTypeInfo): string {
   return `${eventTypeHeading(type)} 일정·모집 | 듀잇`;
 }
 
-// DuIt's definition first: it answers "what is this type" in one sentence.
-// A definition an administrator wrote without a final period still ends
-// before the invitation.
-export function getEventTypeMetadataDescription(type: EventTypeInfo): string {
-  const invitation = `간호사·간호대학생을 위한 ${type.name} 일정과 주최기관, 신청 기간을 듀잇에서 확인하세요.`;
-  const definition = type.description.trim();
-  if (!definition) return invitation;
-  return `${/[.!?。]$/u.test(definition) ? definition : `${definition}.`} ${invitation}`;
+export function getEventTypeBreadcrumbs(type: EventTypeInfo): Breadcrumb[] {
+  return [...EVENTS_BREADCRUMBS, { name: compactEventTypeName(type.name), path: eventTypeHref(type.code) }];
 }
 
-export function getEventTypePageStructuredData(type: EventTypeInfo, events: readonly Pick<Event, "id" | "title">[]) {
+/** What is open now, then what the type is in DuIt's own words. */
+export function getEventTypeMetadataDescription(type: EventTypeInfo, summary: EventsSummary, readAt: Date): string {
+  const [facts, ...invitation] = getEventsDescription(eventTypeHeading(type), summary, readAt).split(/(?= 일정과 )/);
+  const definition = /^.*?[.!?。](?=\s|$)/u.exec(type.description.trim())?.[0] ?? type.description.trim();
+  if (!definition) return [facts, ...invitation].join("");
+  // One an administrator wrote without a final period still ends before the next sentence.
+  return `${facts} ${/[.!?。]$/u.test(definition) ? definition : `${definition}.`}${invitation.join("")}`;
+}
+
+function listItems(events: readonly Pick<Event, "id" | "title">[]) {
+  return events.map((event, index) => ({ "@type": "ListItem", position: index + 1, url: getEventCanonicalUrl(event.id), name: event.title }));
+}
+
+/** `page` is of all those of the type that are open, `total`. */
+export function getEventTypePageStructuredData({ type, page, total, description, readAt }: {
+  type: EventTypeInfo; page: readonly Pick<Event, "id" | "title">[]; total: number; description: string; readAt: Date;
+}) {
   const url = getEventTypeCanonicalUrl(type.code);
+  const { "@context": context, ...breadcrumb } = getBreadcrumbList(getEventTypeBreadcrumbs(type));
   return {
-    "@context": "https://schema.org",
+    "@context": context,
     "@graph": [
       {
         "@type": "CollectionPage", "@id": `${url}#page`, url, inLanguage: "ko-KR",
-        name: `${eventTypeHeading(type)} 일정·모집`, description: getEventTypeMetadataDescription(type),
+        name: `${eventTypeHeading(type)} 일정·모집`, description, dateModified: readAt.toISOString(),
         isPartOf: { "@id": WEBSITE_ID }, about: { "@id": `${url}#type` },
         breadcrumb: { "@id": `${url}#breadcrumb` }, mainEntity: { "@id": `${url}#events` },
       },
       {
         "@type": "DefinedTerm", "@id": `${url}#type`, url, name: type.name, termCode: type.code,
         ...(type.description ? { description: type.description } : {}),
-        inDefinedTermSet: { "@type": "DefinedTermSet", "@id": EVENT_TYPE_SET_ID, name: "듀잇 행사 유형", url: `${SITE_ORIGIN}/events` },
+        inDefinedTermSet: EVENT_TYPE_SET,
+      },
+      { "@type": "ItemList", "@id": `${url}#events`, name: `신청할 수 있는 ${eventTypeHeading(type)}`, numberOfItems: total, itemListElement: listItems(page) },
+      { ...breadcrumb, "@id": `${url}#breadcrumb` },
+    ],
+  };
+}
+
+/** The overview: every type with what it means, and the events one has to apply for first. */
+export function getEventsPageStructuredData({ types, market, newest, now }: {
+  types: readonly EventTypeInfo[];
+  /** Null while the events are still being read. */
+  market: { events: Event[]; readAt: Date } | null;
+  newest: readonly Event[]; now: Date;
+}) {
+  const url = `${SITE_ORIGIN}/events`;
+  const open = market && openEvents(market.events, now);
+  const { "@context": context, ...breadcrumb } = getBreadcrumbList(EVENTS_BREADCRUMBS);
+  return {
+    "@context": context,
+    "@graph": [
+      {
+        "@type": "CollectionPage", "@id": `${url}#page`, url, inLanguage: "ko-KR", name: EVENTS_PAGE_HEADING,
+        description: open && market ? describeEvents("대외활동·행사", summarizeEvents(open, now), market.readAt).join(" ") : EVENTS_PAGE_DESCRIPTION,
+        ...(market ? { dateModified: market.readAt.toISOString() } : {}), isPartOf: { "@id": WEBSITE_ID },
+        breadcrumb: { "@id": `${url}#breadcrumb` }, mainEntity: { "@id": `${url}#events` }, about: { "@id": EVENT_TYPE_SET_ID },
       },
       {
-        "@type": "ItemList", "@id": `${url}#events`, name: `모집 중인 ${type.name}`, numberOfItems: events.length,
-        itemListElement: events.map((event, index) => ({
-          "@type": "ListItem", position: index + 1, url: getEventCanonicalUrl(event.id), name: event.title,
-        })),
+        "@type": "ItemList", "@id": `${url}#events`, name: "신청할 수 있는 대외활동·행사", ...(open ? { numberOfItems: open.length } : {}),
+        itemListElement: listItems(open ? sortEvents(open, "deadline", now).slice(0, LISTED) : newest),
       },
       {
-        "@type": "BreadcrumbList", "@id": `${url}#breadcrumb`,
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "듀잇", item: `${SITE_ORIGIN}/` },
-          { "@type": "ListItem", position: 2, name: "대외활동·행사", item: `${SITE_ORIGIN}/events` },
-          { "@type": "ListItem", position: 3, name: type.name, item: url },
-        ],
+        ...EVENT_TYPE_SET,
+        hasDefinedTerm: types.map(({ code, name, description }) => {
+          const page = getEventTypeCanonicalUrl(code);
+          return { "@type": "DefinedTerm", "@id": `${page}#type`, url: page, name, termCode: code, ...(description ? { description } : {}) };
+        }),
       },
+      { ...breadcrumb, "@id": `${url}#breadcrumb` },
     ],
   };
 }

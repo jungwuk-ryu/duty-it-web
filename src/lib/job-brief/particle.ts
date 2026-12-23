@@ -5,6 +5,16 @@ export function objectParticle(noun: string): string {
   return finalConsonant(noun) === 0 ? "를" : "을";
 }
 
+/** 은 after a final consonant, 는 after a vowel. */
+export function topicParticle(noun: string): string {
+  return finalConsonant(noun) === 0 ? "는" : "은";
+}
+
+/** 이 after a final consonant, 가 after a vowel. */
+export function subjectParticle(noun: string): string {
+  return finalConsonant(noun) === 0 ? "가" : "이";
+}
+
 /** 이에요 after a final consonant, 예요 after a vowel. */
 export function isA(noun: string): string {
   return finalConsonant(noun) === 0 ? "예요" : "이에요";
