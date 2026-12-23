@@ -209,6 +209,8 @@ test("the department comes first in postings from hospitals' own pages", () => {
   assert.deepEqual(duties.lines.map(lineText), ["plain(산모와 신생아 간호)"]);
   // Where the hospital is has a place of its own.
   assert.equal(workplace("듀잇도 듀잇시 듀잇로110 듀잇병원; 간호본부 외래간호팀"), "간호본부 외래간호팀");
+  // The division every nurse belongs to is no answer.
+  for (const division of ["간호부", "간호국", "간호국 간호부"]) assert.equal(workplace(division), null);
   assert.equal(workplace("듀잇병원 진료협력팀 (듀잇시 듀잇구 듀잇로 1)"), "듀잇병원 진료협력팀");
   assert.equal(workplace("듀잇시 듀잇구, 병동"), "병동");
   assert.equal(workplace("듀잇시 듀잇구"), null);

@@ -1,0 +1,28 @@
+.timeline { font-variant-numeric: tabular-nums; }
+.shifts { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin: 0 0 9px; }
+.name { display: inline-flex; align-items: center; gap: 8px; color: var(--duit-foreground); font-size: 15px; font-weight: 700; line-height: 1.4; }
+.name i { width: 8px; height: 8px; border-radius: 50%; background: var(--shift); }
+.time { color: var(--duit-foreground); font-size: 15px; font-weight: 700; line-height: 1.4; }
+.length { margin-left: 8px; color: var(--duit-muted-foreground); font-size: 13px; font-weight: 400; }
+.track { position: relative; display: block; overflow: hidden; height: 12px; border-radius: 6px; background: var(--duit-track, var(--duit-muted)); }
+.cut { position: absolute; inset-block: 0; width: 2px; margin-left: -1px; background: var(--duit-track-cut, var(--duit-background)); }
+.bar { position: absolute; inset-block: 0; left: var(--start); width: max(12px, var(--length)); border-radius: 6px; background: var(--shift); transform-origin: left; }
+.clock { position: relative; height: 16px; margin-top: 10px; }
+.clock span { position: absolute; display: inline-flex; align-items: center; gap: 3px; transform: translateX(-50%); color: var(--duit-muted-foreground); font-size: 11px; line-height: 16px; white-space: nowrap; }
+.clock span[data-edge="start"] { transform: none; }
+.clock span[data-edge="end"] { transform: translateX(-100%); }
+.strip { position: relative; display: block; overflow: hidden; height: 8px; border-radius: 4px; background: var(--duit-track, var(--duit-muted)); }
+.strip span { position: absolute; inset-block: 0; left: var(--start); width: max(8px, var(--length)); border-radius: 4px; background: var(--shift); box-shadow: 0 0 0 1.5px var(--duit-track, var(--duit-muted)); }
+
+/* The bars grow in once, one after another as the day goes, when they come into view. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bar { animation: grow linear both; animation-timeline: view(); animation-range: entry 0% entry calc(110% + var(--order) * 60%); }
+  }
+}
+@keyframes grow { from { transform: scaleX(.04); } to { transform: none; } }
+
+@media (max-width: 420px) {
+  .clock span[data-edge] { display: none; }
+}

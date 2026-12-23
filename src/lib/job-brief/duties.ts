@@ -33,6 +33,9 @@ const UNITS = new RegExp(
   "g",
 );
 
+// The division every nurse of a hospital belongs to says nothing of the job.
+const WHOLE_DIVISION = /^간호(?:국|부|본부|과)(?:\s간호부)?$/;
+
 type DutiesContext = {
   title?: string;
   /** Postings gathered from hospitals' own pages start with it: `근무지: 분만실, NICU`. */
@@ -70,6 +73,7 @@ function readWorkplace(raw: string): [department: string | null, isWhole: boolea
   const all = textItems(raw.replace(ADDRESS_IN_BRACKETS, ""))
     .filter((part) => !ADDRESS.test(part) && !part.endsWith("병원"))
     .join(", ");
+  if (WHOLE_DIVISION.test(all)) return [null, true];
   // Few enough to read at a glance: "외래(주사실, …), 특수부서(…), 병동(…)" can do
   // without the brackets.
   const short = all.length > 40 ? all.replace(BRACKETS, "") : all;

@@ -22,6 +22,13 @@
         --duit-danger-surface: #FEF2F2;
         --duit-inverse: #000000;
         --duit-inverse-foreground: #FFFFFF;
+        /* The hours of a day, evening and night shift, as in the app. Told apart by people
+           with color blindness too, but always beside the shift's name. */
+        --duit-shift-day: #E79A1F;
+        --duit-shift-evening: #D65C82;
+        --duit-shift-night: #4A5CC5;
+        --duit-positive: #0E7C4B;
+        --duit-accent-surface: #FCF3F0;
     }
 
     .dark {
@@ -42,6 +49,11 @@
         --duit-danger-surface: #351E24;
         --duit-inverse: #F1F3F6;
         --duit-inverse-foreground: #111827;
+        --duit-shift-day: #CB8B22;
+        --duit-shift-evening: #D65F84;
+        --duit-shift-night: #7180E3;
+        --duit-positive: #5CD49B;
+        --duit-accent-surface: #2E1F20;
     }
 
     /* Keep HeroUI fields and portalled menus on the same palette as shadcn. */
