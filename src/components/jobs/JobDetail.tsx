@@ -22,7 +22,12 @@ import { SectionNav } from "./SectionNav";
 import styles from "./job-detail.module.css";
 
 /** Everything about one posting: the answers first, then the employer's words by topic. */
-export function JobDetail({ job, brief, now, children }: { job: JobPosting; brief: JobBrief; now: Date; children?: ReactNode }) {
+export function JobDetail({ job, brief, now, pay, children }: {
+  job: JobPosting; brief: JobBrief; now: Date;
+  /** How the pay compares, with how many postings, when enough of them can be compared. */
+  pay?: { node: ReactNode; count: number } | null;
+  children?: ReactNode;
+}) {
   const title = getJobTitle(job);
   const url = getJobCanonicalUrl(job.id);
   const { isClosed } = brief.closing;
@@ -65,8 +70,9 @@ export function JobDetail({ job, brief, now, children }: { job: JobPosting; brie
             {isClosed ? <ClosedNotice job={job} /> : tools}
           </header>
 
-          <JobGlance job={job} brief={brief} sections={new Set(sections.map(({ id }) => id))} />
+          <JobGlance job={job} brief={brief} sections={new Set(sections.map(({ id }) => id))} comparedWith={pay?.count} />
           {sections.length > 0 && <div className={styles.sheet}>{sections.map(({ id, node }) => <Fragment key={id}>{node}</Fragment>)}</div>}
+          {pay?.node}
           <Credits job={job} />
         </article>
 
@@ -79,7 +85,7 @@ export function JobDetail({ job, brief, now, children }: { job: JobPosting; brie
             {cta}
             <div className={styles.cardTools}>{bookmark}{tools}</div>
           </div>
-          <SectionNav sections={sections.map(({ id, label }) => ({ id, label }))} />
+          <SectionNav sections={[...sections.map(({ id, label }) => ({ id, label })), ...(pay ? [{ id: "pay", label: "급여 비교" }] : [])]} />
         </aside>
       </div>
       {children}

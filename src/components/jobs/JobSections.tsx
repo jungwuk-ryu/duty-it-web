@@ -222,7 +222,7 @@ function PlaceSection({ brief: { address, station } }: { brief: JobBrief }) {
       <div className={styles.placeActions}>
         <a href={`https://map.naver.com/p/search/${encodeURIComponent(street)}`} target="_blank" rel="noopener noreferrer"><MapPinned size={17} aria-hidden />네이버 지도<span className="sr-only"> (새 탭)</span></a>
         <a href={`https://map.kakao.com/?q=${encodeURIComponent(street)}`} target="_blank" rel="noopener noreferrer"><MapPinned size={17} aria-hidden />카카오맵<span className="sr-only"> (새 탭)</span></a>
-        <CopyButton text={address} label="주소 복사" copiedLabel="주소를 복사했어요" variant="outline" className="h-11 gap-2 rounded-xl px-4 font-bold" />
+        <CopyButton text={address} label="주소 복사" copiedLabel="주소를 복사했어요" variant="outline" className="h-11 gap-2 rounded-xl px-4 font-bold shadow-none" />
       </div>
     </Section>
   );

@@ -1,0 +1,10 @@
+.related { display: grid; gap: 48px; margin-top: 64px; padding-top: 48px; border-top: 1px solid var(--duit-border); }
+.heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 18px; }
+.related h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.5; letter-spacing: -.03em; }
+.heading a { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; font-size: 14px; font-weight: 700; text-decoration: none; }
+.heading a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.types h2 { font-size: 16px; }
+.types ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.types a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 15px; border: 1px solid var(--duit-input); border-radius: 12px; font-size: 14px; text-decoration: none; }
+.types a:hover { border-color: var(--duit-foreground); }
+@media (max-width: 640px) { .related { gap: 40px; margin-top: 40px; padding-top: 36px; } }

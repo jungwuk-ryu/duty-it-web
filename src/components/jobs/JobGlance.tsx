@@ -1,4 +1,4 @@
-import { BadgeCheck, Banknote, Clock3, FileText, Info, MapPin, type LucideIcon } from "lucide-react";
+import { ArrowDown, BadgeCheck, Banknote, Clock3, FileText, Info, MapPin, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { JobBrief } from "@/src/lib/job-brief/brief";
 import { payAmount, payExact, PAY_PERIOD_LABELS } from "@/src/lib/job-brief/pay";
@@ -15,7 +15,7 @@ import styles from "./job-detail.module.css";
  * it pays, when one works, whom it takes, on what contract, and where. Each leads to
  * the part of the page that tells the rest.
  */
-export function JobGlance({ job, brief, sections }: { job: JobPosting; brief: JobBrief; sections: ReadonlySet<string> }) {
+export function JobGlance({ job, brief, sections, comparedWith }: { job: JobPosting; brief: JobBrief; sections: ReadonlySet<string>; comparedWith?: number }) {
   const { hours, contract, requirements, station, workplaces } = brief;
   const { career, careerOtherwise, education } = requirements;
   // Work24 has all of a posting; the others are summaries, so the original may tell more.
@@ -30,7 +30,7 @@ export function JobGlance({ job, brief, sections }: { job: JobPosting; brief: Jo
 
   const { pay, payText } = brief;
   const tiles = [
-    { isBlank: pay == null && payText == null, node: <PayTile key="pay" brief={brief} blank={blank} /> },
+    { isBlank: pay == null && payText == null, node: <PayTile key="pay" brief={brief} blank={blank} comparedWith={comparedWith} /> },
     {
       isBlank: !summary,
       node: (
@@ -60,7 +60,7 @@ export function JobGlance({ job, brief, sections }: { job: JobPosting; brief: Jo
   );
 }
 
-function PayTile({ brief, blank }: { brief: JobBrief; blank: string }) {
+function PayTile({ brief, blank, comparedWith }: { brief: JobBrief; blank: string; comparedWith?: number }) {
   const { pay, payText, payConverted, payOtherwise } = brief;
   // The employer's own words tell these too.
   const notes = pay != null && pay.text == null
@@ -75,6 +75,7 @@ function PayTile({ brief, blank }: { brief: JobBrief; blank: string }) {
           : <Blank text={blank} />}
         {lines.map((line) => <span key={line} className={styles.note}>{line}</span>)}
         {payOtherwise != null && <Caution>{saidInText(payOtherwise)}</Caution>}
+        {comparedWith != null && <a href="#pay" className={styles.compare}>비슷한 공고 {comparedWith}건과 비교<ArrowDown size={14} aria-hidden /></a>}
       </dd>
     </div>
   );

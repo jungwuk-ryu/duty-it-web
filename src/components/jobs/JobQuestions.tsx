@@ -26,7 +26,7 @@ export function JobQuestions({ groups }: { groups: Group[] }) {
           {questions.map((question) => <li key={question}>{question}</li>)}
         </ol>
       ))}
-      <CopyButton text={group.message} label="질문 복사하기" copiedLabel="문의 글로 복사했어요" variant="outline" className="h-11 gap-2 rounded-xl px-4 font-bold" />
+      <CopyButton text={group.message} label="질문 복사하기" copiedLabel="문의 글로 복사했어요" variant="outline" className="h-11 gap-2 rounded-xl px-4 font-bold shadow-none" />
     </div>
   );
 }
