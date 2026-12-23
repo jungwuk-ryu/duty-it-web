@@ -10,7 +10,7 @@ import { getJobTitle } from "./jobs";
 import type { JobPosting } from "./schemas/job";
 import type { JobCardData } from "./schemas/job-card";
 
-const PER: Record<JobPayPeriod, string> = { year: "연", month: "월", day: "일", hour: "시" };
+const PER: Record<JobPayPeriod, string> = { year: "연", month: "월", day: "일급", hour: "시급" };
 
 /** The answers a card has room for. */
 export function getJobCard(job: JobPosting, brief: JobBrief, now = new Date()): JobCardData {
