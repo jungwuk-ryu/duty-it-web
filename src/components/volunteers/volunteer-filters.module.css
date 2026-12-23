@@ -1,0 +1,22 @@
+.form { display: grid; gap: 14px; }
+.free { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 24px; }
+.toggles { min-width: 0; margin: 0; padding: 0; border: 0; }
+.toggles legend { margin-bottom: 6px; padding: 0; color: var(--duit-muted-foreground); font-size: 13px; line-height: 1.5; }
+.toggles > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.toggles label { position: relative; display: inline-flex; cursor: pointer; }
+.toggles input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.toggles span { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 12px; border: 1px solid var(--duit-input); border-radius: 12px; background: var(--duit-background); font-size: 15px; transition: border-color 140ms, background-color 140ms; }
+.toggles label:hover span { border-color: var(--duit-foreground); }
+.toggles input:checked + span { border-color: var(--duit-inverse); background: var(--duit-inverse); color: var(--duit-inverse-foreground); font-weight: 700; }
+.toggles input:focus-visible + span { outline: 2px solid var(--duit-brand); outline-offset: 2px; }
+.submit { height: 48px; margin-left: auto; padding: 0 28px; border-radius: 12px; font-size: 16px; font-weight: 700; }
+@media (max-width: 640px) {
+  .free { gap: 12px 10px; }
+  .toggles span { padding: 0 10px; }
+  .toggles:first-child { width: 100%; }
+  .toggles:first-child > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+  .toggles:first-child span { width: 100%; min-width: 0; padding: 0; }
+  .toggles:first-child label { width: 100%; }
+  .submit { flex: 1; height: 44px; min-width: 76px; padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .toggles span { transition: none; } }

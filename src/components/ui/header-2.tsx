@@ -13,6 +13,7 @@ import { NotificationLink } from "../NotificationProvider";
 const links = [
     { label: "대외활동·행사", href: "/events" },
     { label: "채용 공고", href: "/jobs" },
+    { label: "봉사활동", href: "/volunteers" },
     { label: "북마크", href: "/bookmarks" },
 ] as const;
 

@@ -7,8 +7,9 @@ export async function register() {
   const { setDefaultAutoSelectFamilyAttemptTimeout } = await import("node:net");
   setDefaultAutoSelectFamilyAttemptTimeout(2_000);
 
-  // Read every posting now, for the first visitors to find them read. The server does
+  // Read every posting and program now, for the first visitors to find them read. The server does
   // not wait for it, and the pages try again if it fails.
-  const { getJobMarketSoon } = await import("./lib/api/job-market");
+  const [{ getJobMarketSoon }, { getVolunteerMarketSoon }] = await Promise.all([import("./lib/api/job-market"), import("./lib/api/volunteers")]);
   void getJobMarketSoon();
+  void getVolunteerMarketSoon();
 }

@@ -1,0 +1,6 @@
+.guide { margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--duit-border); }
+.guide h2 { margin: 0 0 22px; font-size: 21px; font-weight: 700; line-height: 1.5; letter-spacing: -.03em; }
+.guide dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 28px 40px; margin: 0; }
+.guide dt { font-size: 16px; font-weight: 700; line-height: 1.6; }
+.guide dd { margin: 6px 0 0; color: var(--duit-muted-foreground); font-size: 15px; line-height: 1.8; }
+.guide a { display: flex; align-items: center; gap: 5px; width: fit-content; margin-top: 8px; color: var(--duit-foreground); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
