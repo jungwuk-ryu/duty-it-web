@@ -1,0 +1,14 @@
+/** Runs once when the server starts, before the first request. */
+export async function register() {
+  if (process.env.NEXT_RUNTIME !== "nodejs" || process.env.NEXT_PHASE === "phase-production-build") return;
+
+  // Node gives each address of a host 250 ms to connect before it gives up on all of
+  // them, which is too short for a busy machine.
+  const { setDefaultAutoSelectFamilyAttemptTimeout } = await import("node:net");
+  setDefaultAutoSelectFamilyAttemptTimeout(2_000);
+
+  // Read every posting now, for the first visitors to find them read. The server does
+  // not wait for it, and the pages try again if it fails.
+  const { getJobMarketSoon } = await import("./lib/api/job-market");
+  void getJobMarketSoon();
+}

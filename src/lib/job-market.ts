@@ -1,0 +1,205 @@
+import "server-only";
+
+import type { JobBrief } from "./job-brief/brief";
+import { FACILITY_LABELS, type FacilityType } from "./job-brief/facility";
+import { takesNewcomers } from "./job-brief/requirements";
+import { shiftTime } from "./job-brief/shift";
+import { weekdayShift, worksNights } from "./job-brief/work-hours";
+import { getJobLocationSummary } from "./job-list-summary";
+import { findJobRegion, getJobRegions } from "./job-regions";
+import { isJobOpen } from "./jobs";
+import type { JobPosting } from "./schemas/job";
+
+/**
+ * A posting with what was read out of it. Plain data only: pages are bundled apart, so
+ * the snapshot they share holds no objects of theirs to compare by identity.
+ */
+export type MarketJob = {
+  job: JobPosting;
+  brief: JobBrief;
+  /** The slugs of its regions, more than one when it hires in several. */
+  regions: string[];
+  /** `노원구`, `수원시`, where it names one. */
+  district: string | null;
+};
+
+/** Every open posting, read at one time. */
+export type JobMarket = { jobs: MarketJob[]; readAt: Date };
+
+export function toMarketJob(job: JobPosting, brief: JobBrief): MarketJob {
+  const regions = getJobRegions(job.workRegion).map(({ slug }) => slug);
+  const [, district = null] = regions.length === 1 ? /^\S+ (\S+[시군구])$/.exec(getJobLocationSummary(job.workRegion)) ?? [] : [];
+  return { job, brief, regions, district };
+}
+
+/** Those still open: a posting can close while the snapshot is in use. */
+export function openJobs({ jobs }: JobMarket, now = new Date()): MarketJob[] {
+  return jobs.filter(({ job }) => isJobOpen(job, now));
+}
+
+/** How the shifts of a job are told apart in counts and filters. */
+export type ShiftKind = "three" | "dayEvening" | "night" | "daytime" | "other";
+
+export const SHIFT_KIND_LABELS: Record<ShiftKind, string> = {
+  three: "3교대", dayEvening: "데이·이브닝", night: "나이트 전담", daytime: "상근·주간", other: "그 밖의 교대",
+};
+
+/** Null when the posting does not say. */
+export function getShiftKind({ hours }: Pick<JobBrief, "hours">): ShiftKind | null {
+  if (hours == null) return null;
+  const { patterns } = hours;
+  if (patterns.length === 0) {
+    const shift = weekdayShift(hours);
+    if (shift) return { day: "daytime", evening: "other", night: "night" }[shiftTime(shift)] as ShiftKind;
+    return hours.shifts.length > 0 ? "other" : null;
+  }
+  if (patterns.includes("three") || patterns.includes("allShifts")) return "three";
+  if (patterns.every((pattern) => pattern === "night")) return "night";
+  if (patterns.every((pattern) => ["day", "daytime", "regular"].includes(pattern))) return "daytime";
+  return patterns.includes("dayEvening") ? "dayEvening" : "other";
+}
+
+export function isPartTime({ contract }: Pick<JobBrief, "contract">): boolean {
+  return contract != null && [contract.label, ...contract.notes].some((text) => /시간(?:선택)?제|파트/.test(text));
+}
+
+const LEAST_MONTHLY = 1_500_000;
+const MOST_MONTHLY = 10_000_000;
+
+/**
+ * Where the pay of a full-time job starts, by the month, to set side by side. A year's
+ * pay is split in twelve. Null where the posting names no such amount, or two.
+ */
+export function monthlyFloor(brief: Pick<JobBrief, "pay" | "payOtherwise" | "contract">): number | null {
+  const { pay } = brief;
+  if (pay == null || brief.payOtherwise != null || isPartTime(brief)) return null;
+  const amount = pay.period === "month" ? pay.from : pay.period === "year" ? pay.from / 12 : null;
+  return amount != null && amount >= LEAST_MONTHLY && amount <= MOST_MONTHLY ? amount : null;
+}
+
+/** Numbers in order, and the ones a quarter, half and three quarters of the way. */
+export type Spread = { values: number[]; low: number; middle: number; high: number };
+
+/** With fewer than this, a middle says more about chance than about jobs. */
+export const LEAST_SAMPLE = 10;
+
+export function spreadOf(amounts: readonly (number | null)[]): Spread | null {
+  const values = amounts.filter((amount) => amount != null).sort((a, b) => a - b);
+  if (values.length < LEAST_SAMPLE) return null;
+  const at = (part: number) => {
+    const position = (values.length - 1) * part;
+    const below = Math.floor(position);
+    return values[below] + (values[Math.min(below + 1, values.length - 1)] - values[below]) * (position - below);
+  };
+  return { values, low: at(0.25), middle: at(0.5), high: at(0.75) };
+}
+
+export type PayComparison = Spread & {
+  /** This posting's own amount. */
+  own: number;
+  /** What it is compared with: `경남 병원·의원`, `전국 요양병원`. */
+  scope: string;
+};
+
+/** Where a posting's pay stands among open ones of the same kind, in its region if there are enough. */
+export function comparePay(jobs: readonly MarketJob[], { job, brief, regions }: MarketJob): PayComparison | null {
+  const own = monthlyFloor(brief);
+  if (own == null || brief.facility === "OTHER") return null;
+  const alike = jobs.filter((other) => other.job.id !== job.id && other.brief.facility === brief.facility);
+  const facility = FACILITY_LABELS[brief.facility];
+  const region = regions.length === 1 ? findJobRegion(regions[0]) : null;
+  const near = region && spreadOf(alike.filter((other) => other.regions.length === 1 && other.regions[0] === region.slug).map((other) => monthlyFloor(other.brief)));
+  if (near) return { ...near, own, scope: `${region.label} ${facility}` };
+  const all = spreadOf(alike.map((other) => monthlyFloor(other.brief)));
+  return all && { ...all, own, scope: `전국 ${facility}` };
+}
+
+/** Other open postings of the same employer. */
+export function jobsOfEmployer(jobs: readonly MarketJob[], { job }: Pick<MarketJob, "job">): MarketJob[] {
+  return byNewest(jobs.filter((other) => other.job.id !== job.id && other.job.company.id === job.company.id));
+}
+
+/** Open postings of others that a reader of this one may also apply to, the closest first. */
+export function similarJobs(jobs: readonly MarketJob[], target: MarketJob, limit: number): MarketJob[] {
+  const kind = getShiftKind(target.brief);
+  const { career } = target.brief.requirements;
+  const scored = jobs.flatMap((other) => {
+    if (other.job.id === target.job.id || other.job.company.id === target.job.company.id) return [];
+    if (!other.regions.some((region) => target.regions.includes(region))) return [];
+    const otherCareer = other.brief.requirements.career;
+    let score = 0;
+    if (target.district != null && other.district === target.district) score += 3;
+    if (other.brief.facility === target.brief.facility) score += 3;
+    if (kind != null && getShiftKind(other.brief) === kind) score += 2;
+    if (career && otherCareer && takesNewcomers(career) === takesNewcomers(otherCareer)) score += 1;
+    if (isPartTime(other.brief) === isPartTime(target.brief)) score += 1;
+    // Between equals, the one that answers more.
+    if (other.brief.pay != null) score += 0.5;
+    if (other.brief.hours != null) score += 0.5;
+    return [{ other, score }];
+  });
+  return scored.sort((a, b) => b.score - a.score || b.other.job.id - a.other.job.id).slice(0, limit).map(({ other }) => other);
+}
+
+export function byNewest(jobs: readonly MarketJob[]): MarketJob[] {
+  return [...jobs].sort((a, b) => (Date.parse(b.job.postedAt) || 0) - (Date.parse(a.job.postedAt) || 0) || b.job.id - a.job.id);
+}
+
+/** The nearest deadline first, and those without a date after them. */
+export function byDeadline(jobs: readonly MarketJob[]): MarketJob[] {
+  return byNewest(jobs).sort((a, b) => (a.brief.closing.date ?? "9999").localeCompare(b.brief.closing.date ?? "9999"));
+}
+
+export type Tally<Key> = { key: Key; count: number }[];
+
+function tally<Key>(keys: readonly (Key | null)[]): Tally<Key> {
+  const counts = new Map<Key, number>();
+  for (const key of keys) if (key != null) counts.set(key, (counts.get(key) ?? 0) + 1);
+  return [...counts].map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count);
+}
+
+/** What a set of postings has in common, in numbers. */
+export type JobsSummary = {
+  total: number;
+  /** Postings that say whom they take, and those of them a new nurse can apply to. */
+  careerKnown: number;
+  newcomers: number;
+  shiftKnown: number;
+  shifts: Tally<ShiftKind>;
+  nights: number;
+  facilities: Tally<FacilityType>;
+  contractKnown: number;
+  regular: number;
+  /** Closing within a week, today included. */
+  soon: number;
+  pay: Spread | null;
+  /** By slug. */
+  regions: Tally<string>;
+  districts: Tally<string>;
+};
+
+export function summarizeJobs(jobs: readonly MarketJob[]): JobsSummary {
+  const careers = jobs.flatMap(({ brief }) => brief.requirements.career ?? []);
+  const kinds = jobs.map(({ brief }) => getShiftKind(brief));
+  const contracts = jobs.flatMap(({ brief }) => brief.contract ?? []);
+  return {
+    total: jobs.length,
+    careerKnown: careers.length,
+    newcomers: careers.filter(takesNewcomers).length,
+    shiftKnown: kinds.filter((kind) => kind != null).length,
+    shifts: tally(kinds),
+    nights: jobs.filter(({ brief }) => brief.hours != null && worksNights(brief.hours)).length,
+    facilities: tally(jobs.map(({ brief }) => brief.facility)),
+    contractKnown: contracts.length,
+    regular: contracts.filter(({ label }) => label.split("·").includes("정규직")).length,
+    soon: jobs.filter(({ brief: { closing } }) => closing.kind === "fixed" && closing.daysLeft != null && closing.daysLeft >= 0 && closing.daysLeft <= 7).length,
+    pay: spreadOf(jobs.map(({ brief }) => monthlyFloor(brief))),
+    regions: tally(jobs.flatMap(({ regions }) => regions)),
+    districts: tally(jobs.map(({ district }) => district)),
+  };
+}
+
+/** `280만원`, `272.5만원` */
+export function inManwon(won: number): string {
+  return `${(Math.round(won / 1_000) / 10).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}만원`;
+}
