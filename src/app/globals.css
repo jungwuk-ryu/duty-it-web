@@ -136,21 +136,6 @@
     --color-category-supporters: light-dark(var(--color-purple-800), var(--color-purple-300));
 }
 
-.event-search-transition {
-    view-transition-name: event-search;
-}
-
-::view-transition-group(event-search) {
-    animation-duration: 480ms;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-::view-transition-old(event-search),
-::view-transition-new(event-search) {
-    height: 100%;
-    mix-blend-mode: normal;
-}
-
 /* Shared event image between a list and the detail panel (src/lib/event-hero.ts). */
 :root[data-event-hero] [data-event-hero-target] {
     view-transition-name: event-hero;
@@ -168,24 +153,7 @@
     object-position: top;
 }
 
-.events-list-enter {
-    animation: events-list-enter 400ms ease-out both;
-}
-
-@keyframes events-list-enter {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.event-search-transition input::-webkit-search-cancel-button {
-    display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .events-list-enter { animation: none; }
-    ::view-transition-group(event-search),
-    ::view-transition-old(event-search),
-    ::view-transition-new(event-search),
     ::view-transition-group(event-hero),
     ::view-transition-old(event-hero),
     ::view-transition-new(event-hero) {

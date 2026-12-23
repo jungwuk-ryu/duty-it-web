@@ -1,9 +1,10 @@
 import EventsResults from "@/src/components/EventsResults";
-import EventCategoryExplore from "@/src/components/EventCategoryExplore";
+import { EventsExplore } from "@/src/components/events/EventsExplore";
 import {
     EventsFetchError,
     fetchEvents,
 } from "@/src/lib/api/events";
+import { getEventMarketSoon } from "@/src/lib/api/event-market";
 import {
     PUBLIC_STATUS_GROUP_OPTIONS,
     SORT_OPTIONS,
@@ -18,8 +19,9 @@ import { EventStatusGroupLabel } from "@/src/lib/event-labels";
 import { getEventTypeCatalog } from "@/src/lib/api/event-types";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getEventsPageStructuredData } from "@/src/lib/event-type-seo";
 import { getEventsListMetadata } from "@/src/lib/list-seo";
-import eventStyles from "@/src/components/ui/event-item.module.css";
+import { serializeJsonLd } from "@/src/lib/seo";
 
 const PAGE_SIZE = 12;
 // Re-enable ALL when the public events API supports statusGroup=ALL.
@@ -36,32 +38,31 @@ export default async function EventsPage({ searchParams }: Props) {
     const [resolvedSearchParams, catalog] = await Promise.all([searchParams, getEventTypeCatalog()]);
     const cursor = getCursor(resolvedSearchParams);
     const filters = getEventFilters(resolvedSearchParams, knownTypeCodes(catalog));
-    const events = await fetchEventsSafely(filters, cursor);
+    const isListView = isEventListView(resolvedSearchParams);
+    const [events, market] = await Promise.all([fetchEventsSafely(filters, cursor), isListView ? null : getEventMarketSoon()]);
     if (events == null) redirect(getEventsHref(filters, null));
 
-    const initialRequest = {
-        ...filters,
-        cursor,
-    };
-
+    const now = new Date();
+    if (!isListView) {
+        return (
+            <>
+                <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(getEventsPageStructuredData({ types: catalog.types, market, newest: events.content, now })) }} />
+                <EventsExplore market={market} newest={events.content} types={catalog.types} now={now} />
+            </>
+        );
+    }
+    const initialRequest = { ...filters, cursor };
     return (
-        <div className={eventStyles.page}>
-            <EventsResults
-                key={`${isEventListView(resolvedSearchParams)}:${getEventsHref(initialRequest, initialRequest.cursor)}`}
-                categoryExplore={<EventCategoryExplore types={catalog.types} />}
-                initialData={events}
-                initialIsListView={isEventListView(resolvedSearchParams)}
-                initialRequest={initialRequest}
-                referenceDate={new Date().toISOString()}
-                sortOptions={SORT_OPTIONS}
-                statusOptions={FILTER_STATUS_GROUP_OPTIONS.map((value) => ({
-                    value,
-                    label: EventStatusGroupLabel[value],
-                }))}
-                typeOptions={catalog.types.map((type) => ({ value: type.code, label: type.name }))}
-                typeOptionsListed={catalog.live}
-            />
-        </div>
+        <EventsResults
+            key={getEventsHref(initialRequest, cursor)}
+            initialData={events}
+            initialRequest={initialRequest}
+            referenceDate={now.toISOString()}
+            sortOptions={SORT_OPTIONS}
+            statusOptions={FILTER_STATUS_GROUP_OPTIONS.map((value) => ({ value, label: EventStatusGroupLabel[value] }))}
+            typeOptions={catalog.types.map((type) => ({ value: type.code, label: type.name }))}
+            typeOptionsListed={catalog.live}
+        />
     );
 }
 
