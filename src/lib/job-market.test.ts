@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readJobBrief } from "./job-brief/brief";
 import { listEmployers } from "./job-employers";
-import { byDeadline, byNewest, comparePay, getShiftKind, inManwon, isPartTime, jobsOfEmployer, monthlyFloor, openJobs, similarJobs, spreadOf, summarizeJobs, toMarketJob, type MarketJob } from "./job-market";
+import { byDeadline, byNewest, comparePay, getSharedArea, getShiftKind, inManwon, isPartTime, jobsOfEmployer, monthlyFloor, openJobs, similarJobs, spreadOf, summarizeJobs, toMarketJob, type MarketJob } from "./job-market";
 import { findJobType, JOB_TYPES, offersDormitory } from "./job-types";
 import { JobPostingSchema } from "./schemas/job";
 
@@ -95,6 +95,14 @@ test("a summary counts out of those that say", () => {
   assert.deepEqual([summary.contractKnown, summary.regular, summary.soon, summary.pay], [1, 1, 1, null]);
   assert.deepEqual(summary.regions.map(({ key, count }) => [key, count]), [["gyeongnam", 2], ["seoul", 1], ["busan", 1]]);
   assert.deepEqual(summary.districts.map(({ key }) => key).sort(), ["진주시", "창원시"]);
+});
+
+test("an employer is placed as closely as all its postings agree", () => {
+  const at = (...regions: string[]) => getSharedArea(regions.map((workRegion) => posting({ workRegion })));
+  assert.equal(at("(48094) 부산광역시 해운대구 듀잇로 1", "(48100) 부산광역시 해운대구 듀잇로 2"), "부산 해운대구");
+  assert.equal(at("(48094) 부산광역시 해운대구 듀잇로 1", "(46500) 부산광역시 북구 듀잇로 3"), "부산");
+  assert.equal(at("(48094) 부산광역시 해운대구 듀잇로 1", "(07640) 서울특별시 강서구 듀잇로 4"), null);
+  assert.equal(at(), null);
 });
 
 test("job types go by the title and the department, not by every ward a text mentions", () => {

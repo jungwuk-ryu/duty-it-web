@@ -32,6 +32,14 @@ export function toMarketJob(job: JobPosting, brief: JobBrief): MarketJob {
   return { job, brief, regions, district };
 }
 
+/** `부산 해운대구`, `부산`, as far as all of them are in one place. */
+export function getSharedArea(jobs: readonly MarketJob[]): string | null {
+  const same = <Value>(read: (job: MarketJob) => Value) => jobs.every((job) => read(job) === read(jobs[0])) ? read(jobs[0]) : null;
+  if (jobs.length === 0) return null;
+  const region = findJobRegion(same(({ regions }) => regions.join()) ?? "");
+  return region && [region.label, same(({ district }) => district)].filter(Boolean).join(" ");
+}
+
 /** Those still open: a posting can close while the snapshot is in use. */
 export function openJobs({ jobs }: JobMarket, now = new Date()): MarketJob[] {
   return jobs.filter(({ job }) => isJobOpen(job, now));
