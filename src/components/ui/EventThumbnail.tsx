@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { uploadUrl } from "@/src/lib/upload";
 
 const EVENT_THUMBNAIL_FALLBACK = "/event-thumbnail-placeholder.svg";
 
@@ -56,18 +57,6 @@ export default function EventThumbnail({
 }
 
 function getEventThumbnailSource(src: string | null): string {
-    const normalizedSrc = src?.trim();
-    if (normalizedSrc == null || normalizedSrc === "") return EVENT_THUMBNAIL_FALLBACK;
-    if (normalizedSrc.startsWith("/")) return normalizedSrc;
-
-    try {
-        const url = new URL(normalizedSrc);
-        return url.protocol === "https:"
-            && url.hostname === "api.dutyit.net"
-            && url.pathname.startsWith("/uploads/")
-            ? normalizedSrc
-            : EVENT_THUMBNAIL_FALLBACK;
-    } catch {
-        return EVENT_THUMBNAIL_FALLBACK;
-    }
+    const path = src?.trim();
+    return path?.startsWith("/") ? path : uploadUrl(src) ?? EVENT_THUMBNAIL_FALLBACK;
 }
