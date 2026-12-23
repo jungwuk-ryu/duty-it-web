@@ -107,6 +107,15 @@ test("job types go by the title and the department, not by every ward a text men
   assert.equal(new Set(JOB_TYPES.map(({ slug }) => slug)).size, JOB_TYPES.length);
 });
 
+test("a posting that may be long over comes last and is not suggested", () => {
+  const old = posting({ wantedTitle: "2013년 신규간호사 모집공고", postedAt: "2026-12-23T00:00:00" });
+  const fresh = posting({ postedAt: "2026-12-01T00:00:00" });
+  assert.deepEqual([old.brief.mayBeOver, fresh.brief.mayBeOver], [true, false]);
+  assert.deepEqual(byNewest([old, fresh]), [fresh, old]);
+  assert.deepEqual(byDeadline([old, fresh]), [fresh, old]);
+  assert.deepEqual(similarJobs([old, fresh], posting(), 5), [fresh]);
+});
+
 test("a posting that says it has no dormitory is not counted", () => {
   assert.ok(offersDormitory(posting({ jobCont: "기숙사 제공" })));
   assert.ok(offersDormitory(posting({ etcWelfare: "기숙사" })));

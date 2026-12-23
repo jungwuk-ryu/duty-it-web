@@ -175,7 +175,7 @@ export function getJobStructuredData(job: JobPosting, now = new Date(), brief: J
   const locations = getJobLocations(job.workRegion);
   const title = getJobOccupation(job);
   // Do not substitute import dates, company addresses, or placeholder text for required facts.
-  if (!isJobOpen(job, now) || !datePosted || Date.parse(datePosted) > now.getTime()
+  if (!isJobOpen(job, now) || brief.mayBeOver || !datePosted || Date.parse(datePosted) > now.getTime()
     || !job.company.corpNm || !title || !isDescribed(job) || locations.length === 0 || !isHttpUrl(job.dtlRecrContUrl)) return null;
   const url = getJobCanonicalUrl(job.id);
   const validThrough = getJobValidThrough(job);

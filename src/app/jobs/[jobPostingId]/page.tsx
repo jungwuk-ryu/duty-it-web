@@ -13,11 +13,12 @@ type Props = { params: Promise<{ jobPostingId: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const job = await fetchJobDetail((await params).jobPostingId);
+  const brief = getJobBrief(job);
   return getPageMetadata({
     title: getJobPageTitle(job),
-    description: getJobMetadataDescription(job, getJobBrief(job)),
+    description: getJobMetadataDescription(job, brief),
     url: getJobCanonicalUrl(job.id),
-    index: isJobOpen(job),
+    index: isJobOpen(job) && !brief.mayBeOver,
   });
 }
 

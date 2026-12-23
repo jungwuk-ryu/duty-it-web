@@ -41,7 +41,7 @@ export function readClosing(job: ClosingFields, now = new Date()): JobClosing {
 export function closingNote(job: ClosingText, closing: JobClosing, now = new Date()): string | null {
   if (closing.isClosed) return null;
   if (closing.date == null) {
-    return mayBeOver(job, now) ? "올라온 지 오래된 공고일 수 있어요. 아직 뽑는지 확인해 보세요." : null;
+    return mayBeOver(job, closing, now) ? "올라온 지 오래된 공고일 수 있어요. 아직 뽑는지 확인해 보세요." : null;
   }
   const words = otherEnd(job, closing);
   if (words != null) return saidInText(words);
@@ -72,10 +72,11 @@ function textOf(job: ClosingText): string {
 }
 
 /**
- * Whether `job`, which has no deadline, may be long over: "2022년 간호사
- * 상시채용공고", still up on a hospital's page.
+ * Whether a posting without a deadline may be long over: "2022년 간호사 상시채용공고",
+ * still up on a hospital's page.
  */
-function mayBeOver(job: ClosingText, now: Date): boolean {
+export function mayBeOver(job: Pick<JobPosting, "wantedTitle" | "postedAt">, closing: JobClosing, now = new Date()): boolean {
+  if (closing.isClosed || closing.date != null) return false;
   const posted = getKoreanDate(job.postedAt);
   const today = getKoreanDate(now)!;
   if (posted != null && daysBetween(posted, today) > 180) return true;

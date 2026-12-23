@@ -3,7 +3,7 @@ import "server-only";
 import type { JobPosting } from "../schemas/job";
 import { tidyAddress } from "./address";
 import { parseApplication, type JobApplication } from "./application";
-import { closingNote, otherEnd, readClosing, type JobClosing } from "./closing";
+import { closingNote, mayBeOver, otherEnd, readClosing, type JobClosing } from "./closing";
 import { endsWithinYear, parseContract, type JobContract } from "./contract";
 import { parseDuties, type JobDuties } from "./duties";
 import { getFacilityType, type FacilityType } from "./facility";
@@ -27,6 +27,8 @@ export type JobBrief = {
   closing: JobClosing;
   /** What the posting's words add to its deadline. */
   closingNote: string | null;
+  /** Still up, but likely not hiring any more. */
+  mayBeOver: boolean;
   pay: JobPay | null;
   /** The pay by the year or the month, unless the job is over before a year is. */
   payConverted: string | null;
@@ -88,6 +90,7 @@ export function readJobBrief(job: JobPosting, now = new Date()): JobBrief {
     facility: getFacilityType(job),
     closing,
     closingNote: closingNote(job, closing, now),
+    mayBeOver: mayBeOver(job, closing, now),
     pay,
     payConverted: pay == null || (pay.period === "month" && contract != null && endsWithinYear(contract)) ? null : payConverted(pay),
     payText,

@@ -114,6 +114,8 @@ test("date-only deadline stays open through the Korean closing day even if the A
   assert.equal(isJobOpen(job, new Date("2026-09-15T00:00:00+09:00")), false);
   assert.equal(getJobStructuredData(job, new Date("2026-09-15T00:00:00+09:00")), null);
   assert.equal(getJobStructuredData({ ...job, isActive: false }, now), null);
+  // Still up without a deadline, but written for another year.
+  assert.equal(getJobStructuredData({ ...job, wantedTitle: "2013년 신규간호사 모집공고", receiptCloseDt: "상시채용", expiresAt: "" }, now), null);
   assert.equal(getJobDday("2026-09-14", now), "D-3");
 });
 

@@ -124,7 +124,7 @@ export function similarJobs(jobs: readonly MarketJob[], target: MarketJob, limit
   const kind = getShiftKind(target.brief);
   const { career } = target.brief.requirements;
   const scored = jobs.flatMap((other) => {
-    if (other.job.id === target.job.id || other.job.company.id === target.job.company.id) return [];
+    if (other.job.id === target.job.id || other.job.company.id === target.job.company.id || other.brief.mayBeOver) return [];
     if (!other.regions.some((region) => target.regions.includes(region))) return [];
     const otherCareer = other.brief.requirements.career;
     let score = 0;
@@ -141,8 +141,10 @@ export function similarJobs(jobs: readonly MarketJob[], target: MarketJob, limit
   return scored.sort((a, b) => b.score - a.score || b.other.job.id - a.other.job.id).slice(0, limit).map(({ other }) => other);
 }
 
+/** The latest first, and those that may be over after all others. */
 export function byNewest(jobs: readonly MarketJob[]): MarketJob[] {
-  return [...jobs].sort((a, b) => (Date.parse(b.job.postedAt) || 0) - (Date.parse(a.job.postedAt) || 0) || b.job.id - a.job.id);
+  return [...jobs].sort((a, b) => Number(a.brief.mayBeOver) - Number(b.brief.mayBeOver)
+    || (Date.parse(b.job.postedAt) || 0) - (Date.parse(a.job.postedAt) || 0) || b.job.id - a.job.id);
 }
 
 /** The nearest deadline first, and those without a date after them. */
