@@ -10,6 +10,8 @@ User=dutyit-web
 Group=dutyit-web
 WorkingDirectory=/opt/duty-it-web/current
 Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=127.0.0.1 PORT=38210
+# Without these, glibc keeps some 500 MB of what share cards were drawn with.
+Environment=MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=131072 MALLOC_MMAP_THRESHOLD_=131072
 EnvironmentFile=/etc/duty-it-web/web.env
 ExecStart=/opt/duty-it-web/current/node server.js
 # Next exits with 128 + SIGTERM on a controlled systemd stop.

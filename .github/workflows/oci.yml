@@ -54,6 +54,9 @@ jobs:
             curl -fsS "http://127.0.0.1:38210/$asset" | cmp - "public/$asset"
           done
           curl -fsS http://127.0.0.1:38210/firebase-messaging-sw.js -o /dev/null
+          # A share card takes the fonts and sharp, which have to come along with the build.
+          curl -fsSL http://127.0.0.1:38210/og/about.jpg -o "$RUNNER_TEMP/card.jpg"
+          test "$(file -b --mime-type "$RUNNER_TEMP/card.jpg")" = image/jpeg
           test -z "$(find . -name '.env*' -print -quit)"
           kill "$pid"
           wait "$pid" || true

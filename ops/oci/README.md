@@ -41,3 +41,4 @@ sudo systemctl restart duty-it-web.service
 - `/etc/duty-it-web/web.env`는 root 전용 0600 파일입니다. `API_BASE`, `AUTH_ORIGIN`, `AUTH_SESSION_SECRET`을 설정합니다. 세션 키는 처음 한 번만 생성하고 배포 후에도 보존합니다. GitHub와 빌드 결과물에 넣지 않습니다.
 - Ubuntu 24.04, Python 3.12, curl, gh가 필요합니다. 배포 도구는 ubuntu 계정의 기존 GitHub CLI 인증을 사용합니다. 웹 프로세스에서는 홈 디렉터리에 접근할 수 없습니다.
 - 검토한 `duty-it-deploy`는 root 소유 0755로 `/usr/local/sbin/`에, 유닛 파일은 root 소유 0644로 `/etc/systemd/system/`에 설치합니다. `/opt/duty-it-web/releases`는 root 소유입니다. 유닛 수정 후 `sudo systemctl daemon-reload`를 실행합니다.
+- `duty-it-web.service`의 `MALLOC_*` 값은 공유 이미지(`/og/…`)를 그린 뒤 glibc가 붙잡고 있는 메모리를 돌려받기 위한 것입니다. 이미지 400장을 연달아 그렸을 때 최고 메모리가 970MB에서 454MB로 줄었습니다(2026-12-24, 운영과 같은 CPU·메모리 제한). 값이 없어도 `MemoryHigh` 안에서 동작합니다.
