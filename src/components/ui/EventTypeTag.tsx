@@ -14,7 +14,7 @@ type Props = {
 export default function CategoryTag({ event, linked = false }: Props) {
     const className = cn(
         "inline-flex h-8 max-w-full shrink-0 items-center whitespace-nowrap rounded-full px-2.5 text-xs font-semibold",
-        CATEGORY_STYLE[event.eventType] ?? NEUTRAL_STYLE,
+        eventTypeColors(event.eventType),
     );
     if (!linked) return <span className={className}><span className="truncate">{event.eventTypeName}</span></span>;
     return (
@@ -23,6 +23,11 @@ export default function CategoryTag({ event, linked = false }: Props) {
             <span className="truncate">{event.eventTypeName}</span>
         </Link>
     );
+}
+
+/** The tint and ink of a type, by the original type it is or stands in for. */
+export function eventTypeColors(eventType: string): string {
+    return CATEGORY_STYLE[eventType] ?? NEUTRAL_STYLE;
 }
 
 const NEUTRAL_STYLE = "bg-muted text-foreground";

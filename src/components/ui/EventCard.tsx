@@ -3,16 +3,13 @@
 import Link from "next/link";
 import EventLink from "@/src/components/events/EventLink";
 import type { MouseEvent } from "react";
+import { EventCover } from "@/src/components/events/EventCover";
+import { eventWhenShort, getEventBadge } from "@/src/lib/event-schedule";
 import { compactEventTypeName } from "@/src/lib/event-types";
-import { getEventDday } from "@/src/lib/event-dday";
 import type { Event } from "@/src/lib/schemas/event";
 import EventThumbnail from "./EventThumbnail";
 import { BookmarkIconButton } from "./bookmark-icon-button";
 import styles from "./event-item.module.css";
-
-const dateFormatter = new Intl.DateTimeFormat("ko-KR", {
-    timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
-});
 
 type Props = {
     event: Event;
@@ -23,25 +20,25 @@ type Props = {
 };
 
 export default function EventCard({ event, referenceDate, eager = false, onHostClick, priority = false }: Props) {
-    const startAt = event.startAt;
-    const dday = startAt ? getEventDday(startAt, new Date(referenceDate)) : null;
+    const now = new Date(referenceDate);
+    const badge = getEventBadge(event, now);
+    const when = eventWhenShort(event, now);
 
     return (
         <article className={styles.item}>
             <div className={styles.image}>
                 <EventLink eventId={event.id} tabIndex={-1} aria-hidden="true">
-                    <EventThumbnail src={event.thumbnail} alt="" className={styles.thumbnail}
+                    <EventThumbnail src={event.thumbnail} alt="" className={styles.thumbnail} fallback={<EventCover event={event} now={now} />}
                         sizes="(max-width: 799px) 50vw, 280px" eager={eager} priority={priority} />
                 </EventLink>
                 <BookmarkIconButton kind="events" itemId={event.id} title={event.title} initialSaved={event.isBookmarked} className={styles.bookmark} />
             </div>
             <div className={styles.meta}>
                 <span className="min-w-0 truncate">{compactEventTypeName(event.eventTypeName)}</span>
-                {startAt && dday && <time className={styles.dday} dateTime={startAt.toISOString()} title={`행사 시작일 ${dateFormatter.format(startAt)}`}>
-                    <span className="sr-only">행사 시작일 기준 </span>{dday}
-                </time>}
+                <span className={styles.badge} data-tone={badge.tone}>{badge.text}</span>
             </div>
             <h3><EventLink eventId={event.id}>{event.title}</EventLink></h3>
+            {when && <p className={styles.when}><span className="sr-only">일정: </span>{when}</p>}
             <p className={styles.host}>
                 <Link href={`/events?hostId=${event.host.id}`} prefetch={false}
                     title={`${event.host.name}의 행사 보기`}
