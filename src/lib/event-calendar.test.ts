@@ -23,7 +23,7 @@ test("calendar files contain the complete event schedule and escaped text", () =
   assert.match(unfolded, /DTSTART:20260918T000000Z\r\n/);
   assert.match(unfolded, /DTEND:20260918T070000Z\r\n/);
   assert.match(unfolded, /SUMMARY:간호\\, 세미나\\; 실무\r\n/);
-  assert.match(unfolded, /DESCRIPTION:주최: 대한의료봉사회\\n행사 상세: https:\/\/www\.dutyit\.net\/events\/727\r\n/);
+  assert.match(unfolded, /DESCRIPTION:주최: 대한의료봉사회\\n행사 상세:\\nhttps:\/\/www\.dutyit\.net\/events\/727\r\n/);
   assert.match(unfolded, /URL:https:\/\/www\.dutyit\.net\/events\/727\r\n/);
   assert.ok(ics.endsWith("END:VCALENDAR\r\n"));
   assert.ok(ics.split("\r\n").every((line) => new TextEncoder().encode(line).length <= 75));

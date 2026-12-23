@@ -1,0 +1,6 @@
+.breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.breadcrumbs li { display: flex; align-items: center; gap: 2px; color: var(--duit-subtle-foreground); }
+.breadcrumbs a { display: inline-flex; align-items: center; min-height: 32px; padding-inline: 4px; border-radius: 6px; color: var(--duit-muted-foreground); font-size: 13px; text-decoration: none; }
+.breadcrumbs li:first-child a { margin-left: -4px; }
+.breadcrumbs a:hover { color: var(--duit-foreground); text-decoration: underline; text-underline-offset: 3px; }
+.breadcrumbs a:focus-visible { outline: 2px solid var(--duit-brand); outline-offset: 1px; }

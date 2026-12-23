@@ -1,0 +1,18 @@
+/* Counts lines of the text inside, whose line height the parent sets. */
+.content { max-height: calc(var(--lines) * 1lh + 4px); overflow: hidden; }
+.content[data-cut="true"] { -webkit-mask-image: linear-gradient(#000 calc(100% - 3lh), transparent); mask-image: linear-gradient(#000 calc(100% - 3lh), transparent); }
+.content[data-open="true"] { max-height: none; }
+.button { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin-top: 4px; padding: 0 10px; margin-left: -10px; border-radius: 10px; color: var(--duit-foreground); font-size: 14px; font-weight: 700; cursor: pointer; }
+.button:hover { background: var(--duit-muted); }
+.button:focus-visible { outline: 2px solid var(--duit-brand); outline-offset: 1px; }
+.icon { color: var(--duit-muted-foreground); transition: transform 160ms ease; }
+.iconOpen { transform: rotate(180deg); }
+@media (scripting: none) {
+  .content { max-height: none; -webkit-mask-image: none !important; mask-image: none !important; }
+  .button { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .icon { transition: none; } }
+@media print {
+  .content { max-height: none; -webkit-mask-image: none !important; mask-image: none !important; }
+  .button { display: none; }
+}
