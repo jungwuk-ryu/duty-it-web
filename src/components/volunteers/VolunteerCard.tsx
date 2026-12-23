@@ -6,7 +6,7 @@ import { areaText, getProgramHref, recordingPortals, recruitment, scheduleText }
 import { WeekStrip } from "./Week";
 
 /** A program in a list: what one does there, and on which days, before anything else. */
-export function VolunteerCard({ program, now, heading: Heading = "h3" }: { program: VolunteerProgram; now?: Date; heading?: "h2" | "h3" }) {
+export function VolunteerCard({ program, now, heading: Heading = "h3" }: { program: VolunteerProgram; now?: Date; heading?: "h2" | "h3" | "h4" }) {
   const { title, organization, summary, weekdays, timeSlots, eventId } = program;
   const { label, isCounting } = recruitment(program, now);
   const schedule = scheduleText(weekdays, timeSlots);
@@ -35,6 +35,6 @@ export function VolunteerCard({ program, now, heading: Heading = "h3" }: { progr
   );
 }
 
-export function VolunteerGrid({ programs, now, heading }: { programs: readonly VolunteerProgram[]; now?: Date; heading?: "h2" | "h3" }) {
+export function VolunteerGrid({ programs, now, heading }: { programs: readonly VolunteerProgram[]; now?: Date; heading?: "h2" | "h3" | "h4" }) {
   return <ul className={styles.grid}>{programs.map((program) => <li key={program.id}><VolunteerCard program={program} now={now} heading={heading} /></li>)}</ul>;
 }

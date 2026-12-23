@@ -5,7 +5,7 @@ import type { JobCardData } from "@/src/lib/schemas/job-card";
 import { ShiftStrip } from "./ShiftTimeline";
 
 /** A posting in a list: what it pays and when one works stand where the eye compares them. */
-export function JobCard({ job, heading: Heading = "h3" }: { job: JobCardData; heading?: "h2" | "h3" }) {
+export function JobCard({ job, heading: Heading = "h3" }: { job: JobCardData; heading?: "h2" | "h3" | "h4" }) {
   const { id, title, employer, isBookmarked, deadline, pay, hours, shifts, career, contract, place } = job;
   return (
     <article className={styles.card}>

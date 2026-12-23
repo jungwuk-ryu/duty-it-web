@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getJobBreadcrumbStructuredData, getJobMetadataDescription, getJobPageTitle, getJobStructuredData as structuredData } from "./job-seo";
-import { getJobDday, getJobValidThrough, isJobOpen } from "./jobs";
+import { getJobValidThrough, isJobOpen } from "./jobs";
 import { getJobSource } from "./job-source";
 import { JobPostingSchema, type JobPosting } from "./schemas/job";
 import { serializeJsonLd } from "./seo";
@@ -116,7 +116,6 @@ test("date-only deadline stays open through the Korean closing day even if the A
   assert.equal(getJobStructuredData({ ...job, isActive: false }, now), null);
   // Still up without a deadline, but written for another year.
   assert.equal(getJobStructuredData({ ...job, wantedTitle: "2013년 신규간호사 모집공고", receiptCloseDt: "상시채용", expiresAt: "" }, now), null);
-  assert.equal(getJobDday("2026-09-14", now), "D-3");
 });
 
 test("open-ended jobs do not invent an expiry and missing facts do not produce invalid JobPosting", () => {

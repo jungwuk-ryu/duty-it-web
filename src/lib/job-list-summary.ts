@@ -1,5 +1,3 @@
-import type { JobPosting } from "./schemas/job";
-import { getJobDday, getJobDeadlineLabel, isJobOpen } from "./jobs";
 import { getWorkplaces, REGION_LABELS } from "./job-brief/places";
 
 function cleanText(value: string) {
@@ -18,35 +16,4 @@ export function getJobLocationSummary(value: string): string {
     if (!shortRegion) return address;
     if (district && /^[가-힣]+[시군구]$/.test(district)) return `${shortRegion} ${district}`;
     return shortRegion === "세종" ? shortRegion : address;
-}
-
-export function getJobSalarySummary(value: string): string {
-    const periods: Record<string, string> = { 월급: "월", 연봉: "연", 시급: "시", 일급: "일" };
-    return cleanText(value)
-        .replace(/[,，]\s*$/, "")
-        .replace(/^(월급|연봉|시급|일급)\s*/, (_, period: string) => `${periods[period]} `)
-        .replace(/(?:\d{1,3}(?:,\d{3})+|\d+)\s*원/g, (amount) => {
-            const won = Number(amount.replace(/[^\d]/g, ""));
-            return won >= 100_000
-                ? `${(won / 10_000).toLocaleString("ko-KR", { maximumFractionDigits: 4 })}만원`
-                : `${won.toLocaleString("ko-KR")}원`;
-        })
-        .replace(/([\d,.]+)(만원|원) 이상\s*~\s*([\d,.]+)\2 이하/g, (_, min: string, unit: string, max: string) => min === max ? `${min}${unit}` : `${min}~${max}${unit}`)
-        || "급여 정보 미등록";
-}
-
-export function getJobCareerSummary(value: string): string {
-    const career = cleanText(value);
-    if (!career) return "경력 정보 미등록";
-    if (/^(관계없음|경력\s*무관|무관)$/.test(career)) return "경력무관";
-    return career.replace(/\(최소\s*(\d+)\s*(년|개월)\)/g, "$1$2 이상").replace(/[()]/g, "");
-}
-
-export function getJobClosingLabel(job: Pick<JobPosting, "isActive" | "receiptCloseDt" | "expiresAt">, now = new Date()): string {
-    if (!isJobOpen(job, now)) return "마감";
-    const dday = getJobDday(job.receiptCloseDt, now);
-    if (dday) return dday;
-    if (/채용\s*시/.test(job.receiptCloseDt)) return "채용 시 마감";
-    if (/상시/.test(job.receiptCloseDt)) return "상시 채용";
-    return getJobDeadlineLabel(job.receiptCloseDt);
 }
