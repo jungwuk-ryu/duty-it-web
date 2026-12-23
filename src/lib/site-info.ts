@@ -1,7 +1,6 @@
-import { eventTypeHref, type EventTypeInfo } from "./event-types";
 import { SITE_ORIGIN } from "./seo";
 
-// Service facts shared by the visible about page, JSON-LD, and llms.txt.
+// Service facts shared by the visible about page, JSON-LD, and llms.txt (llms.ts).
 // Do not add inferred operator identities, refresh schedules, or third-party statistics.
 export const SITE_INTRO = "듀잇(DuIt)은 간호사와 간호대학생을 위한 채용 공고, 대외활동·행사, 봉사활동 정보를 모아보는 서비스입니다.";
 export const CONTACT_EMAIL = "contact@dutyit.net";
@@ -135,42 +134,4 @@ export function getAboutStructuredData() {
       },
     ],
   };
-}
-
-// `eventTypes`: DuIt's current types, each with its own page.
-export function getLlmsText(eventTypes: readonly EventTypeInfo[] = []) {
-  return `# 듀잇 (DuIt)
-
-> ${SITE_INTRO}
-
-## 서비스 이용 범위
-${SERVICE_OVERVIEW.map(({ label, text }) => `- ${label}: ${text}`).join("\n")}
-
-## 주요 페이지
-- [듀잇 홈](${SITE_ORIGIN}/): 서비스 소개와 행사·채용 탐색
-- [듀잇 소개와 이용 안내](${SITE_ORIGIN}/about): 서비스 범위, 정보 출처, 이용 FAQ, 문의 방법
-- [간호대학생·간호사 대외활동](${SITE_ORIGIN}/events): 봉사·서포터즈·공모전과 학술대회·교육, 모집 기간과 주최자 원문 링크
-- [간호 채용 공고](${SITE_ORIGIN}/jobs): 채용기관, 근무 조건, 접수 마감과 고용24·잡알리오·병원 채용 페이지 원문 링크
-- [사이트맵](${SITE_ORIGIN}/sitemap.xml): 공개 페이지, 행사 유형별 페이지와 행사·채용 상세 주소
-- [이용약관](${SITE_ORIGIN}/terms): 서비스 이용 조건, 행사·채용 정보의 성격, 권리침해 게시물의 신고·삭제 절차
-- [개인정보 처리방침](${SITE_ORIGIN}/privacy): 처리하는 개인정보, 처리위탁과 국외 이전, 정보주체의 권리와 개인정보 보호책임자
-
-${eventTypes.length > 0 ? `## 행사 유형
-듀잇은 행사를 아래 유형으로 나눕니다. 유형별 페이지에서 모집 중인 행사를 모아 볼 수 있습니다.
-${eventTypes.map((type) => `- [${type.name}](${SITE_ORIGIN}${eventTypeHref(type.code)})${type.description ? `: ${type.description}` : ""}`).join("\n")}
-
-` : ""}## 정보 출처와 확인 방법
-${INFORMATION_POLICIES.map(({ label, text }) => `- ${label}: ${text}`).join("\n")}
-- 듀잇은 서비스 기능과 이용 안내의 원출처입니다. 개별 행사와 채용 조건의 원출처는 해당 주최자와 채용기관입니다.
-- 행사·채용 정보는 변경될 수 있습니다. 상세 페이지와 연결된 원문에서 최신 내용을 확인해 주세요.
-- 듀잇은 행사 주최자가 아니며 참가·환불은 주최 측 정책을 따릅니다.
-- 로그인, 내 북마크, 행사 제보와 내부 API는 공개 검색 콘텐츠에 포함하지 않습니다.
-
-## 이용 FAQ
-${SERVICE_FAQS.map(({ id, question, answer }) => `### [${question}](${SITE_ORIGIN}/about#${id})\n${answer}`).join("\n\n")}
-
-## 공식 앱과 문의
-${OFFICIAL_APP_LINKS.map(({ label, url }) => `- [${label}](${url})`).join("\n")}
-- 문의: ${CONTACT_EMAIL}
-`;
 }
