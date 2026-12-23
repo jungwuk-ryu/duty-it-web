@@ -1,6 +1,6 @@
 import { Moon, Sun } from "lucide-react";
 import type { CSSProperties } from "react";
-import { shiftRange, shiftTime, spokenTime, type JobShift, type ShiftTime } from "@/src/lib/job-brief/shift";
+import { durationText, shiftRange, shiftTime, spokenTime, type JobShift, type ShiftTime } from "@/src/lib/job-brief/shift";
 import styles from "./shift-timeline.module.css";
 
 const HOUR = 60;
@@ -25,15 +25,6 @@ function quartersBetween(from: number, to: number): number[] {
   const quarters = [];
   for (let at = (Math.floor(from / QUARTER) + 1) * QUARTER; at < to; at += QUARTER) quarters.push(at);
   return quarters;
-}
-
-/** `8시간 30분`, from coming in to going home. */
-function lengthOf({ start, end }: JobShift): string {
-  const minutes = end - start;
-  return [
-    ...(minutes >= HOUR ? [`${Math.trunc(minutes / HOUR)}시간`] : []),
-    ...(minutes % HOUR ? [`${minutes % HOUR}분`] : []),
-  ].join(" ");
 }
 
 function barStyle({ start, end, ...shift }: JobShift, [from, to]: [number, number]): CSSProperties {
@@ -63,7 +54,7 @@ export function ShiftTimeline({ shifts }: { shifts: readonly JobShift[] }) {
               <span className={styles.time}>
                 <span aria-hidden>{shiftRange(shift)}</span>
                 <span className="sr-only">{spokenTime(shift.start)}부터 {spokenTime(shift.end)}까지, </span>
-                <span className={styles.length}>{lengthOf(shift)}</span>
+                <span className={styles.length}>{durationText(shift.end - shift.start)}</span>
               </span>
             </p>
             <span className={styles.track} aria-hidden>

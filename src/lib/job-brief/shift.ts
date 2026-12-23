@@ -58,6 +58,14 @@ export function shiftText(shift: JobShift): string {
   return shift.name === "" ? shiftRange(shift) : `${shift.name} ${shiftRange(shift)}`;
 }
 
+/** `8시간 30분` */
+export function durationText(minutes: number): string {
+  return [
+    ...(minutes >= 60 ? [`${Math.trunc(minutes / 60)}시간`] : []),
+    ...(minutes % 60 ? [`${minutes % 60}분`] : []),
+  ].join(" ");
+}
+
 /** `오전 7시`, `오후 10시 30분`, `낮 12시`, `밤 12시` */
 export function spokenTime(minutes: number): string {
   const inDay = minutes % DAY_MINUTES;
