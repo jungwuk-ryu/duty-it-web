@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 export const SITE_ORIGIN = "https://www.dutyit.net";
 export const DEFAULT_SOCIAL_IMAGE = `${SITE_ORIGIN}/og/default-1200x630.png`;
-export const SITE_TITLE = "간호사·간호대학생 대외활동과 채용 | 듀잇";
-export const SITE_DESCRIPTION = "간호대학생 대외활동부터 간호사 행사·채용까지. 봉사, 서포터즈, 공모전, 학술대회와 교육 정보를 찾아보고 모집 일정과 주최기관을 확인하세요.";
+export const SITE_TITLE = "간호사 채용·간호대학생 대외활동·봉사 | 듀잇";
+export const SITE_DESCRIPTION = "간호사와 간호대학생을 위한 채용 공고, 대외활동, 보수교육과 학술대회, 병원 봉사를 한곳에서 찾아보세요. 급여와 근무 시간, 모집 마감을 비교하고 내 근무표에 맞는 행사도 고를 수 있어요.";
 
 /**
  * What search engines may show. Without these, Google keeps image previews small and
