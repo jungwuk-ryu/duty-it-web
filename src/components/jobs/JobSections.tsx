@@ -1,8 +1,9 @@
-import { Baby, BedDouble, BusFront, CarFront, Check, ExternalLink, Footprints, GraduationCap, HeartPulse, Mail, Monitor, Phone, Printer, Quote, TrainFront, Utensils, type LucideIcon } from "lucide-react";
+import { Baby, BedDouble, BusFront, CarFront, Check, ExternalLink, Footprints, GraduationCap, HeartPulse, Mail, Monitor, Printer, Quote, TrainFront, Utensils, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { Caution, LongText, MapActions, Rows, rowsOf, Section } from "@/src/components/ui/DetailParts";
+import { Caution, LongText, MapActions, PhoneLine, Rows, rowsOf, Section } from "@/src/components/ui/DetailParts";
 import styles from "@/src/components/ui/detail.module.css";
 import { Fold } from "@/src/components/ui/fold";
+import { QuestionList } from "@/src/components/ui/QuestionList";
 import { streetAddress } from "@/src/lib/job-brief/address";
 import { applicationHeadline, hasApplication } from "@/src/lib/job-brief/application";
 import type { JobBrief } from "@/src/lib/job-brief/brief";
@@ -17,10 +18,8 @@ import { hasWelfare, welfareHeadline } from "@/src/lib/job-brief/welfare";
 import { hoursHeadline, type JobWorkHours } from "@/src/lib/job-brief/work-hours";
 import { getJobContact, getQuestionMessage, mixesOccupations } from "@/src/lib/job-detail";
 import { getJobLocationSummary } from "@/src/lib/job-list-summary";
-import { dialable, lacksAreaCode } from "@/src/lib/phone";
 import type { JobPosting } from "@/src/lib/schemas/job";
 import { DocumentChecklist } from "./DocumentChecklist";
-import { JobQuestions } from "./JobQuestions";
 import { ShiftTimeline } from "./ShiftTimeline";
 
 export type JobSection = { id: string; label: string; node: ReactNode };
@@ -227,7 +226,6 @@ function ApplicationSection({ job, brief: { application, note, closing } }: { jo
 
 function AskSection({ job, brief, checks: { mentions, questions }, asks }: { job: JobPosting; brief: JobBrief; checks: JobChecks; asks: boolean }) {
   const { phone, owner, fax } = getJobContact(job, brief);
-  const number = phone && !lacksAreaCode(phone) ? dialable(phone) : null;
   const groups = [
     { id: "newcomers", label: "신규·예비 간호사", questions: questions.newcomers },
     { id: "experienced", label: "경력 간호사", questions: questions.experienced },
@@ -245,18 +243,12 @@ function AskSection({ job, brief, checks: { mentions, questions }, asks }: { job
       {asks && (
         <div className={styles.block}>
           <h3>공고에서 찾지 못한 내용이에요</h3>
-          <JobQuestions groups={groups} />
+          <QuestionList groups={groups} />
         </div>
       )}
       {(phone != null || fax != null) && (
         <div className={styles.contact}>
-          {phone != null && (
-            <p>
-              <Phone size={20} aria-hidden />
-              <span><span className={styles.contactLabel}>{owner ?? "문의 전화"}{lacksAreaCode(phone) && " · 지역번호가 없어요"}</span><strong>{phone}</strong></span>
-              {number != null && <a href={`tel:${number}`}>전화하기</a>}
-            </p>
-          )}
+          {phone != null && <PhoneLine label={owner ?? "문의 전화"} phone={phone} />}
           {fax != null && <p><Printer size={20} aria-hidden /><span><span className={styles.contactLabel}>팩스</span><strong>{fax}</strong></span></p>}
         </div>
       )}

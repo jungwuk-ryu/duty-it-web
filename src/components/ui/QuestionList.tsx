@@ -1,20 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { CopyButton } from "@/src/components/ui/copy-button";
-import styles from "@/src/components/ui/detail.module.css";
+import { CopyButton } from "./copy-button";
+import styles from "./detail.module.css";
 
-type Group = { id: string; label: string; questions: string[]; message: string };
+export type QuestionGroup = { id: string; label: string; questions: string[]; message: string };
 
 /** What the posting leaves out, as questions to copy into a message. */
-export function JobQuestions({ groups }: { groups: Group[] }) {
+export function QuestionList({ groups }: { groups: QuestionGroup[] }) {
   const [chosen, setChosen] = useState(groups[0].id);
   const group = groups.find(({ id }) => id === chosen) ?? groups[0];
 
   return (
     <div className={styles.questions}>
       {groups.length > 1 && (
-        <div role="group" aria-label="누가 지원하나요" className={styles.segments}>
+        <div role="group" aria-label="누가 묻나요" className={styles.segments}>
           {groups.map(({ id, label }) => (
             <button key={id} type="button" aria-pressed={id === group.id} onClick={() => setChosen(id)}>{label}</button>
           ))}

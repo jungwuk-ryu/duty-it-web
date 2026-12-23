@@ -1,5 +1,6 @@
-import { Info, MapPinned, type LucideIcon } from "lucide-react";
+import { Info, MapPinned, Phone, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { dialable, lacksAreaCode } from "@/src/lib/phone";
 import { CopyButton } from "./copy-button";
 import { Fold } from "./fold";
 import styles from "./detail.module.css";
@@ -62,6 +63,18 @@ export function Rows({ rows }: { rows: Row[] }) {
         <div key={label}><dt>{label}</dt><dd>{value}{caution && <Caution>{caution}</Caution>}</dd></div>
       ))}
     </dl>
+  );
+}
+
+/** A number to ask at, with a button where a mobile phone can call it. */
+export function PhoneLine({ label, phone }: { label: string; phone: string }) {
+  const number = lacksAreaCode(phone) ? null : dialable(phone);
+  return (
+    <p>
+      <Phone size={20} aria-hidden />
+      <span><span className={styles.contactLabel}>{label}{lacksAreaCode(phone) && " · 지역번호가 없어요"}</span><strong>{phone}</strong></span>
+      {number && <a href={`tel:${number}`}>전화하기</a>}
+    </p>
   );
 }
 

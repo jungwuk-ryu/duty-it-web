@@ -11,6 +11,11 @@
 .employer strong { display: block; font-size: 16px; line-height: 1.45; }
 .employer p > span { display: block; color: var(--duit-muted-foreground); font-size: 13px; line-height: 1.5; }
 .hero h1 { margin: 18px 0 0; font-size: clamp(25px, 2.9vw, 34px); font-weight: 700; line-height: 1.38; letter-spacing: -.035em; text-wrap: pretty; }
+.lead { margin: 10px 0 0; font-size: 17px; line-height: 1.7; letter-spacing: -.01em; }
+.marks { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.marks li { padding: 4px 10px; border-radius: 8px; background: var(--duit-muted); font-size: 13px; line-height: 1.5; }
+.employer a { color: inherit; text-decoration: none; }
+.employer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .deadline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; margin: 14px 0 0; font-size: 16px; line-height: 1.6; }
 .deadline > * + *::before { margin-inline: 8px; color: var(--duit-subtle-foreground); font-weight: 400; content: "·"; }
 .deadline strong[data-counting="true"], .cardDeadline strong[data-counting="true"] { color: var(--duit-brand); }
@@ -26,7 +31,8 @@
 .tile { grid-column: span 2; position: relative; display: flex; flex-direction: column; min-width: 0; padding: 18px; border: 1px solid var(--duit-border); border-radius: 16px; background: var(--duit-background); --duit-track: var(--duit-muted); }
 .tile dt { display: flex; align-items: center; gap: 6px; color: var(--duit-muted-foreground); font-size: 13px; line-height: 1.4; }
 .tile dd { display: flex; flex: 1; flex-direction: column; margin: 8px 0 0; }
-.payTile, .hoursTile { grid-column: span 3; padding: 20px; }
+.payTile, .hoursTile, .wideTile { grid-column: span 3; padding: 20px; }
+.halfTile { grid-column: span 3; }
 .payAmount { font-size: 19px; font-weight: 700; line-height: 1.3; letter-spacing: -.02em; }
 .payAmount b { font-size: 34px; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .payWords { font-size: 19px; line-height: 1.5; letter-spacing: -.02em; }
@@ -34,7 +40,7 @@
 .compare:hover { text-decoration: underline; text-underline-offset: 4px; }
 .payLongWords { font-size: 15px; line-height: 1.6; }
 .value { font-size: 16px; line-height: 1.5; letter-spacing: -.015em; }
-.hoursTile .value { font-size: 19px; letter-spacing: -.025em; }
+.hoursTile .value, .wideTile .value { font-size: 19px; letter-spacing: -.025em; }
 .value a { color: inherit; text-decoration: none; }
 .value a::after { position: absolute; inset: 0; border-radius: inherit; content: ""; }
 .tile:has(.value a:hover) { border-color: var(--duit-subtle-foreground); }
@@ -183,7 +189,7 @@
   .hero h1 { margin-top: 16px; }
   .glance { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .tile { grid-column: span 1; padding: 16px; }
-  .payTile, .hoursTile, .placeTile { grid-column: span 2; padding: 18px; }
+  .payTile, .hoursTile, .placeTile, .wideTile { grid-column: span 2; padding: 18px; }
   .glance[data-bare="true"] .payTile, .glance[data-bare="true"] .hoursTile { grid-column: span 1; padding: 16px; }
   .sheet { margin: 24px -20px 0; padding: 0 20px; border-width: 1px 0; border-radius: 0; }
   .section { padding: 32px 0; scroll-margin-top: 80px; }

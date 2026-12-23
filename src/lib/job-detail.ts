@@ -9,6 +9,7 @@ import { getJobCanonicalUrl, getJobOccupation } from "./job-seo";
 import { getJobSource } from "./job-source";
 import { getJobTitle } from "./jobs";
 import { phoneText } from "./phone";
+import { writeQuestions } from "./question-message";
 import type { JobPosting } from "./schemas/job";
 import { getKoreanDate } from "./seo-date";
 import { isHttpUrl } from "./url";
@@ -129,11 +130,5 @@ export function getDeadlineEntry(job: JobPosting, brief: JobBrief): CalendarEntr
 /** A polite message with the questions, for an email, a text or a call. */
 export function getQuestionMessage(job: JobPosting, questions: readonly string[]): string {
   const employer = plainName(job.company.corpNm);
-  return [
-    `안녕하세요. ${employer ? `${employer} ` : ""}‘${getJobTitle(job)}’ 공고를 보고 문의드립니다.`,
-    "",
-    ...questions.map((question, index) => `${index + 1}. ${question}`),
-    "",
-    "답변 주시면 감사하겠습니다.",
-  ].join("\n");
+  return writeQuestions(`${employer ? `${employer} ` : ""}‘${getJobTitle(job)}’ 공고를`, questions);
 }
