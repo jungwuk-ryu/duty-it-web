@@ -23,7 +23,8 @@ export function JobGlance({ job, brief, sections, comparedWith }: { job: JobPost
   const link = (id: string) => (sections.has(id) ? `#${id}` : undefined);
   const summary = hours && (hoursSummary(hours) ?? hours.text);
   const place = job.workRegion ? getJobLocationSummary(job.workRegion) : null;
-  const careerNote = education != null && !education.endsWith("무관") ? education
+  const careerNote = brief.takesGraduating ? "졸업예정자도 지원할 수 있어요"
+    : education != null && !education.endsWith("무관") ? education
     : career == null || careerOtherwise != null ? education
     : career.isPreferred ? "필수는 아니에요"
     : career.kind === "anyone" ? "신입도 지원할 수 있어요" : education;

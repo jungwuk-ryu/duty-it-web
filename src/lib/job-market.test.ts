@@ -114,6 +114,8 @@ test("a posting that may be long over comes last and is not suggested", () => {
   assert.deepEqual(byNewest([old, fresh]), [fresh, old]);
   assert.deepEqual(byDeadline([old, fresh]), [fresh, old]);
   assert.deepEqual(similarJobs([old, fresh], posting(), 5), [fresh]);
+  assert.ok(!slugs(posting({ certificate: "2024년 졸업예정자" })).includes("graduating"));
+  assert.ok(slugs(posting({ certificate: "2027년 2월 졸업예정자" })).includes("graduating"));
 });
 
 test("a posting that says it has no dormitory is not counted", () => {

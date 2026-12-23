@@ -46,6 +46,11 @@ export const JOB_TYPES: readonly JobType[] = [
     matches: ({ brief: { requirements: { career } } }) => career != null && takesNewcomers(career),
   },
   {
+    slug: "graduating", label: "졸업예정자", heading: "졸업예정 간호사 채용", group: "terms",
+    rule: "졸업예정자도 지원할 수 있다고 적은 공고예요. 지난 졸업 연도를 적은 공고는 뺐어요.",
+    matches: ({ brief }) => brief.takesGraduating && !brief.mayBeOver,
+  },
+  {
     slug: "three-shifts", label: "3교대", heading: "3교대 간호사 채용", group: "terms",
     rule: "데이·이브닝·나이트를 돌아가며 일하는 공고예요.",
     matches: ({ brief }) => getShiftKind(brief) === "three",

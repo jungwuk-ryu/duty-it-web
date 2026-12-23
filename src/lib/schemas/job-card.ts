@@ -12,6 +12,7 @@ export const JobCardSchema = z.object({
   /** `3교대`, `09:00 – 18:00` */
   hours: z.string().nullable(),
   shifts: z.array(z.object({ name: z.string(), start: z.number(), end: z.number() })),
+  /** `경력무관`, `신입 · 졸업예정자 가능` */
   career: z.string().nullable(),
   contract: z.string().nullable(),
   place: z.string(),

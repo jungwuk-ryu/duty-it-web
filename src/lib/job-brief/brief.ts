@@ -7,6 +7,7 @@ import { closingNote, mayBeOver, otherEnd, readClosing, type JobClosing } from "
 import { endsWithinYear, parseContract, type JobContract } from "./contract";
 import { parseDuties, type JobDuties } from "./duties";
 import { getFacilityType, type FacilityType } from "./facility";
+import { takesGraduating } from "./graduates";
 import { isPayNamedIn, parsePay, payConverted, payOtherwise, type JobPay } from "./pay";
 import { getWorkplaces } from "./places";
 import { parseRequirements, type JobRequirements } from "./requirements";
@@ -39,6 +40,8 @@ export type JobBrief = {
   hours: JobWorkHours | null;
   contract: JobContract | null;
   requirements: JobRequirements;
+  /** Whether nurses who have yet to graduate may apply. */
+  takesGraduating: boolean;
   duties: JobDuties | null;
   welfare: JobWelfare;
   application: JobApplication;
@@ -98,6 +101,7 @@ export function readJobBrief(job: JobPosting, now = new Date()): JobBrief {
     hours,
     contract,
     requirements,
+    takesGraduating: takesGraduating(job, now),
     duties: parseDuties(job.jobCont, { title: job.wantedTitle, startsWithDepartment: job.sourceType === "HOSPITAL" }),
     welfare: parseWelfare({
       insurance: job.fourIns,

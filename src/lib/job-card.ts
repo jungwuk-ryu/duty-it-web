@@ -28,7 +28,7 @@ export function getJobCard(job: JobPosting, brief: JobBrief, now = new Date()): 
     pay: pay ? `${PER[pay.period]} ${payAmount(pay)}` : payText && payText.length <= 20 ? payText : null,
     hours: hours && hoursSummary(hours),
     shifts: hours?.shifts ?? [],
-    career: career && careerLabel(career),
+    career: brief.takesGraduating ? `${career ? `${careerLabel(career)} · ` : ""}졸업예정자 가능` : career && careerLabel(career),
     contract: contract?.label ?? null,
     place: getJobLocationSummary(job.workRegion),
   };
