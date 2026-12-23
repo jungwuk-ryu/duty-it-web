@@ -1,0 +1,36 @@
+[Unit]
+Description=DuIt web (Next.js standalone)
+After=network-online.target
+Wants=network-online.target
+StartLimitBurst=6
+StartLimitIntervalSec=90
+
+[Service]
+User=dutyit-web
+Group=dutyit-web
+WorkingDirectory=/opt/duty-it-web/current
+Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=127.0.0.1 PORT=38210
+EnvironmentFile=/etc/duty-it-web/web.env
+ExecStart=/opt/duty-it-web/current/node server.js
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+ReadWritePaths=/opt/duty-it-web/current/.next/cache
+CPUQuota=200%
+MemoryHigh=1200M
+MemoryMax=1800M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

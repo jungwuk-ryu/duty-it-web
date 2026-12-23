@@ -1,0 +1,156 @@
+#!/usr/bin/python3 -I
+"""Pull a successful main build with the operator's gh session. Never run repo scripts as root."""
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import zipfile
+
+REPO = "jungwuk-ryu/duty-it-web"
+BASE = Path("/opt/duty-it-web")
+CURRENT = BASE / "current"
+RELEASES = BASE / "releases"
+SERVICE = "duty-it-web.service"
+
+
+def api(path, output=None):
+    cmd = ["/usr/sbin/runuser", "-u", "ubuntu", "--", "/usr/bin/env", "HOME=/home/ubuntu",
+           "GH_PROMPT_DISABLED=1", "/usr/bin/gh", "api", f"repos/{REPO}/{path}"]
+    if output is not None:
+        subprocess.run(cmd, check=True, stdout=output, timeout=150)
+    else:
+        return json.loads(subprocess.check_output(cmd, timeout=35))
+
+
+def head():
+    sha = api("git/ref/heads/main")["object"]["sha"]
+    if not re.fullmatch("[0-9a-f]{40}", sha):
+        raise ValueError("Invalid Git revision")
+    return sha
+
+
+def find_artifact(sha):
+    runs = api(f"actions/workflows/oci.yml/runs?branch=main&head_sha={sha}&status=success&per_page=10")
+    for run in runs["workflow_runs"]:
+        if (run["event"] not in ("push", "workflow_dispatch") or run["head_branch"] != "main"
+                or run["head_sha"] != sha or run["head_repository"]["full_name"] != REPO
+                or run["path"] != ".github/workflows/oci.yml" or run["conclusion"] != "success"):
+            continue
+        for artifact in api(f"actions/runs/{int(run['id'])}/artifacts")["artifacts"]:
+            if artifact["name"] == f"web-arm64-{sha}" and not artifact["expired"]:
+                return artifact
+    return None
+
+
+def extract(archive, dest):
+    # This mode is invoked as an unprivileged user in a new, empty directory.
+    with zipfile.ZipFile(archive) as zf:
+        if zf.namelist() != ["server.tar.gz"]:
+            raise ValueError("Unexpected artifact layout")
+        with zf.open("server.tar.gz") as data, tarfile.open(fileobj=data, mode="r|gz") as tar:
+            size = 0
+            for i, member in enumerate(tar):
+                size += member.size
+                if i > 60000 or size > 700 * 1024**2:
+                    raise ValueError("Release exceeds size limit")
+                tar.extract(member, dest, filter="data")
+
+
+def install(artifact, dest):
+    if artifact["size_in_bytes"] > 200 * 1024**2:
+        raise ValueError("Unexpected download size")
+    with tempfile.TemporaryDirectory(dir=BASE) as tmp:
+        root = Path(tmp)
+        archive = root / "artifact.zip"
+        with archive.open("wb") as f:
+            api(f"actions/artifacts/{int(artifact['id'])}/zip", f)
+        with archive.open("rb") as f:
+            if "sha256:" + hashlib.file_digest(f, "sha256").hexdigest() != artifact["digest"]:
+                raise ValueError("GitHub artifact checksum mismatch")
+        stage = root / "app"
+        stage.mkdir()
+        root.chmod(0o711)
+        archive.chmod(0o644)
+        shutil.chown(stage, "nobody", "nogroup")
+        subprocess.run(["/usr/sbin/runuser", "-u", "nobody", "--", "/usr/bin/python3", "-I",
+                        __file__, "extract", str(archive), str(stage)], check=True, timeout=95)
+        if not all((stage / name).is_file() and not (stage / name).is_symlink()
+                   for name in ("node", "server.js", ".next/BUILD_ID", "public/robots.txt")):
+            raise ValueError("Incomplete server package")
+        if (stage / ".next").is_symlink():
+            raise ValueError("Invalid build directory")
+        subprocess.run(["/usr/bin/chown", "-hR", "root:root", stage], check=True)
+        stage.chmod(0o755)
+        cache = stage / ".next/cache"
+        cache.mkdir(mode=0o700)
+        shutil.chown(cache, "dutyit-web", "dutyit-web")
+        stage.rename(dest)
+
+
+def switch(release):
+    temp = BASE / ".next-release"
+    temp.unlink(missing_ok=True)
+    temp.symlink_to(release)
+    temp.replace(CURRENT)
+    subprocess.run(["systemctl", "restart", SERVICE], check=True)
+    for _ in range(20):
+        result = subprocess.run(["curl", "-s", "--max-time", "4", "-o", "/dev/null", "-w",
+                                 "%{http_code}", "-H", "Host: www.dutyit.net",
+                                 "http://127.0.0.1:38210/about"], capture_output=True)
+        if result.returncode == 0 and result.stdout == b"200":
+            print("Serving", release.name, flush=True)
+            return
+        time.sleep(1)
+    raise RuntimeError("Readiness check failed")
+
+
+def main():
+    lock = (BASE / "deploy.lock").open("a")
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    if (BASE / "hold").exists():
+        print("Automatic deployment paused")
+        return
+    sha = head()
+    previous = CURRENT.resolve() if CURRENT.is_symlink() else None
+    release = RELEASES / sha
+    if previous == release:
+        return
+    artifact = find_artifact(sha)
+    if not artifact:
+        print("Waiting for successful main build", sha)
+        return
+    if not release.exists():
+        install(artifact, release)
+    if head() != sha:
+        print("Newer revision pending")
+        return
+    try:
+        switch(release)
+    except Exception:
+        if previous:
+            switch(previous)
+        else:
+            subprocess.run(["systemctl", "stop", SERVICE], check=True)
+            CURRENT.unlink(missing_ok=True)
+        (BASE / "hold").touch()
+        raise
+    for path in RELEASES.iterdir():
+        if path not in (release, previous) and re.fullmatch("[0-9a-f]{40}", path.name) and path.is_dir() and not path.is_symlink():
+            shutil.rmtree(path)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] == "extract" and os.getuid() != 0:
+        extract(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) == 1 and os.getuid() == 0:
+        main()
+    else:
+        sys.exit("Run the deploy service as root")

@@ -1,0 +1,14 @@
+[Unit]
+Description=Install the latest verified DuIt main release
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/duty-it-deploy
+TimeoutStartSec=6min
+PrivateTmp=yes
+UMask=0022
+Nice=10
+CPUQuota=100%
+MemoryMax=900M
