@@ -1,10 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getJobMetadataDescription, getJobStructuredData } from "./job-seo";
+import { getJobBreadcrumbStructuredData, getJobMetadataDescription, getJobPageTitle, getJobStructuredData as structuredData } from "./job-seo";
 import { getJobDday, getJobValidThrough, isJobOpen } from "./jobs";
 import { getJobSource } from "./job-source";
-import { JobPostingSchema } from "./schemas/job";
+import { JobPostingSchema, type JobPosting } from "./schemas/job";
 import { serializeJsonLd } from "./seo";
+
+type Place = { address: Record<string, string> };
+// One place is an object and several are an array; most of these postings have one.
+const getJobStructuredData = (posting: JobPosting, at: Date) => {
+  const data = structuredData(posting, at);
+  return data && { ...data, jobLocation: data.jobLocation as Place };
+};
 
 const now = new Date("2026-09-11T03:00:00Z");
 const job = JobPostingSchema.parse({
@@ -25,17 +32,81 @@ test("JobPosting uses original date, employer, actual worksite, full visible con
   assert.equal(data.title, "간호사");
   assert.equal(data.datePosted, "2026-09-07T15:00:00.000Z");
   assert.equal(data.hiringOrganization.name, "테스트병원");
-  assert.equal(data.jobLocation.address.streetAddress, "남구 삼산중로 132");
-  assert.equal(data.jobLocation.address.postalCode, "44698");
-  assert.equal(data.jobLocation.address.addressCountry, "KR");
+  assert.deepEqual(data.jobLocation.address, {
+    "@type": "PostalAddress", addressCountry: "KR", addressRegion: "울산광역시", addressLocality: "남구",
+    streetAddress: "삼산중로 132", postalCode: "44698",
+  });
   assert.deepEqual(data.employmentType, ["TEMPORARY"]);
   assert.match(data.description, /환자 돌봄/);
   for (const text of ["주 5일", "간호사", "학사", "이력서", "국민연금", "월급 300만원"]) assert.ok(data.description.includes(text));
   assert.equal(data.validThrough, "2026-09-14T23:59:59+09:00");
   assert.equal(data.directApply, false);
   assert.deepEqual(data.identifier, { "@type": "PropertyValue", name: "고용24", value: "K123456" });
-  assert.ok(!("baseSalary" in data));
-  assert.match(getJobMetadataDescription(job), /테스트병원.*울산광역시.*경력 1년.*고용 형태.*접수 마감/);
+});
+
+test("structured facts repeat what the posting says, in its own units", () => {
+  const data = getJobStructuredData({ ...job, collectPsncnt: "3", etcWelfare: "기숙사, 통근버스" }, now)!;
+  assert.deepEqual(data.baseSalary, {
+    "@type": "MonetaryAmount", currency: "KRW",
+    value: { "@type": "QuantitativeValue", minValue: 3_000_000, unitText: "MONTH" },
+  });
+  assert.deepEqual(data.experienceRequirements, { "@type": "OccupationalExperienceRequirements", monthsOfExperience: 12 });
+  assert.deepEqual(data.educationRequirements, { "@type": "EducationalOccupationalCredential", credentialCategory: "bachelor degree" });
+  assert.equal(data.totalJobOpenings, 3);
+  assert.match(data.jobBenefits!, /기숙사/);
+  assert.match(data.workHours!, /주 5일/);
+
+  const range = getJobStructuredData({ ...job, salTpNm: "연봉36,000,000원 이상 ~ 42,000,000원 이하", enterTpNm: "관계없음", eduNm: "학력무관" }, now)!;
+  assert.deepEqual(range.baseSalary!.value, { "@type": "QuantitativeValue", minValue: 36_000_000, maxValue: 42_000_000, unitText: "YEAR" });
+  assert.equal(range.experienceRequirements, "no requirements");
+  assert.equal(range.educationRequirements, "no requirements");
+});
+
+test("a fact the posting leaves out, or tells in two ways, is not structured", () => {
+  const silent = getJobStructuredData({ ...job, salTpNm: "회사 내규에 따름", enterTpNm: "", eduNm: "", workdayWorkhrCont: "", collectPsncnt: "" }, now)!;
+  for (const key of ["baseSalary", "experienceRequirements", "educationRequirements", "workHours", "totalJobOpenings"]) assert.ok(!(key in silent), key);
+  const twoAmounts = getJobStructuredData({ ...job, salTpNm: "월급2,400,000원 이상", jobCont: "급여 : 월 320만원" }, now)!;
+  assert.ok(!("baseSalary" in twoAmounts));
+  // A public institution counts everyone it hires in one posting.
+  assert.ok(!("totalJobOpenings" in getJobStructuredData({ ...job, sourceType: "ALIO", collectPsncnt: "29" }, now)!));
+});
+
+test("a region is a work location, and a posting open in several lists each", () => {
+  const merged = getJobStructuredData({ ...job, workRegion: "(58701)  전남광주통합특별시 목포시 이로로 18 (용해동)" }, now)!;
+  assert.deepEqual(merged.jobLocation.address, {
+    "@type": "PostalAddress", addressCountry: "KR", addressRegion: "전남광주통합특별시", addressLocality: "목포시",
+    streetAddress: "이로로 18 (용해동)", postalCode: "58701",
+  });
+  assert.deepEqual(getJobStructuredData({ ...job, workRegion: "경남" }, now)!.jobLocation.address, { "@type": "PostalAddress", addressCountry: "KR", addressRegion: "경남" });
+  const several = structuredData({ ...job, workRegion: "서울, 부산" }, now)!;
+  assert.deepEqual((several.jobLocation as Place[]).map((place) => place.address.addressRegion), ["서울", "부산"]);
+  assert.equal(getJobStructuredData({ ...job, workRegion: "전국 재택" }, now), null);
+});
+
+test("a posting without a duty text needs enough of its own words to be described", () => {
+  const titleOnly = { ...job, jobCont: "", certificate: "", etcPfCond: "", selMthd: "", rcptMthd: "", submitDoc: "", workdayWorkhrCont: "" };
+  assert.equal(getJobStructuredData(titleOnly, now), null);
+  const certificate = "간호사 면허증 소지자로서 종합병원에서 3년 이상 근무한 경력자. ".repeat(3);
+  assert.match(getJobStructuredData({ ...titleOnly, certificate }, now)!.description, /종합병원에서 3년/);
+});
+
+test("titles name the employer and the region that a posting's own title leaves out", () => {
+  assert.equal(getJobPageTitle(job), "테스트병원 병동 간호사 채용 | 울산 남구 간호사 채용 | 듀잇");
+  assert.equal(getJobPageTitle({ ...job, wantedTitle: "2027년 테스트병원 신규간호사 모집" }), "2027년 테스트병원 신규간호사 모집 | 울산 남구 간호사 채용 | 듀잇");
+  assert.equal(getJobPageTitle({ ...job, workRegion: "", company: { ...job.company, corpNm: "(주)한빛" } }), "한빛 병동 간호사 채용 | 간호사 채용 | 듀잇");
+  assert.ok(getJobPageTitle({ ...job, wantedTitle: "가".repeat(60) }).endsWith("가 | 듀잇"));
+});
+
+test("descriptions answer pay, hours, career and contract first, and say when it is over", () => {
+  const description = getJobMetadataDescription({ ...job, expiresAt: "2099-01-01T00:00:00", receiptCloseDt: "20990101", workdayWorkhrCont: "3교대 근무" });
+  assert.match(description, /^테스트병원\(울산 남구\) 간호사 채용\. 월급 300만원 이상 · 3교대 · 경력 1년 이상 · .*접수 마감 2099\. 1\. 1\./);
+  assert.match(getJobMetadataDescription({ ...job, isActive: false }), /접수가 마감된 공고입니다/);
+});
+
+test("breadcrumbs lead through the region, unless there are several", () => {
+  const names = (workRegion: string) => getJobBreadcrumbStructuredData({ ...job, workRegion }).itemListElement.map((item) => item.name);
+  assert.deepEqual(names(job.workRegion), ["듀잇", "간호 채용", "울산", "병동 간호사 채용"]);
+  assert.deepEqual(names("서울, 부산"), ["듀잇", "간호 채용", "병동 간호사 채용"]);
 });
 
 test("date-only deadline stays open through the Korean closing day even if the API flag is stale", () => {

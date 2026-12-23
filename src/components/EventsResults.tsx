@@ -24,6 +24,7 @@ import { type MouseEvent, type ReactNode, useCallback, useEffect, useMemo, useRe
 import { flushSync } from "react-dom";
 import { usePathname, useSearchParams } from "next/navigation";
 import { EVENTS_PAGE_HEADING, getEventsListMetadata } from "@/src/lib/list-seo";
+import { getRobotsContent } from "@/src/lib/seo";
 
 type Option<T extends string> = { value: T; label: string };
 
@@ -189,8 +190,7 @@ export default function EventsResults({
             document.querySelector(selector)?.setAttribute("content", content);
         }
         document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.setAttribute("href", metadata.alternates.canonical);
-        const robots = metadata.robots;
-        document.querySelector('meta[name="robots"]')?.setAttribute("content", `${robots.index ? "index" : "noindex"}, follow`);
+        document.querySelector('meta[name="robots"]')?.setAttribute("content", getRobotsContent(metadata.robots));
         document.querySelector('meta[property="og:url"]')?.setAttribute("content", metadata.alternates.canonical);
     }, [pathname, request]);
 

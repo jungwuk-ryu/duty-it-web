@@ -5,7 +5,7 @@ import { getEventsListMetadata, getJobsListMetadata } from "./list-seo";
 test("default pagination has its own canonical and remains indexable", () => {
   for (const [section, metadata] of [["events", getEventsListMetadata({ cursor: "next+/=" })], ["jobs", getJobsListMetadata({ cursor: "next+/=" })]] as const) {
     assert.equal(metadata.alternates?.canonical, `https://www.dutyit.net/${section}?cursor=next%2B%2F%3D`);
-    assert.deepEqual(metadata.robots, { index: true, follow: true });
+    assert.deepEqual(metadata.robots, { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 });
     assert.equal(metadata.openGraph?.url, metadata.alternates?.canonical);
     assert.ok(metadata.description);
     assert.ok(metadata.twitter);

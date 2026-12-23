@@ -4,8 +4,8 @@ import { fetchJobDetail } from "@/src/lib/api/job-detail";
 import { getJobDeadlineLabel, getJobEmploymentSummary, getJobTitle, isJobOpen } from "@/src/lib/jobs";
 import { getJobClosingLabel } from "@/src/lib/job-list-summary";
 import { getJobSource } from "@/src/lib/job-source";
-import { getJobCanonicalUrl, getJobMetadataDescription, getJobStructuredData } from "@/src/lib/job-seo";
-import { getBreadcrumbStructuredData, getPageMetadata, serializeJsonLd } from "@/src/lib/seo";
+import { getJobBreadcrumbStructuredData, getJobCanonicalUrl, getJobMetadataDescription, getJobPageTitle, getJobStructuredData } from "@/src/lib/job-seo";
+import { getPageMetadata, serializeJsonLd } from "@/src/lib/seo";
 import { getKoreanDate } from "@/src/lib/seo-date";
 import { isHttpUrl } from "@/src/lib/url";
 import { ArrowLeft, BriefcaseBusiness, Building2, CalendarClock, ExternalLink, FileText, GraduationCap, HeartPulse, Landmark, MapPin, Phone, Send, ShieldAlert, UsersRound, WalletCards } from "lucide-react";
@@ -18,7 +18,7 @@ type Props = { params: Promise<{ jobPostingId: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const job = await fetchJobDetail((await params).jobPostingId);
     return getPageMetadata({
-        title: `${getJobTitle(job)} | 듀잇`,
+        title: getJobPageTitle(job),
         description: getJobMetadataDescription(job),
         url: getJobCanonicalUrl(job.id),
         index: isJobOpen(job),
@@ -34,7 +34,7 @@ export default async function JobPostingPage({ params }: Props) {
     const closingLabel = getJobClosingLabel(job);
     const postedDate = getKoreanDate(job.postedAt);
     const jobData = getJobStructuredData(job);
-    const breadcrumbs = getBreadcrumbStructuredData("jobs", getJobTitle(job), getJobCanonicalUrl(job.id));
+    const breadcrumbs = getJobBreadcrumbStructuredData(job);
 
     return (
         <div className="container mx-auto mb-8 max-w-5xl px-4 py-8 md:py-10">

@@ -1,3 +1,5 @@
+import "server-only";
+
 import type { JobPosting } from "../schemas/job";
 import { tidyAddress } from "./address";
 import { parseApplication, type JobApplication } from "./application";
@@ -16,6 +18,9 @@ import { isHoursInDoubt, parseWorkHours, tellsTimes, type JobShiftPattern, type 
 /**
  * A posting read for the answers a job seeker looks for. Employers write them
  * freely, so what cannot be told for sure stays in their own words.
+ *
+ * Reading stays on the server: the rules use lookbehind, which Safari before 16.4
+ * cannot even parse. Pages hand client components the results.
  */
 export type JobBrief = {
   facility: FacilityType;
