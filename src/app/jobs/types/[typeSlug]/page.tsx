@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
-import { JobsLanding, LinkCounts } from "@/src/components/jobs/JobsLanding";
+import { JobsLanding } from "@/src/components/jobs/JobsLanding";
+import { LinkCounts } from "@/src/components/ui/Landing";
 import { getJobMarket } from "@/src/lib/api/job-market";
 import {
   describeJobs, filterLanding, getLandingDescription, getLandingMetadata, getLandingStructuredData, landingHref, LEAST_LISTED,

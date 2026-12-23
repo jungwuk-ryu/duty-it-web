@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CopyButton } from "@/src/components/ui/copy-button";
-import styles from "./job-detail.module.css";
+import styles from "@/src/components/ui/detail.module.css";
 
 type Group = { id: string; label: string; questions: string[]; message: string };
 

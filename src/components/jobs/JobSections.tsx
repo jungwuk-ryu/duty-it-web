@@ -1,6 +1,7 @@
-import { Baby, BedDouble, BusFront, CarFront, Check, ExternalLink, Footprints, GraduationCap, HeartPulse, Mail, MapPinned, Monitor, Phone, Printer, Quote, TrainFront, Utensils, type LucideIcon } from "lucide-react";
+import { Baby, BedDouble, BusFront, CarFront, Check, ExternalLink, Footprints, GraduationCap, HeartPulse, Mail, Monitor, Phone, Printer, Quote, TrainFront, Utensils, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { CopyButton } from "@/src/components/ui/copy-button";
+import { Caution, LongText, MapActions, Rows, rowsOf, Section } from "@/src/components/ui/DetailParts";
+import styles from "@/src/components/ui/detail.module.css";
 import { Fold } from "@/src/components/ui/fold";
 import { streetAddress } from "@/src/lib/job-brief/address";
 import { applicationHeadline, hasApplication } from "@/src/lib/job-brief/application";
@@ -19,10 +20,8 @@ import { getJobLocationSummary } from "@/src/lib/job-list-summary";
 import { dialable, lacksAreaCode } from "@/src/lib/phone";
 import type { JobPosting } from "@/src/lib/schemas/job";
 import { DocumentChecklist } from "./DocumentChecklist";
-import { Caution } from "./JobGlance";
 import { JobQuestions } from "./JobQuestions";
 import { ShiftTimeline } from "./ShiftTimeline";
-import styles from "./job-detail.module.css";
 
 export type JobSection = { id: string; label: string; node: ReactNode };
 
@@ -44,25 +43,6 @@ export function getJobSections(job: JobPosting, brief: JobBrief, checks: JobChec
     hasCompany(job) && { id: "company", label: "기관 정보", node: <CompanySection job={job} brief={brief} /> },
   ];
   return sections.filter((section) => section !== false);
-}
-
-/** A part of the page: what it is about in small print, the answer in a sentence, and then the rest. */
-function Section({ id, label, headline, children }: { id: string; label: string; headline: string; children?: ReactNode }) {
-  return (
-    <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`}><span className={styles.kicker}>{label}</span><span className="sr-only">: </span><span className={styles.headline}>{headline}</span></h2>
-      {children}
-    </section>
-  );
-}
-
-function LongText({ text, lines = 6 }: { text: string; lines?: number }) {
-  return <Fold lines={lines} mayFold={rowsOf(text) > lines + 1}><p className={styles.text}>{text}</p></Fold>;
-}
-
-/** About how many rows `text` takes on a phone. */
-function rowsOf(text: string): number {
-  return text.split("\n").reduce((rows, line) => rows + Math.max(1, Math.ceil(line.length / 26)), 0);
 }
 
 function HoursSection({ hours }: { hours: JobWorkHours }) {
@@ -196,20 +176,6 @@ function TermsSection({ brief: { welfare, contract } }: { brief: JobBrief }) {
   );
 }
 
-type Row = [label: string, value: ReactNode, caution?: string | null];
-
-function Rows({ rows }: { rows: Row[] }) {
-  const told = rows.filter(([, value]) => value);
-  if (told.length === 0) return null;
-  return (
-    <dl className={styles.rows}>
-      {told.map(([label, value, caution]) => (
-        <div key={label}><dt>{label}</dt><dd>{value}{caution && <Caution>{caution}</Caution>}</dd></div>
-      ))}
-    </dl>
-  );
-}
-
 function PlaceSection({ brief: { address, station } }: { brief: JobBrief }) {
   const region = getJobLocationSummary(address);
   const street = streetAddress(address);
@@ -219,11 +185,7 @@ function PlaceSection({ brief: { address, station } }: { brief: JobBrief }) {
       {station != null && (
         <p className={styles.station}><TrainFront size={18} aria-hidden />{station.line} {[station.name, station.exit].filter(Boolean).join(" ")}{station.distance && `에서 ${station.distance}`}</p>
       )}
-      <div className={styles.placeActions}>
-        <a href={`https://map.naver.com/p/search/${encodeURIComponent(street)}`} target="_blank" rel="noopener noreferrer"><MapPinned size={17} aria-hidden />네이버 지도<span className="sr-only"> (새 탭)</span></a>
-        <a href={`https://map.kakao.com/?q=${encodeURIComponent(street)}`} target="_blank" rel="noopener noreferrer"><MapPinned size={17} aria-hidden />카카오맵<span className="sr-only"> (새 탭)</span></a>
-        <CopyButton text={address} label="주소 복사" copiedLabel="주소를 복사했어요" variant="outline" className="h-11 gap-2 rounded-xl px-4 font-bold shadow-none" />
-      </div>
+      <MapActions address={address} street={street} />
     </Section>
   );
 }

@@ -1,5 +1,6 @@
-import { ArrowDown, BadgeCheck, Banknote, Clock3, FileText, Info, MapPin, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { ArrowDown, BadgeCheck, Banknote, Clock3, FileText, MapPin } from "lucide-react";
+import { Blank, Caution, Tile } from "@/src/components/ui/DetailParts";
+import styles from "@/src/components/ui/detail.module.css";
 import type { JobBrief } from "@/src/lib/job-brief/brief";
 import { payAmount, payExact, PAY_PERIOD_LABELS } from "@/src/lib/job-brief/pay";
 import { careerLabel } from "@/src/lib/job-brief/requirements";
@@ -8,7 +9,6 @@ import { hoursSummary, weekFacts } from "@/src/lib/job-brief/work-hours";
 import { getJobLocationSummary } from "@/src/lib/job-list-summary";
 import type { JobPosting } from "@/src/lib/schemas/job";
 import { ShiftStrip } from "./ShiftTimeline";
-import styles from "./job-detail.module.css";
 
 /**
  * The first questions about a job, answered in the same places for every posting: what
@@ -84,30 +84,4 @@ function PayTile({ brief, blank, comparedWith }: { brief: JobBrief; blank: strin
 /** `280~320만원` with the numbers standing out from their unit. */
 function Amount({ text }: { text: string }) {
   return text.split(/([\d,.]+(?:~[\d,.]+)?)/).map((part, index) => (index % 2 === 1 ? <b key={index}>{part}</b> : part));
-}
-
-function Tile({ icon: Icon, label, value, note, caution, blank, href, className = "", children }: {
-  icon: LucideIcon; label: string; value: string | null | undefined; note?: string | null; caution?: string | null;
-  blank: string; href?: string; className?: string; children?: ReactNode;
-}) {
-  return (
-    <div className={`${styles.tile} ${className}`}>
-      <dt><Icon size={16} aria-hidden />{label}</dt>
-      <dd>
-        {value ? <strong className={styles.value}>{href ? <a href={href}>{value}</a> : value}</strong> : <Blank text={blank} />}
-        {note && <span className={styles.note}>{note}</span>}
-        {children}
-        {caution && <Caution>{caution}</Caution>}
-      </dd>
-    </div>
-  );
-}
-
-function Blank({ text }: { text: string }) {
-  return <span className={styles.blank}>{text}</span>;
-}
-
-/** That the posting's text says something else, or what an answer leaves open. */
-export function Caution({ children }: { children: ReactNode }) {
-  return <span className={styles.caution}><Info size={15} aria-hidden /><span>{children}</span></span>;
 }

@@ -4,27 +4,24 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import JobFiltersForm from "@/src/components/JobFiltersForm";
 import { JobGrid } from "@/src/components/jobs/JobCard";
-import { ChipNav } from "@/src/components/jobs/JobsLanding";
-import styles from "@/src/components/jobs/jobs-landing.module.css";
 import Breadcrumbs from "@/src/components/ui/Breadcrumbs";
+import { ChipNav } from "@/src/components/ui/Landing";
+import styles from "@/src/components/ui/landing.module.css";
 import { getJobMarketSoon } from "@/src/lib/api/job-market";
 import {
   fetchJobPostings, JOB_CLOSE_TYPES, JOB_EMPLOYMENT_TYPES, JOB_WORK_REGIONS, JobPostingsFetchError,
-  type JobCloseType, type JobEmploymentType, type JobWorkRegion,
+  type JobCloseType, type JobEmploymentType,
 } from "@/src/lib/api/jobs";
 import { readJobBrief } from "@/src/lib/job-brief/brief";
 import { describeJobs, getLandingStructuredData, LANDING_PAGE_SIZE } from "@/src/lib/job-landing";
 import { openJobs, summarizeJobs, type MarketJob } from "@/src/lib/job-market";
 import { getJobCursor, getJobFilters, getJobsHref, type JobFilters, type JobsSearchParams } from "@/src/lib/job-query";
-import { JOB_REGIONS, jobRegionHref } from "@/src/lib/job-regions";
+import { JOB_REGIONS, jobRegionHref, WORK_REGION_LABELS } from "@/src/lib/job-regions";
 import { JOB_STATS_PATH } from "@/src/lib/job-stats";
 import { JOB_TYPES, jobTypeHref } from "@/src/lib/job-types";
 import { getJobsListMetadata, JOBS_PAGE_DESCRIPTION, JOBS_PAGE_HEADING } from "@/src/lib/list-seo";
 import { serializeJsonLd, type Breadcrumb } from "@/src/lib/seo";
 
-const WORK_REGION_LABELS: Record<JobWorkRegion, string> = {
-  SEOUL: "서울", BUSAN: "부산", DAEGU: "대구", INCHEON: "인천", GWANGJU: "광주", DAEJEON: "대전", ULSAN: "울산", SEJONG: "세종", GYEONGGI: "경기", GANGWON: "강원", CHUNGBUK: "충북", CHUNGNAM: "충남", JEONBUK: "전북", JEONNAM: "전남", GYEONGBUK: "경북", GYEONGNAM: "경남", JEJU: "제주", ETC: "기타",
-};
 const EMPLOYMENT_TYPE_LABELS: Record<JobEmploymentType, string> = {
   FULL_TIME: "정규직", CONTRACT: "계약직", PART_TIME: "파트타임", DISPATCH: "파견직", INTERN: "인턴", ETC: "기타",
 };

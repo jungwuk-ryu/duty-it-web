@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 import { useCallback, useSyncExternalStore } from "react";
-import styles from "./job-detail.module.css";
+import styles from "@/src/components/ui/detail.module.css";
 
 const listeners = new Set<() => void>();
 const keyOf = (jobId: number) => `duit:documents:${jobId}`;

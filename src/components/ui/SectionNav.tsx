@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import styles from "./job-detail.module.css";
+import styles from "./detail.module.css";
 
 /** Links to the page's parts, marking the one being read. */
 export function SectionNav({ sections }: { sections: { id: string; label: string }[] }) {
@@ -21,7 +21,7 @@ export function SectionNav({ sections }: { sections: { id: string; label: string
   }, [sections]);
 
   return (
-    <nav aria-label="공고 내용" className={styles.sectionNav}>
+    <nav aria-label="이 페이지의 내용" className={styles.sectionNav}>
       <ul>
         {sections.map(({ id, label }) => <li key={id}><a href={`#${id}`} aria-current={current === id ? "location" : undefined}>{label}</a></li>)}
       </ul>

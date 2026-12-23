@@ -2,7 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import styles from "./jobs-landing.module.css";
+import styles from "./landing.module.css";
 
 /** Links that wrap to many rows, cut after two until asked for. On a phone they are one row to swipe. */
 export function ChipRow({ children }: { children: ReactNode }) {

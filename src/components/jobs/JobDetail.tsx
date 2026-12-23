@@ -5,6 +5,8 @@ import { Fragment, type ReactNode } from "react";
 import { BookmarkIconButton } from "@/src/components/ui/bookmark-icon-button";
 import Breadcrumbs from "@/src/components/ui/Breadcrumbs";
 import { CalendarButton } from "@/src/components/ui/calendar-button";
+import styles from "@/src/components/ui/detail.module.css";
+import { SectionNav } from "@/src/components/ui/SectionNav";
 import { ShareButton } from "@/src/components/ui/share-button";
 import type { JobBrief } from "@/src/lib/job-brief/brief";
 import { checkPosting } from "@/src/lib/job-brief/checks";
@@ -18,8 +20,6 @@ import type { JobPosting } from "@/src/lib/schemas/job";
 import { isHttpUrl } from "@/src/lib/url";
 import { JobGlance } from "./JobGlance";
 import { getJobSections } from "./JobSections";
-import { SectionNav } from "./SectionNav";
-import styles from "./job-detail.module.css";
 
 /** Everything about one posting: the answers first, then the employer's words by topic. */
 export function JobDetail({ job, brief, now, pay, children }: {
