@@ -57,6 +57,9 @@ const market = shared.__duitJobMarket ??= createSnapshot(loadMarket, { ttl: 10 *
 /** Every open posting, at most some minutes old. */
 export const getJobMarket = market.get;
 
+/** For the sitemap, which tells of no posting that may have closed long ago. */
+export const getFreshJobMarket = market.fresh;
+
 /** The same for a page that can do without, so that it never waits long for it. */
 export function getJobMarketSoon(): Promise<JobMarket | null> {
   return market.within(1_200);

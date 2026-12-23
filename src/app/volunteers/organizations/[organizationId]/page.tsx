@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Landing } from "@/src/components/ui/Landing";
 import styles from "@/src/components/ui/landing.module.css";
 import { VolunteerGrid } from "@/src/components/volunteers/VolunteerCard";
-import { fetchVolunteerOrganization } from "@/src/lib/api/volunteers";
+import { fetchVolunteerOrganization } from "@/src/lib/api/volunteer-detail";
 import { getPageMetadata, serializeJsonLd, SITE_ORIGIN, type Breadcrumb } from "@/src/lib/seo";
 import { byRecruitmentEnd } from "@/src/lib/volunteer-market";
 import { getVolunteerListStructuredData, isVolunteerListed } from "@/src/lib/volunteer-seo";

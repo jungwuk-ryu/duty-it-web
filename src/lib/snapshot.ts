@@ -3,6 +3,8 @@ export type Snapshot<T> = {
   get(): Promise<T>;
   /** The same, or null when the first result takes longer than `ms` or fails. */
   within(ms: number): Promise<T | null>;
+  /** One no older than `ms`. Waits for a new one where the last is, and fails with it. */
+  fresh(ms: number): Promise<T>;
 };
 
 /**
@@ -41,6 +43,9 @@ export function createSnapshot<T>(
 
   return {
     get,
+    async fresh(ms) {
+      return last && now() - last.at < ms ? last.value : refresh();
+    },
     async within(ms) {
       let timer: ReturnType<typeof setTimeout> | undefined;
       const late = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), ms); });

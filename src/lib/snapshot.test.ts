@@ -55,6 +55,26 @@ test("a failed refresh keeps the old result until it is too old, and is not retr
   assert.equal(loads.length, 4);
 });
 
+test("a reader who needs a recent result waits for it", async () => {
+  const { snapshot, loads, pass } = source();
+  const first = snapshot.fresh(50);
+  loads[0].resolve("a");
+  assert.equal(await first, "a");
+  pass(49);
+  assert.equal(await snapshot.fresh(50), "a");
+  pass(1);
+  const next = snapshot.fresh(50);
+  // Others are served meanwhile.
+  assert.equal(await snapshot.get(), "a");
+  loads[1].resolve("b");
+  assert.equal(await next, "b");
+  pass(50);
+  const failed = snapshot.fresh(50);
+  loads[2].reject(new Error("down"));
+  await assert.rejects(failed, /down/);
+  assert.equal(loads.length, 3);
+});
+
 test("a page can go on without the first result", async () => {
   const { snapshot, loads } = source();
   assert.equal(await snapshot.within(5), null);

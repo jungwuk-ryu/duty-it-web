@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { LinkCounts } from "@/src/components/ui/Landing";
 import { VolunteersLanding } from "@/src/components/volunteers/VolunteersLanding";
-import { getVolunteerMarket } from "@/src/lib/api/volunteers";
+import { getVolunteerMarket } from "@/src/lib/api/volunteer-market";
 import { JOB_REGIONS } from "@/src/lib/job-regions";
 import { getLandingMetadata, LEAST_LISTED, paginate, type LandingSearchParams } from "@/src/lib/landing";
 import { serializeJsonLd, type Breadcrumb } from "@/src/lib/seo";

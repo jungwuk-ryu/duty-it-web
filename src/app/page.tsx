@@ -6,7 +6,7 @@ import { RegionMap } from "@/src/components/home/RegionMap";
 import styles from "@/src/components/home/home.module.css";
 import { getEventMarketSoon } from "@/src/lib/api/event-market";
 import { getJobMarketSoon } from "@/src/lib/api/job-market";
-import { getVolunteerMarketSoon } from "@/src/lib/api/volunteers";
+import { getVolunteerMarketSoon } from "@/src/lib/api/volunteer-market";
 import { getEventStanding } from "@/src/lib/event-schedule";
 import { examDaysAhead } from "@/src/lib/exam-days";
 import { describeHome, eventsForStudents, getHomeRoster, isWithoutNights } from "@/src/lib/home";
