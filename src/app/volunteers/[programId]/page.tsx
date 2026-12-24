@@ -6,6 +6,7 @@ import { loadShareImage } from "@/src/lib/api/share-card";
 import { fetchVolunteer } from "@/src/lib/api/volunteer-detail";
 import { getVolunteerMarketSoon } from "@/src/lib/api/volunteer-market";
 import { getBreadcrumbList, getPageMetadata, serializeJsonLd } from "@/src/lib/seo";
+import { getProgramRecruitment } from "@/src/lib/volunteer-detail";
 import { openPrograms } from "@/src/lib/volunteer-market";
 import { getVolunteerBreadcrumbs, getVolunteerDescription, getVolunteerPageTitle, getVolunteerStructuredData, getVolunteerUrl, isVolunteerListed } from "@/src/lib/volunteer-seo";
 import { getProgramHref } from "@/src/lib/volunteers";
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: getVolunteerPageTitle(detail.summary),
     description: getVolunteerDescription(detail),
     url: getVolunteerUrl(detail.summary.id), image: await loadShareImage(`/volunteers/${detail.summary.id}`),
-    index: isVolunteerListed(detail.summary),
+    index: isVolunteerListed({ ...detail.summary, recruitEndDate: getProgramRecruitment(detail).last }),
   });
 }
 

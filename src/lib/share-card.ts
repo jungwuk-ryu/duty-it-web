@@ -87,12 +87,14 @@ export function getEventShareCard(event: Event, now = new Date()): ShareCard {
 }
 
 export function getVolunteerShareCard(program: VolunteerProgram, now = new Date()): ShareCard {
-  const { title, organization, weekdays, timeSlots, recruitEndDate } = program;
+  const { title, organization, weekdays, timeSlots, recruitEndDate, openSessionCount } = program;
   const { status } = recruitment(program, now);
   return shareCard({
     kind: ["봉사활동", areaText(program)].filter(Boolean).join(" · "), by: organization.name, title,
     facts: [
-      ["활동", scheduleText(weekdays, timeSlots)], ["모집", status === "CLOSED" ? "마감" : recruitEndDate && `${nearDayText(recruitEndDate, now)}까지`],
+      ["활동", scheduleText(weekdays, timeSlots)],
+      // Of several sessions the program names only the day the first closes.
+      ["모집", status === "CLOSED" ? "마감" : openSessionCount > 1 ? `회차 ${openSessionCount}개` : recruitEndDate && `${nearDayText(recruitEndDate, now)}까지`],
       ["신청", recordingPortals(program).map(({ short }) => short).join("·") || null],
     ],
   });

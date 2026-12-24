@@ -8,8 +8,8 @@ import { streetAddress } from "@/src/lib/job-brief/address";
 import { textBlock } from "@/src/lib/job-brief/text";
 import { writeQuestions } from "@/src/lib/question-message";
 import type { VolunteerDetail, VolunteerProgram } from "@/src/lib/schemas/volunteer";
-import { getEligibilityQuote, getVolunteerQuestions, openSessions, readAiDetails, type AiSection } from "@/src/lib/volunteer-detail";
-import { ageText, areaText, eligibilityText, isOnline, organizationHref, recruitment } from "@/src/lib/volunteers";
+import { getEligibilityQuote, getProgramRecruitment, getVolunteerQuestions, openSessions, readAiDetails, type AiSection } from "@/src/lib/volunteer-detail";
+import { ageText, areaText, eligibilityText, isOnline, organizationHref } from "@/src/lib/volunteers";
 import { VolunteerSessions } from "./VolunteerSessions";
 import own from "./volunteer-detail.module.css";
 
@@ -18,7 +18,7 @@ type VolunteerSection = { id: string; label: string; node: ReactNode };
 /** The parts a program has something to say in, in reading order. */
 export function getVolunteerSections(detail: VolunteerDetail, now: Date): VolunteerSection[] {
   const { summary: program, sessions, ai, address } = detail;
-  const isClosed = recruitment(program, now).status === "CLOSED";
+  const isClosed = getProgramRecruitment(detail, now).status === "CLOSED";
   // The sessions are the word on times and places; AI's is for when they say nothing.
   const tellsTimes = sessions.some(({ activityStartTime }) => activityStartTime);
   const work = ai ? readAiDetails(ai.details).filter(({ heading }) => !(tellsTimes && /일정|장소/.test(heading))) : [];

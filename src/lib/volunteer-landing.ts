@@ -57,7 +57,7 @@ export function describeVolunteers(subject: string, { total, weekdaysKnown, week
   const sentences = [`${koreanDate(readAt)} 기준으로 모집 중인 ${subject} 봉사는 ${many(total)}예요.`];
   if (weekdaysKnown >= LEAST_LISTED && weekends > 0) sentences.push(`활동 요일을 적은 ${many(weekdaysKnown)} 가운데 토요일이나 일요일에 할 수 있는 봉사가 ${many(weekends)} 있어요.`);
   if (recorded > 0) sentences.push(recorded === total ? "모두 1365나 VMS에 올라온 봉사예요." : `1365나 VMS에 올라온 봉사는 ${many(recorded)}예요.`);
-  if (soon > 0 && soon < total) sentences.push(`일주일 안에 모집을 마감하는 봉사는 ${many(soon)}예요.`);
+  if (soon > 0 && soon < total) sentences.push(`일주일 안에 신청 마감이 있는 봉사는 ${many(soon)}예요.`);
   return sentences;
 }
 

@@ -5,7 +5,7 @@ import { getLandingMetadata, LANDING_PAGE_SIZE, paginate } from "./landing";
 import { getVolunteersListMetadata } from "./list-seo";
 import { VolunteerDetailSchema, VolunteerProgramSchema, type VolunteerDetail, type VolunteerProgram } from "./schemas/volunteer";
 import {
-  getEligibilityQuote, getVolunteerApply, getVolunteerDeadlineEntry, getVolunteerQuestions, getWeek, getWhen, getWho, readAiDetails, tidyRhythm,
+  getEligibilityQuote, getProgramRecruitment, getVolunteerApply, getVolunteerDeadlineEntries, getVolunteerQuestions, getWeek, getWhen, getWho, readAiDetails, tidyRhythm,
 } from "./volunteer-detail";
 import { describeVolunteers, filterPrograms, getVolunteersDescription, readVolunteerLandingQuery, sortPrograms, volunteerLandingHref } from "./volunteer-landing";
 import { byLastPosted, byRecruitmentEnd, listOrganizers, openPrograms, similarPrograms, summarizeVolunteers } from "./volunteer-market";
@@ -18,7 +18,7 @@ import {
 } from "./volunteer-seo";
 import { findVolunteerType, suitsNurses, VOLUNTEER_TYPES } from "./volunteer-types";
 import {
-  ageText, areaText, getProgramHref, getVolunteerRegion, headcountText, isOnline, recruitment, scheduleText, timeText, weekdaysText,
+  ageText, areaText, getProgramHref, getVolunteerRegion, headcountText, isOnline, recruitment, recruitmentLabel, scheduleText, timeText, weekdaysText,
 } from "./volunteers";
 
 const now = new Date("2026-12-24T03:00:00Z");
@@ -168,7 +168,7 @@ test("the open programs of a place are counted, sorted and told in sentences", (
     "2026년 12월 24일 기준으로 모집 중인 서울 병원·보건 봉사는 6개예요.",
     "활동 요일을 적은 5개 가운데 토요일이나 일요일에 할 수 있는 봉사가 1개 있어요.",
     "1365나 VMS에 올라온 봉사는 5개예요.",
-    "일주일 안에 모집을 마감하는 봉사는 1개예요.",
+    "일주일 안에 신청 마감이 있는 봉사는 1개예요.",
   ]);
   assert.deepEqual(describeVolunteers("세종 병원·보건", summarizeVolunteers([], now), now), ["2026년 12월 24일 기준으로 모집 중인 세종 병원·보건 봉사가 없어요."]);
   assert.equal(getVolunteersDescription("서울 병원·보건", summary, now), "12월 24일 기준 모집 중인 서울 병원·보건 봉사 6개. 주말에 할 수 있는 봉사 1개. 하는 일과 활동 요일, 시간, 모집 마감일을 비교하고 1365·VMS에서 신청하세요.");
@@ -251,9 +251,29 @@ test("AI's headings and lists are read without their marks", () => {
 });
 
 test("a calendar gets the last day to apply while it is ahead", () => {
-  assert.equal(getVolunteerDeadlineEntry(detail(), now)?.start, "2026-12-31");
-  assert.equal(getVolunteerDeadlineEntry(detail({}, { recruitEndDate: null }), now), null);
-  assert.equal(getVolunteerDeadlineEntry(detail({}, { status: "CLOSED" }), now), null);
+  const starts = (value: Record<string, unknown>) => getVolunteerDeadlineEntries(detail(value), now).map(({ name, start }) => `${name} ${start}`);
+  assert.deepEqual(starts({}), ["마감 2026-12-31"]);
+  assert.deepEqual(starts({ sessions: [session({ recruitEndDate: null })] }), []);
+  assert.deepEqual(getVolunteerDeadlineEntries(detail({ sessions: [session({ status: "CLOSED" })] }, { status: "CLOSED" }), now), []);
+  assert.deepEqual(starts({ sessions: [session({ recruitEndDate: "2027-03-24" }), session()] }), ["첫 마감 2026-12-31", "마지막 마감 2027-03-24"]);
+});
+
+test("one session closing does not read as the end of the others", () => {
+  const today = { recruitEndDate: "2026-12-24" };
+  const several = detail({ sessions: [session(today), session({ recruitEndDate: "2027-03-24" }), session({ status: "CLOSED", recruitEndDate: "2026-11-30" })] }, { ...today, openSessionCount: 2, id: 199 });
+  assert.deepEqual(getProgramRecruitment(several, now), { status: "OPEN", label: "모집 중", isCounting: false, first: "2026-12-24", last: "2027-03-24", openCount: 2 });
+  assert.match(getVolunteerDescription(several, now), /회차별 모집 마감 12월 24일 ~ 2027년 3월 24일\./);
+  assert.equal(getVolunteerStructuredData(several, now)!.validThrough, "2027-03-24T14:59:59.000Z");
+  // On the next day, before the API has filed it under the session that is left.
+  const tomorrow = new Date("2026-12-25T01:00:00+09:00");
+  assert.deepEqual([getProgramRecruitment(several, tomorrow).label, getProgramRecruitment(several, tomorrow).openCount], ["D-89", 1]);
+  assert.notEqual(getVolunteerStructuredData(several, tomorrow), null);
+  // One closing day for all of them counts down, and one without an end leaves the last open.
+  assert.equal(getProgramRecruitment(detail({ sessions: [session(), session()] }), now).label, "D-7");
+  assert.equal(getProgramRecruitment(detail({ sessions: [session(), session({ recruitEndDate: null })] }), now).last, null);
+  assert.equal(getProgramRecruitment(detail({ sessions: [] }, { status: "UPCOMING", recruitStartDate: "2027-01-06" }), now).label, "2027년 1월 6일 모집 시작");
+  // A list knows the first day only.
+  assert.deepEqual([{ openSessionCount: 4, ...today }, { openSessionCount: 2 }, {}].map((value) => recruitmentLabel(program(value), now)), ["첫 마감 오늘 · 회차 4개", "첫 마감 D-7 · 회차 2개", "D-7"]);
 });
 
 test("a program is told to search engines while it is open and has something to say", () => {

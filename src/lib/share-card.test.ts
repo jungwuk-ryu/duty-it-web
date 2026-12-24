@@ -61,13 +61,15 @@ test("an event stands beside its poster or its day", () => {
 });
 
 test("a volunteer program says when, until when and where to apply", () => {
-  const card = getVolunteerShareCard(VolunteerProgramSchema.parse({
+  const program = VolunteerProgramSchema.parse({
     id: 199, title: "외래 안내 봉사자 모집", organization: { id: 7, name: "듀잇병원" }, category: "MEDICAL_SITE", status: "OPEN", region: "SEOUL", sigungu: "종로구",
     place: "1층 안내 데스크", recruitStartDate: "2026-12-01", recruitEndDate: "2027-01-31", weekdays: ["WEDNESDAY", "MONDAY"], timeSlots: ["MORNING"], openSessionCount: 1,
     tags: [], eligibleFor: ["ALL"], sources: ["V1365"], summary: "외래 환자에게 진료실 위치를 안내해요", lastPostedAt: "2026-12-01T09:00:00",
-  }), now);
+  });
+  const card = getVolunteerShareCard(program, now);
   assert.deepEqual([card.kind, card.by], ["봉사활동 · 서울 종로구", "듀잇병원"]);
   assert.deepEqual(factsOf(card), ["활동 월·수 오전", "모집 1월 31일까지", "신청 1365"]);
+  assert.equal(factsOf(getVolunteerShareCard({ ...program, openSessionCount: 4 }, now))[1], "모집 회차 4개");
 });
 
 test("only what the font has shapes for is drawn", () => {

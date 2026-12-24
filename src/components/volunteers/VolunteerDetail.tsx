@@ -13,10 +13,10 @@ import { dayWithWeekday, periodText } from "@/src/lib/korean-day";
 import { dialable } from "@/src/lib/phone";
 import type { VolunteerDetail as Detail } from "@/src/lib/schemas/volunteer";
 import { isHttpUrl } from "@/src/lib/url";
-import { getVolunteerApply, getVolunteerDeadlineEntry, getWeek, getWhen, getWho } from "@/src/lib/volunteer-detail";
+import { getProgramRecruitment, getVolunteerApply, getVolunteerDeadlineEntries, getWeek, getWhen, getWho } from "@/src/lib/volunteer-detail";
 import { getVolunteerBreadcrumbs, getVolunteerUrl } from "@/src/lib/volunteer-seo";
 import {
-  areaText, getVolunteerRegion, headcountText, isOnline, organizationHref, recordingPortals, recruitment,
+  areaText, getVolunteerRegion, headcountText, isOnline, organizationHref, recordingPortals,
   VOLUNTEER_CATEGORY_LABELS, VOLUNTEER_PORTALS, VOLUNTEER_TAG_LABELS, volunteerRegionHref,
 } from "@/src/lib/volunteers";
 import { WeekTable } from "./Week";
@@ -25,21 +25,24 @@ import { getVolunteerSections } from "./VolunteerSections";
 /** Everything about one program: whether it fits one's week first, then what one does there. */
 export function VolunteerDetail({ detail, now, children }: { detail: Detail; now: Date; children?: ReactNode }) {
   const { summary: program } = detail;
-  const { id, title, organization, category, recruitEndDate } = program;
-  const { status, label, isCounting } = recruitment(program, now);
+  const { id, title, organization, category } = program;
+  const { status, label, isCounting, first, last, openCount } = getProgramRecruitment(detail, now);
   const isClosed = status === "CLOSED";
   const area = areaText(program);
-  const headcount = headcountText(program.recruitCount, program.appliedCount);
-  const entry = getVolunteerDeadlineEntry(detail, now);
+  // The program counts the people of one session.
+  const headcount = openCount > 1 ? first === last && `회차 ${openCount}개` : headcountText(program.recruitCount, program.appliedCount);
+  const entries = getVolunteerDeadlineEntries(detail, now);
   const sections = getVolunteerSections(detail, now);
   // What the tiles below do not tell.
   const marks = program.tags.filter((tag) => tag !== "LICENSE_REQUIRED" && tag !== "STUDENT_ONLY" && tag !== "ONLINE").map((tag) => VOLUNTEER_TAG_LABELS[tag]);
-  const date = !isClosed && recruitEndDate && `${dayWithWeekday(recruitEndDate, now)}까지`;
+  const date = isClosed || first == null ? null
+    : first === last ? `${dayWithWeekday(first, now)}까지`
+    : last ? `회차별 마감 ${periodText(first, last, now)}` : `첫 마감 ${dayWithWeekday(first, now)}`;
 
   const bookmark = <BookmarkIconButton kind="volunteers" itemId={id} title={title} initialSaved={program.isBookmarked} className={styles.bookmark} />;
   const tools = (
     <div className={styles.tools}>
-      {entry && <CalendarButton entries={[entry]} label="마감일 저장" filename={entry.title} className={styles.tool} />}
+      {entries.length > 0 && <CalendarButton entries={entries} label="마감일 저장" filename={title} className={styles.tool} />}
       <ShareButton title={`${organization.name} ${title}`} url={getVolunteerUrl(id)} className={styles.tool} />
     </div>
   );

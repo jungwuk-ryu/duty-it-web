@@ -70,6 +70,25 @@ export function openSessions({ sessions }: Pick<VolunteerDetail, "sessions">, no
   return sessions.filter((session) => recruitment(session, now).status !== "CLOSED");
 }
 
+/**
+ * Where applications for a program stand, by its open sessions. The program itself is
+ * filed under the first day one of them closes, which would read as the end of all.
+ */
+export function getProgramRecruitment({ summary, sessions }: VolunteerDetail, now = new Date()): ReturnType<typeof recruitment> & {
+  /** The days its first and its last session close, the same for most. */
+  first: string | null;
+  last: string | null;
+  openCount: number;
+} {
+  const open = sessions.filter((session) => recruitment(session, now).status === "OPEN");
+  const openCount = open.length;
+  if (openCount === 0) return { ...recruitment(summary, now), first: summary.recruitEndDate, last: summary.recruitEndDate, openCount };
+  const days = open.flatMap(({ recruitEndDate }) => recruitEndDate ?? []).sort();
+  const [first, last] = [days[0] ?? null, days.length === openCount ? days.at(-1)! : null];
+  if (first !== last) return { status: "OPEN", label: "모집 중", isCounting: false, first, last, openCount };
+  return { ...recruitment({ status: "OPEN", recruitStartDate: null, recruitEndDate: last }, now), first, last, openCount };
+}
+
 const SLOT_HOURS: Record<TimeSlot, [from: number, to: number]> = { MORNING: [0, 12], AFTERNOON: [12, 18], EVENING: [18, 24] };
 
 function slotsOf({ activityStartTime: start, activityEndTime: end }: VolunteerSession): TimeSlot[] {
@@ -170,15 +189,17 @@ export function getVolunteerQuestions({ summary, sessions, preTraining, ai, cont
   ].filter((question) => question !== false);
 }
 
-/** The last day to apply, for a calendar, while it is still ahead. */
-export function getVolunteerDeadlineEntry({ summary }: VolunteerDetail, now = new Date()): CalendarEntry | null {
-  const { status, isCounting } = recruitment(summary, now);
-  if (status !== "OPEN" || !isCounting || summary.recruitEndDate == null) return null;
-  return {
-    uid: `volunteer-${summary.id}-deadline`,
-    title: `[봉사 신청 마감] ${summary.title}`,
+/** The last day to apply, for a calendar, while it is still ahead. The first as well, where sessions close on different days. */
+export function getVolunteerDeadlineEntries(detail: VolunteerDetail, now = new Date()): (CalendarEntry & { name: string })[] {
+  const { summary } = detail;
+  const { status, first, last } = getProgramRecruitment(detail, now);
+  if (status !== "OPEN") return [];
+  const entry = (key: string, name: string, start: string | null) => start == null ? [] : [{
+    uid: `volunteer-${summary.id}-${key}`, name,
+    title: `[봉사 신청 ${name}] ${summary.title}`,
     details: [summary.organization.name, "신청은 봉사 포털이나 기관의 안내를 따라 주세요."],
     url: `${SITE_ORIGIN}${volunteerHref(summary.id)}`,
-    start: summary.recruitEndDate,
-  };
+    start,
+  }];
+  return first === last ? entry("deadline", "마감", last) : [...entry("first-deadline", "첫 마감", first), ...entry("deadline", "마지막 마감", last)];
 }

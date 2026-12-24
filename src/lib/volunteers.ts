@@ -66,6 +66,16 @@ export function recruitment({ status, recruitStartDate, recruitEndDate }: Pick<V
   return { status: "CLOSED", label: "마감", isCounting: false };
 }
 
+/**
+ * The same for a list. Of a program with several sessions only the day the first of them
+ * closes is known there: `첫 마감 D-3 · 회차 4개`.
+ */
+export function recruitmentLabel(program: VolunteerProgram, now = new Date()): string {
+  const { label, isCounting } = recruitment(program, now);
+  if (program.openSessionCount < 2) return label;
+  return `${isCounting ? `첫 마감 ${label.replace(" 마감", "")}` : label} · 회차 ${program.openSessionCount}개`;
+}
+
 /** `서울 종로구`, or the place itself when no region is known. */
 export function areaText(program: Pick<VolunteerProgram, "region" | "sigungu" | "place" | "tags" | "title">): string | null {
   if (isOnline(program)) return VOLUNTEER_TAG_LABELS.ONLINE;

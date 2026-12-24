@@ -2,13 +2,13 @@ import "server-only";
 
 import { streetAddress } from "./job-brief/address";
 import { textBlock } from "./job-brief/text";
-import { dayText } from "./korean-day";
+import { dayText, periodText } from "./korean-day";
 import type { VolunteerDetail, VolunteerProgram } from "./schemas/volunteer";
 import { getBreadcrumbList, SITE_ORIGIN, type Breadcrumb } from "./seo";
 import { getIsoDateTime, getKoreanDate } from "./seo-date";
 import { WEBSITE_ID } from "./site-info";
 import { isHttpUrl } from "./url";
-import { readAiDetails } from "./volunteer-detail";
+import { getProgramRecruitment, readAiDetails } from "./volunteer-detail";
 import {
   areaText, getProgramHref, getVolunteerRegion, isOnline, recordingPortals, recruitment, scheduleText, VOLUNTEER_PORTALS,
   volunteerHref, volunteerRegionHref,
@@ -36,16 +36,19 @@ export function getVolunteerPageTitle(program: VolunteerProgram): string {
   return subject.length > 48 ? `${subject} | 듀잇` : `${subject} | ${where} | 듀잇`;
 }
 
-export function getVolunteerDescription({ summary: program }: VolunteerDetail, now = new Date()): string {
-  const { organization, summary, weekdays, timeSlots, recruitEndDate } = program;
+export function getVolunteerDescription(detail: VolunteerDetail, now = new Date()): string {
+  const { summary: program } = detail;
+  const { organization, summary, weekdays, timeSlots } = program;
   const area = areaText(program);
   const portals = recordingPortals(program).map(({ short }) => short).join("·");
-  const { status, isCounting } = recruitment(program, now);
+  const { status, first, last } = getProgramRecruitment(detail, now);
   return [
     `${organization.name}${area && area !== organization.name ? `(${area})` : ""} 봉사활동.`,
     summary && `${summary.replace(/[.\s]+$/, "")}.`,
     scheduleText(weekdays, timeSlots) && `활동은 ${scheduleText(weekdays, timeSlots)}.`,
-    status === "CLOSED" ? "모집이 마감된 봉사입니다." : isCounting && recruitEndDate ? `모집 마감 ${dayText(recruitEndDate, now)}.` : null,
+    status === "CLOSED" ? "모집이 마감된 봉사입니다."
+      : status !== "OPEN" || first == null || last == null ? null
+      : first === last ? `모집 마감 ${dayText(last, now)}.` : `회차별 모집 마감 ${periodText(first, last, now)}.`,
     portals && status !== "CLOSED" ? `${portals}에서 신청할 수 있습니다.` : null,
   ].filter(Boolean).join(" ").replace(/\s+/g, " ");
 }
@@ -65,12 +68,13 @@ export function getVolunteerBreadcrumbs(program: VolunteerProgram): Breadcrumb[]
  */
 export function getVolunteerStructuredData(detail: VolunteerDetail, now = new Date()) {
   const { summary: program, address } = detail;
-  const { organization, recruitEndDate } = program;
+  const { organization } = program;
+  const { last } = getProgramRecruitment(detail, now);
   const session = detail.sessions.find((item) => recruitment(item, now).status === "OPEN" && isHttpUrl(item.applyUrl));
   const text = detail.content && textBlock(detail.content);
   const region = getVolunteerRegion(program);
   const posted = session?.recruitStartDate;
-  if (!isVolunteerListed(program, now) || !session || !text || text.length < 60 || !posted || posted > getKoreanDate(now)! || !region || !address || isOnline(program)) return null;
+  if (!isVolunteerListed({ ...program, recruitEndDate: last }, now) || !session || !text || text.length < 60 || !posted || posted > getKoreanDate(now)! || !region || !address || isOnline(program)) return null;
   const sections = detail.ai ? readAiDetails(detail.ai.details) : [];
   const html = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return {
@@ -84,7 +88,7 @@ export function getVolunteerStructuredData(detail: VolunteerDetail, now = new Da
     employmentType: "VOLUNTEER",
     identifier: { "@type": "PropertyValue", name: VOLUNTEER_PORTALS[session.source]?.name ?? "듀잇", value: session.sourceId },
     datePosted: posted,
-    ...(recruitEndDate ? { validThrough: getIsoDateTime(`${recruitEndDate}T23:59:59`) } : {}),
+    ...(last ? { validThrough: getIsoDateTime(`${last}T23:59:59`) } : {}),
     hiringOrganization: { "@type": "Organization", name: organization.name },
     jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressCountry: "KR", addressRegion: region.name, ...(program.sigungu ? { addressLocality: program.sigungu } : {}), streetAddress: streetAddress(address) } },
     // One applies on the portal.
