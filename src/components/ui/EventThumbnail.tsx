@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { uploadUrl } from "@/src/lib/upload";
 
 const EVENT_THUMBNAIL_FALLBACK = "/event-thumbnail-placeholder.svg";
 
@@ -9,6 +10,8 @@ type Props = {
     alt: string;
     className: string;
     eager?: boolean;
+    /** Shown without a picture, or for one that does not load. */
+    fallback?: ReactNode;
     priority?: boolean;
     quality?: number;
     sizes?: string;
@@ -19,6 +22,7 @@ export default function EventThumbnail({
     alt,
     className,
     eager = false,
+    fallback,
     priority = false,
     quality,
     sizes = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 100vw",
@@ -27,6 +31,8 @@ export default function EventThumbnail({
     const preferredSrc = getEventThumbnailSource(src);
     const [failedSources, setFailedSources] = useState<ReadonlySet<string>>(() => new Set());
     const imageSrc = failedSources.has(preferredSrc) ? EVENT_THUMBNAIL_FALLBACK : preferredSrc;
+    const [isBanner, setIsBanner] = useState(false);
+    if (fallback && imageSrc === EVENT_THUMBNAIL_FALLBACK) return fallback;
 
     return (
         <Image
@@ -35,6 +41,9 @@ export default function EventThumbnail({
             unoptimized={!imageSrc.startsWith("/")}
             alt={alt}
             fill
+            // Posters are cut to their top, but of a wide logo that leaves only the middle letters.
+            style={isBanner ? { objectFit: "contain", objectPosition: "center" } : undefined}
+            onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => setIsBanner(naturalWidth > naturalHeight * 1.8)}
             loading={priority ? undefined : eager ? "eager" : undefined}
             onError={() => {
                 if (imageSrc !== EVENT_THUMBNAIL_FALLBACK) {
@@ -56,18 +65,6 @@ export default function EventThumbnail({
 }
 
 function getEventThumbnailSource(src: string | null): string {
-    const normalizedSrc = src?.trim();
-    if (normalizedSrc == null || normalizedSrc === "") return EVENT_THUMBNAIL_FALLBACK;
-    if (normalizedSrc.startsWith("/")) return normalizedSrc;
-
-    try {
-        const url = new URL(normalizedSrc);
-        return url.protocol === "https:"
-            && url.hostname === "api.dutyit.net"
-            && url.pathname.startsWith("/uploads/")
-            ? normalizedSrc
-            : EVENT_THUMBNAIL_FALLBACK;
-    } catch {
-        return EVENT_THUMBNAIL_FALLBACK;
-    }
+    const path = src?.trim();
+    return path?.startsWith("/") ? path : uploadUrl(src) ?? EVENT_THUMBNAIL_FALLBACK;
 }

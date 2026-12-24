@@ -1,0 +1,18 @@
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.card { position: relative; min-width: 0; height: 100%; border: 1px solid var(--duit-border); border-radius: 16px; background: var(--duit-background); color: var(--duit-foreground); word-break: keep-all; transition: border-color 160ms; }
+.card:hover { border-color: var(--duit-subtle-foreground); }
+.link { display: flex; flex-direction: column; height: 100%; padding: 18px; border-radius: inherit; text-decoration: none; }
+.link:focus-visible { outline: 2px solid var(--duit-brand); outline-offset: 2px; }
+.deadline { margin: 0; padding-right: 40px; color: var(--duit-muted-foreground); font-size: 13px; font-weight: 700; line-height: 22px; }
+.deadline[data-counting="true"] { color: var(--duit-brand); }
+.employer { overflow: hidden; margin: 12px 0 0; color: var(--duit-muted-foreground); font-size: 13px; line-height: 1.6; text-overflow: ellipsis; white-space: nowrap; }
+.title { display: -webkit-box; overflow: hidden; margin: 2px 0 0; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 16px; font-weight: 700; line-height: 1.5; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.summary { display: -webkit-box; overflow: hidden; margin: 8px 0 0; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--duit-muted-foreground); font-size: 14px; line-height: 1.65; }
+.facts { display: grid; gap: 4px; margin: auto 0 0; padding-top: 16px; font-size: 14px; line-height: 1.6; }
+.facts dd { margin: 0; }
+.pay dd { font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+.pay span, .hours dd > span:first-child:not([aria-hidden]) { color: var(--duit-subtle-foreground); font-size: 14px; font-weight: 400; letter-spacing: 0; }
+.hours dd > [aria-hidden] { margin: 6px 0 4px; }
+.rest dd { color: var(--duit-muted-foreground); font-size: 13px; line-height: 1.7; }
+.rest dd > * + *::before { margin-inline: 6px; color: var(--duit-subtle-foreground); content: "·"; }
+.bookmark { position: absolute; top: 7px; right: 7px; color: var(--duit-muted-foreground); }

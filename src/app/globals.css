@@ -1,5 +1,13 @@
 @import "tailwindcss";
-@import "@heroui/styles";
+/* HeroUI's tokens, base rules, utilities and variants. The styles of its components are 380 KB
+   and come only with a component that renders HeroUI (src/components/ui/heroui.css). */
+@import "tw-animate-css";
+@import "@heroui/styles/base/base.css" layer(base);
+@import "@heroui/styles/base/scrollbar.css" layer(base);
+@import "@heroui/styles/themes/shared/theme.css";
+@import "@heroui/styles/themes/default/variables.css" layer(theme);
+@import "@heroui/styles/utilities";
+@import "@heroui/styles/variants";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -22,6 +30,13 @@
         --duit-danger-surface: #FEF2F2;
         --duit-inverse: #000000;
         --duit-inverse-foreground: #FFFFFF;
+        /* The hours of a day, evening and night shift, as in the app. Told apart by people
+           with color blindness too, but always beside the shift's name. */
+        --duit-shift-day: #E79A1F;
+        --duit-shift-evening: #D65C82;
+        --duit-shift-night: #4A5CC5;
+        --duit-positive: #0E7C4B;
+        --duit-accent-surface: #FCF3F0;
     }
 
     .dark {
@@ -42,6 +57,11 @@
         --duit-danger-surface: #351E24;
         --duit-inverse: #F1F3F6;
         --duit-inverse-foreground: #111827;
+        --duit-shift-day: #CB8B22;
+        --duit-shift-evening: #D65F84;
+        --duit-shift-night: #7180E3;
+        --duit-positive: #5CD49B;
+        --duit-accent-surface: #2E1F20;
     }
 
     /* Keep HeroUI fields and portalled menus on the same palette as shadcn. */
@@ -124,55 +144,6 @@
     --color-category-supporters: light-dark(var(--color-purple-800), var(--color-purple-300));
 }
 
-@theme inline {
-    --animate-marquee: marquee var(--duration, 40s) linear infinite;
-    --animate-marquee-vertical: marquee-vertical var(--duration, 40s) linear infinite;
-}
-
-@keyframes marquee {
-    from {
-        transform: translateX(0);
-    }
-    to {
-        transform: translateX(calc(-100% - var(--gap)));
-    }
-}
-
-@keyframes marquee-vertical {
-    from {
-        transform: translateY(0);
-    }
-    to {
-        transform: translateY(calc(-100% - var(--gap)));
-    }
-}
-
-@keyframes category-image-fade {
-    from {
-        opacity: 0;
-        transform: scale(1.015);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-.event-search-transition {
-    view-transition-name: event-search;
-}
-
-::view-transition-group(event-search) {
-    animation-duration: 480ms;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-::view-transition-old(event-search),
-::view-transition-new(event-search) {
-    height: 100%;
-    mix-blend-mode: normal;
-}
-
 /* Shared event image between a list and the detail panel (src/lib/event-hero.ts). */
 :root[data-event-hero] [data-event-hero-target] {
     view-transition-name: event-hero;
@@ -190,24 +161,7 @@
     object-position: top;
 }
 
-.events-list-enter {
-    animation: events-list-enter 400ms ease-out both;
-}
-
-@keyframes events-list-enter {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.event-search-transition input::-webkit-search-cancel-button {
-    display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .events-list-enter { animation: none; }
-    ::view-transition-group(event-search),
-    ::view-transition-old(event-search),
-    ::view-transition-new(event-search),
     ::view-transition-group(event-hero),
     ::view-transition-old(event-hero),
     ::view-transition-new(event-hero) {

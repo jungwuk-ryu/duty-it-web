@@ -1,6 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { parseArgs } from "node:util";
+import { FEEDS } from "../src/lib/feed";
+import { INDEXNOW_KEY } from "../src/lib/indexnow";
 import { SITE_ORIGIN } from "../src/lib/seo";
 
 // Inspect HTTP response HTML only: no browser, JavaScript execution, or login.
@@ -77,6 +79,8 @@ async function page(path: string, index = true, requiredTypes: string[] = []) {
     row.checks.socialTitle = meta("og:title") === row.title && meta("twitter:title") === row.title;
     row.checks.socialDescription = meta("og:description") === meta("description") && meta("twitter:description") === meta("description");
     row.checks.socialUrl = !!meta("og:url") && new URL(meta("og:url"), SITE_ORIGIN).href === new URL(path, SITE_ORIGIN).href;
+    row.checks.socialImage = meta("og:image").startsWith(`${SITE_ORIGIN}/og/`) && meta("twitter:image") === meta("og:image");
+    row.checks.largePreviews = /\bmax-image-preview:large\b/.test(row.robots);
   }
   const nodes: Record<string, unknown>[] = [];
   row.checks.validJsonLd = true;
@@ -102,16 +106,28 @@ async function page(path: string, index = true, requiredTypes: string[] = []) {
     row.checks.typeHeading = row.h1.length === 1 && row.title.startsWith(row.h1[0]);
     row.checks.otherTypesLinked = [...html.matchAll(/href=["'](\/events\/types\/[a-z0-9-]+)["']/g)].some((m) => m[1] !== path);
   }
+  return meta("og:image");
+}
+
+/** The picture that goes with a shared link must be there at the address the page names. */
+async function picture(address: string) {
+  const url = new URL(address);
+  const { row } = await read(url.pathname + url.search);
+  row.checks.isPicture = /^image\/(?:jpeg|png)$/.test(row.contentType ?? "");
 }
 
 async function main() {
   // Sequential requests keep load small and make evidence order deterministic.
-  await page("/", true, ["WebSite", "Organization"]);
+  await picture(await page("/", true, ["WebSite", "Organization"]));
   await page("/events");
   await page("/events?types=VOLUNTEER", false);
   await read("/events/types/VOLUNTEER", 308);
   await page("/events?q=%EB%B4%89%EC%82%AC", false);
   await page("/jobs");
+  await page("/jobs?q=%EA%B0%84%ED%98%B8%EC%82%AC", false);
+  await page("/jobs/stats", true, ["Dataset", "BreadcrumbList"]);
+  await page("/volunteers", true, ["CollectionPage", "ItemList", "BreadcrumbList"]);
+  await page("/volunteers?region=seoul", false);
   await page("/about", true, ["AboutPage", "FAQPage"]);
   for (const path of ["/login", "/bookmarks", "/submit-event"]) await page(path, false);
   await read("/seo-audit-missing-page", 404);
@@ -121,10 +137,19 @@ async function main() {
   robots.row.checks.noSitewideBlock = !/^Disallow:\s*\/(?:\*|\$)?\s*$/mi.test(robots.body);
   const llms = await read("/llms.txt");
   llms.row.checks.plainText = llms.row.contentType?.includes("text/plain") ?? false;
-  llms.row.checks.siteGuide = /^# 듀잇/m.test(llms.body) && ["/about", "/events", "/jobs"].every((p) => llms.body.includes(SITE_ORIGIN + p));
+  llms.row.checks.siteGuide = /^# 듀잇/m.test(llms.body) && ["/about", "/events", "/jobs", "/jobs/stats", "/volunteers"].every((p) => llms.body.includes(SITE_ORIGIN + p));
   llms.row.checks.eventTypes = /^## 행사 유형$/m.test(llms.body) && llms.body.includes(`${SITE_ORIGIN}/events/types/`);
   const verification = await read("/naver58ded178a26f37d0e045fd7270dcc8cb.html");
   verification.row.checks.verificationFile = verification.body.trim() === "naver-site-verification: naver58ded178a26f37d0e045fd7270dcc8cb.html";
+  const key = await read(`/${INDEXNOW_KEY}.txt`);
+  key.row.checks.keyFile = key.body.trim() === INDEXNOW_KEY;
+  for (const { path } of Object.values(FEEDS)) {
+    const feed = await read(path);
+    const links = [...feed.body.matchAll(/<item>.*?<link>(.*?)<\/link>/g)].map((m) => decode(m[1]));
+    feed.row.urlCount = links.length;
+    feed.row.checks.rss = /application\/rss\+xml/.test(feed.row.contentType ?? "") && /<rss version="2\.0"/.test(feed.body);
+    feed.row.checks.items = links.length > 0 && links.length <= 50 && links.every((link) => link.startsWith(`${SITE_ORIGIN}/`));
+  }
 
   const sitemap = await read("/sitemap.xml");
   const locs = (xml: string) => [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => decode(m[1]));
@@ -149,9 +174,18 @@ async function main() {
   }
   sitemap.row.checks.aboutIncluded = urls.includes(`${SITE_ORIGIN}/about`);
   sitemap.row.checks.uniqueUrls = new Set(urls).size === urls.length;
-  for (const section of ["events", "jobs"]) {
-    const sample = urls.find((url) => new RegExp(`/${section}/\\d+$`).test(url));
-    if (sample) await page(new URL(sample).pathname, true, ["BreadcrumbList"]);
+  // The newest of each kind, as the oldest may be about to close.
+  const samples: [pattern: RegExp, types: string[]][] = [
+    [/\/events\/\d+$/, ["BreadcrumbList"]], [/\/jobs\/\d+$/, ["BreadcrumbList"]], [/\/volunteers\/\d+$/, ["BreadcrumbList"]],
+    ...["/jobs/types/", "/jobs/regions/", "/jobs/employers/", "/volunteers/types/", "/volunteers/regions/", "/volunteers/organizations/"]
+      .map((path): [RegExp, string[]] => [new RegExp(`${path}[a-z0-9-]+$`), ["CollectionPage", "ItemList", "BreadcrumbList"]]),
+  ];
+  for (const [pattern, types] of samples) {
+    const sample = urls.findLast((url) => pattern.test(url));
+    sitemap.row.checks[`lists ${pattern.source.replaceAll("\\/", "/")}`] = sample != null;
+    if (!sample) continue;
+    const image = await page(new URL(sample).pathname, true, types);
+    if (types.length === 1 && image) await picture(image);
   }
   const typePages = urls.filter((url) => /\/events\/types\/[a-z0-9-]+$/.test(url));
   sitemap.row.checks.typePagesIncluded = typePages.length > 0;

@@ -29,6 +29,9 @@ export type EventContent = Extract<
   { availability: "available" }
 >["content"];
 
+/** The content when it came in time, or else the promise of it. */
+export type EventContentSoon = { isLate: false; value: EventContent | null } | { isLate: true; value: Promise<EventContent | null> };
+
 const SURFER_API_BASE = "https://surfer.dutyit.net";
 
 /**
@@ -60,3 +63,18 @@ export const fetchEventContent = cache(async (id: string): Promise<EventContent 
     return null;
   }
 });
+
+/**
+ * Waits for the content, but not for long: what comes within `ms` is part of the page
+ * from the start, for readers and for crawlers that run no scripts.
+ */
+export async function fetchEventContentSoon(id: string, ms = 700): Promise<EventContentSoon> {
+  const pending = fetchEventContent(id);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<EventContentSoon>((resolve) => { timer = setTimeout(() => resolve({ isLate: true, value: pending }), ms); });
+  try {
+    return await Promise.race([pending.then((value): EventContentSoon => ({ isLate: false, value })), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}

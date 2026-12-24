@@ -1,17 +1,16 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { Maximize2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/src/components/ui/button";
 import { closeEventWithHero, isHeroOpening } from "@/src/lib/event-hero";
 import type { Event } from "@/src/lib/schemas/event";
-import EventActions from "./EventActions";
 import { useNotifications } from "../NotificationProvider";
 import styles from "./event-detail.module.css";
 
-export default function EventDetailPanel({ children, event }: { children: ReactNode; event?: Event }) {
+export default function EventDetailPanel({ children, event }: { children: ReactNode; event?: Pick<Event, "id" | "title"> }) {
   const router = useRouter();
   const { setPromptContainer } = useNotifications();
   // A hero transition already animates the panel in; its own slide would fight it.
@@ -32,7 +31,12 @@ export default function EventDetailPanel({ children, event }: { children: ReactN
         <div className={styles.panelToolbar}>
           <span>행사 상세</span>
           <div className="flex items-center gap-1">
-            {event && <EventActions eventId={event.id} title={event.title} hostName={event.host.name} startAt={event.startAt} endAt={event.endAt} initialSaved={event.isBookmarked} />}
+            {event && (
+              // The address is the page's own already, so only a real page load leaves the panel.
+              <Button asChild variant="ghost" size="icon" className="size-10 rounded-full">
+                <a href={`/events/${event.id}`} aria-label="전체 화면으로 보기" title="전체 화면으로 보기"><Maximize2 size={18} aria-hidden /></a>
+              </Button>
+            )}
             <Dialog.Close asChild><Button variant="ghost" size="icon" className="size-10 rounded-full" aria-label="행사 상세 닫기"><X size={22} aria-hidden /></Button></Dialog.Close>
           </div>
         </div>

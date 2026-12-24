@@ -10,7 +10,8 @@
     "seo:audit": "tsx scripts/audit-seo.ts",
     "geo:audit": "tsx scripts/audit-geo.ts",
     "seo:notify-jobs": "tsx scripts/notify-job-indexing.ts",
-    "test": "tsx --conditions=react-server --test src/lib/auth/*.test.ts src/lib/api/*.test.ts src/lib/*.test.ts"
+    "seo:notify-indexnow": "tsx scripts/notify-indexnow.ts",
+    "test": "tsx --conditions=react-server --test src/lib/auth/*.test.ts src/lib/api/*.test.ts src/lib/*.test.ts src/lib/job-brief/*.test.ts src/lib/schemas/*.test.ts"
   },
   "dependencies": {
     "@heroui/react": "^3.2.4",
@@ -25,7 +26,6 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "firebase": "^12.18.0",
-    "framer-motion": "^13.2.0",
     "html-entities": "^2.6.0",
     "lucide-react": "^1.40.0",
     "motion": "^13.2.0",
@@ -34,8 +34,10 @@
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "smartbanner-tsx": "^1.1.1",
     "tailwind-merge": "^3.6.0",
+    "tw-animate-css": "^1.5.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

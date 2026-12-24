@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Bell, CheckCheck, LoaderCircle, RefreshCw } from "lucide-react";
 import { responseJson, sessionFetch } from "@/src/lib/auth/client";
 import { NotificationsPageSchema, formatNotificationDate, type NotificationSummary } from "@/src/lib/notifications";
-import { NOTIFICATIONS_CHANGE_EVENT } from "@/src/lib/web-push";
+import { NOTIFICATIONS_CHANGE_EVENT } from "@/src/lib/web-push-events";
 import { useNotifications } from "../NotificationProvider";
 import { Button } from "../ui/button";
 import { cn } from "@/src/lib/utils";

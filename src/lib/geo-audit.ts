@@ -1,7 +1,7 @@
 import { decode } from "html-entities";
 
 export const GEO_AUDIT_AGENTS = ["OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "Googlebot", "Bingbot"] as const;
-export const GEO_PUBLIC_PATHS = ["/", "/about", "/events", "/jobs"] as const;
+export const GEO_PUBLIC_PATHS = ["/", "/about", "/events", "/jobs", "/jobs/stats", "/volunteers"] as const;
 export const GEO_PRIVATE_PATHS = ["/login", "/bookmarks", "/notifications", "/submit-event"] as const;
 
 export function parseAuditOrigin(value: string): URL {

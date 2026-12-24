@@ -1,10 +1,12 @@
 "use client";
 
 import EventFiltersForm from "@/src/components/EventFiltersForm";
-import EventsDiscovery from "@/src/components/EventsDiscovery";
 import EventListScaffold from "@/src/components/EventListScaffold";
+import Breadcrumbs from "@/src/components/ui/Breadcrumbs";
 import EventCard from "@/src/components/ui/EventCard";
+import { SearchScopes } from "@/src/components/ui/SearchScopes";
 import eventStyles from "@/src/components/ui/event-item.module.css";
+import landingStyles from "@/src/components/ui/landing.module.css";
 import {
     getEventPageRequestFromUrlSearchParams,
     getEventsHref,
@@ -20,17 +22,15 @@ import type { EventResponse } from "@/src/lib/schemas/events-response";
 import type { EventStatusFilter } from "@/src/lib/event-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { type MouseEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { flushSync } from "react-dom";
-import { usePathname, useSearchParams } from "next/navigation";
-import { EVENTS_PAGE_HEADING, getEventsListMetadata } from "@/src/lib/list-seo";
+import { type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { EVENTS_BREADCRUMBS, EVENTS_PAGE_HEADING, getEventsListMetadata } from "@/src/lib/list-seo";
+import { getRobotsContent } from "@/src/lib/seo";
 
 type Option<T extends string> = { value: T; label: string };
 
 type Props = {
-    categoryExplore: ReactNode;
     initialData: EventResponse;
-    initialIsListView: boolean;
     initialRequest: EventPageRequest;
     referenceDate: string;
     sortOptions: readonly Option<EventSortField>[];
@@ -58,9 +58,7 @@ const pageCache = new Map<string, CachedPage>();
 const PAGINATION_BUTTON_CLASS = "inline-flex h-10 items-center gap-1 rounded-lg border border-input bg-background px-4 text-sm font-semibold text-foreground shadow-sm transition hover:border-brand hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:border-border disabled:bg-canvas disabled:text-subtle-foreground disabled:hover:border-border disabled:hover:text-subtle-foreground";
 
 export default function EventsResults({
-    categoryExplore,
     initialData,
-    initialIsListView,
     initialRequest,
     referenceDate,
     sortOptions,
@@ -68,15 +66,7 @@ export default function EventsResults({
     typeOptions,
     typeOptionsListed,
 }: Props) {
-    const searchParams = useSearchParams();
     const pathname = usePathname();
-    const currentListView = isEventListView(Object.fromEntries(searchParams));
-    const [retainedListView, setRetainedListView] = useState(initialIsListView);
-    const isListView = pathname === "/events" ? currentListView : retainedListView;
-    // Intercepted detail routes change the URL while this list stays mounted.
-    if (pathname === "/events" && retainedListView !== currentListView) {
-        setRetainedListView(currentListView);
-    }
     const [request, setRequest] = useState<EventPageRequest>(initialRequest);
     const [events, setEvents] = useState<EventResponse | null>(initialData);
     const [error, setError] = useState<EventsClientFetchError | null>(null);
@@ -90,25 +80,6 @@ export default function EventsResults({
     const eventListRef = useRef<HTMLElement | null>(null);
     const requestRef = useRef(initialRequest);
     const requestVersionRef = useRef(0);
-    const pageTopRef = useRef<HTMLDivElement | null>(null);
-    const viewTransitionRef = useRef<ViewTransition | null>(null);
-
-    const transitionView = useCallback((update: () => void) => {
-        viewTransitionRef.current?.skipTransition();
-        const applyUpdate = () => {
-            flushSync(update);
-            pageTopRef.current?.scrollIntoView({ behavior: "instant", block: "start" });
-            pageTopRef.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
-        };
-        if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            applyUpdate();
-            return;
-        }
-        const transition = document.startViewTransition(applyUpdate);
-        viewTransitionRef.current = transition;
-        // A superseded or offscreen transition may skip its animation; the update still runs.
-        void transition.ready.catch(() => {});
-    }, []);
 
     const scrollToEventList = useCallback(() => {
         const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -189,13 +160,11 @@ export default function EventsResults({
             document.querySelector(selector)?.setAttribute("content", content);
         }
         document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.setAttribute("href", metadata.alternates.canonical);
-        const robots = metadata.robots;
-        document.querySelector('meta[name="robots"]')?.setAttribute("content", `${robots.index ? "index" : "noindex"}, follow`);
+        document.querySelector('meta[name="robots"]')?.setAttribute("content", getRobotsContent(metadata.robots));
         document.querySelector('meta[property="og:url"]')?.setAttribute("content", metadata.alternates.canonical);
     }, [pathname, request]);
 
     useEffect(() => {
-        if (!isListView) return;
         const controller = new AbortController();
 
         const loadHostOptions = async () => {
@@ -221,7 +190,7 @@ export default function EventsResults({
 
         void loadHostOptions();
         return () => controller.abort();
-    }, [isListView]);
+    }, []);
 
     const knownTypes = useMemo(
         () => typeOptionsListed ? new Set(typeOptions.map((option) => option.value)) : undefined,
@@ -231,6 +200,8 @@ export default function EventsResults({
         const handlePopState = () => {
             if (window.location.pathname !== "/events") return;
             const params = new URLSearchParams(window.location.search);
+            // Back on the overview, which is a page of its own.
+            if (!isEventListView(Object.fromEntries(params))) return;
             const nextRequest = getEventPageRequestFromUrlSearchParams(params, knownTypes);
             const shouldScrollToEventList = nextRequest.cursor !== requestRef.current.cursor;
             setPreviousRequests([]);
@@ -240,13 +211,6 @@ export default function EventsResults({
         window.addEventListener("popstate", handlePopState);
         return () => window.removeEventListener("popstate", handlePopState);
     }, [knownTypes, loadPage]);
-
-    const handleExplore = (nextRequest: EventPageRequest) => {
-        transitionView(() => {
-            setPreviousRequests([]);
-            void loadPage(nextRequest);
-        });
-    };
 
     const handleFiltersChange = (filters: EventFilters, historyMode: "push" | "replace" = "push") => {
         setPreviousRequests([]);
@@ -312,144 +276,135 @@ export default function EventsResults({
     const statusLabel = statusOptions.find((option) => option.value === request.statusGroup)?.label ?? "예정/진행";
     const hostName = request.hostId == null
         ? null
-        : hostOptions.find((host) => host.id === request.hostId)?.name ?? "선택한 주최";
+        : [...(events?.content.flatMap(({ hosts }) => hosts) ?? []), ...hostOptions].find(({ id }) => id === request.hostId)?.name ?? "선택한 주최";
+    const heading = request.searchKeyword ? `‘${request.searchKeyword}’ 행사 검색` : hostName ? `${hostName}의 행사` : `${EVENTS_PAGE_HEADING}·행사 목록`;
     const nextCursor = events?.pageInfo.hasNext ? events.pageInfo.nextCursor : null;
     const canGoPrevious = previousRequests.length > 0 || request.cursor != null;
     const previousRequest = previousRequests.at(-1) ?? { ...request, cursor: null };
 
     return (
-        <div ref={pageTopRef} className="scroll-mt-24">
-            {!isListView ? (
-                <EventsDiscovery
-                    categoryExplore={categoryExplore}
-                    events={initialIsListView ? (events?.content ?? []) : initialData.content}
-                    referenceDate={referenceDate}
-                    onExplore={handleExplore}
+        <div className={landingStyles.page}>
+            <Breadcrumbs items={[...EVENTS_BREADCRUMBS, { name: "목록", path: getEventsHref(request, null) }]} />
+            <header className={landingStyles.header}>
+                <h1>{heading}</h1>
+            </header>
+            <section className="mb-8">
+                <EventFiltersForm
+                    field={request.field}
+                    hostId={request.hostId}
+                    hostOptions={hostOptions}
+                    hostsLoadError={hostsLoadError}
+                    isHostsLoading={isHostsLoading}
+                    isLoading={isLoading}
+                    onFiltersChange={handleFiltersChange}
+                    onReset={handleReset}
+                    searchKeyword={request.searchKeyword}
+                    sortOptions={sortOptions}
+                    statusGroup={request.statusGroup}
+                    statusOptions={statusOptions}
+                    typeOptions={typeOptions}
+                    types={request.types}
                 />
-            ) : (
-                <div data-events-view="list" className="events-list-enter">
-                    <header className="mb-6 text-center">
-                        <h1 tabIndex={-1} className="text-2xl font-bold outline-none sm:text-[28px]">{EVENTS_PAGE_HEADING}·행사 목록</h1>
-                        <p className="mt-3 text-muted-foreground">관심 분야와 일정에 맞는 활동을 골라 확인해보세요.</p>
-                    </header>
-                    <section className="mb-8">
-                        <EventFiltersForm
-                            field={request.field}
-                            hostId={request.hostId}
-                            hostOptions={hostOptions}
-                            hostsLoadError={hostsLoadError}
-                            isHostsLoading={isHostsLoading}
-                            isLoading={isLoading}
-                            onFiltersChange={handleFiltersChange}
-                            onReset={handleReset}
-                            searchKeyword={request.searchKeyword}
-                            sortOptions={sortOptions}
-                            statusGroup={request.statusGroup}
-                            statusOptions={statusOptions}
-                            typeOptions={typeOptions}
-                            types={request.types}
-                        />
-                    </section>
+                {request.searchKeyword !== "" && <div className="mt-4"><SearchScopes keyword={request.searchKeyword} current="events" /></div>}
+            </section>
 
-                    <section ref={eventListRef} className="scroll-mt-24">
-                        {isLoading ? (
-                            <EventListScaffold />
-                        ) : error != null ? (
-                        <div className="rounded-lg border border-destructive/20 bg-background px-6 py-14 text-center" role="alert">
-                            <h2 className="text-xl font-bold text-foreground">행사 정보를 불러오지 못했어요</h2>
-                            <p className="mt-2 text-muted-foreground">잠시 후 다시 시도해주세요.</p>
-                            <div className="mt-5 flex flex-wrap justify-center gap-2">
-                                <button
-                                    className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary/90"
-                                    onClick={() => void loadPage(request, "none", true)}
-                                    type="button"
-                                >
-                                    다시 불러오기
-                                </button>
-                                {request.cursor != null && (
-                                    <Link
-                                        className="inline-flex h-10 items-center rounded-lg border border-input px-4 text-sm font-semibold text-foreground transition hover:border-subtle-foreground"
-                                        href={getEventsHref(request, null)}
-                                        onClick={handleFirstPage}
-                                    >
-                                        첫 페이지로
-                                    </Link>
-                                )}
-                            </div>
-                        </div>
-                        ) : events != null ? (
-                        <>
-                            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                                <p className="text-sm text-muted-foreground">
-                                    {getSortLabel(request.field)} · {statusLabel}{hostName != null ? ` · 주최: ${hostName}` : ""} · {events.pageInfo.pageSize}개 표시
-                                </p>
-                                {request.cursor != null && (
-                                    <Link className="text-sm font-semibold text-brand underline" href={getEventsHref(request, null)} onClick={handleFirstPage}>
-                                        첫 페이지로
-                                    </Link>
-                                )}
-                            </div>
-
-                            {events.content.length > 0 ? (
-                                <ul className={eventStyles.grid}>
-                                    {events.content.map((event, index) => (
-                                        <li key={event.id} className="h-full">
-                                            <EventCard event={event} referenceDate={referenceDate} eager={index < 4} onHostClick={handleHostClick} priority={index === 0} />
-                                        </li>
-                                    ))}
-                                </ul>
-                            ) : (
-                                <div className="rounded-lg border border-dashed border-input bg-background px-6 py-14 text-center">
-                                    <h2 className="text-xl font-bold text-foreground">조건에 맞는 행사가 없어요</h2>
-                                    <p className="mt-2 text-muted-foreground">검색어를 줄이거나 행사 유형을 다시 선택해보세요.</p>
-                                    <Link
-                                        className="mt-5 inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-white"
-                                        href="/events?view=list"
-                                        onClick={(event) => {
-                                            event.preventDefault();
-                                            handleReset();
-                                        }}
-                                    >
-                                        전체 행사 보기
-                                    </Link>
-                                </div>
-                            )}
-
-                            <nav aria-label="행사 페이지 탐색" className="mt-8 flex items-center justify-center gap-3">
-                                {canGoPrevious ? <Link
-                                    aria-label="이전 행사 페이지"
-                                    className={PAGINATION_BUTTON_CLASS}
-                                    href={getEventsHref(previousRequest, previousRequest.cursor)}
-                                    onClick={handlePreviousPage}
-                                    prefetch={false}
-                                >
-                                    <ChevronLeft aria-hidden="true" className="size-4" />
-                                    이전
-                                </Link> : (
-                                    <button aria-label="이전 행사 페이지" className={PAGINATION_BUTTON_CLASS} disabled type="button">
-                                        <ChevronLeft aria-hidden="true" className="size-4" />이전
-                                    </button>
-                                )}
-                                {nextCursor != null ? <Link
-                                    aria-label="다음 행사 페이지"
-                                    className={PAGINATION_BUTTON_CLASS}
-                                    href={getEventsHref(request, nextCursor)}
-                                    onClick={handleNextPage}
-                                    prefetch={false}
-                                >
-                                    다음
-                                    <ChevronRight aria-hidden="true" className="size-4" />
-                                </Link> : (
-                                    <button aria-label="다음 행사 페이지" className={PAGINATION_BUTTON_CLASS} disabled type="button">
-                                        다음<ChevronRight aria-hidden="true" className="size-4" />
-                                    </button>
-                                )}
-                            </nav>
-                        </>
-                        ) : null}
-                    </section>
+            <section ref={eventListRef} className="scroll-mt-24">
+                {isLoading ? (
+                    <EventListScaffold />
+                ) : error != null ? (
+                <div className="rounded-lg border border-destructive/20 bg-background px-6 py-14 text-center" role="alert">
+                    <h2 className="text-xl font-bold text-foreground">행사 정보를 불러오지 못했어요</h2>
+                    <p className="mt-2 text-muted-foreground">잠시 후 다시 시도해주세요.</p>
+                    <div className="mt-5 flex flex-wrap justify-center gap-2">
+                        <button
+                            className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary/90"
+                            onClick={() => void loadPage(request, "none", true)}
+                            type="button"
+                        >
+                            다시 불러오기
+                        </button>
+                        {request.cursor != null && (
+                            <Link
+                                className="inline-flex h-10 items-center rounded-lg border border-input px-4 text-sm font-semibold text-foreground transition hover:border-subtle-foreground"
+                                href={getEventsHref(request, null)}
+                                onClick={handleFirstPage}
+                            >
+                                첫 페이지로
+                            </Link>
+                        )}
+                    </div>
                 </div>
-            )}
+                ) : events != null ? (
+                <>
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm text-muted-foreground">
+                            {getSortLabel(request.field)} · {statusLabel}{hostName != null ? ` · 주최: ${hostName}` : ""} · {events.pageInfo.pageSize}개 표시
+                        </p>
+                        {request.cursor != null && (
+                            <Link className="text-sm font-semibold text-brand underline" href={getEventsHref(request, null)} onClick={handleFirstPage}>
+                                첫 페이지로
+                            </Link>
+                        )}
+                    </div>
+
+                    {events.content.length > 0 ? (
+                        <ul className={eventStyles.grid}>
+                            {events.content.map((event, index) => (
+                                <li key={event.id} className="h-full">
+                                    <EventCard event={event} referenceDate={referenceDate} eager={index < 4} onHostClick={handleHostClick} priority={index === 0} />
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <div className="rounded-lg border border-dashed border-input bg-background px-6 py-14 text-center">
+                            <h2 className="text-xl font-bold text-foreground">조건에 맞는 행사가 없어요</h2>
+                            <p className="mt-2 text-muted-foreground">검색어를 줄이거나 행사 유형을 다시 선택해보세요.</p>
+                            <Link
+                                className="mt-5 inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-white"
+                                href="/events?view=list"
+                                onClick={(event) => {
+                                    event.preventDefault();
+                                    handleReset();
+                                }}
+                            >
+                                전체 행사 보기
+                            </Link>
+                        </div>
+                    )}
+
+                    <nav aria-label="행사 페이지 탐색" className="mt-8 flex items-center justify-center gap-3">
+                        {canGoPrevious ? <Link
+                            aria-label="이전 행사 페이지"
+                            className={PAGINATION_BUTTON_CLASS}
+                            href={getEventsHref(previousRequest, previousRequest.cursor)}
+                            onClick={handlePreviousPage}
+                            prefetch={false}
+                        >
+                            <ChevronLeft aria-hidden="true" className="size-4" />
+                            이전
+                        </Link> : (
+                            <button aria-label="이전 행사 페이지" className={PAGINATION_BUTTON_CLASS} disabled type="button">
+                                <ChevronLeft aria-hidden="true" className="size-4" />이전
+                            </button>
+                        )}
+                        {nextCursor != null ? <Link
+                            aria-label="다음 행사 페이지"
+                            className={PAGINATION_BUTTON_CLASS}
+                            href={getEventsHref(request, nextCursor)}
+                            onClick={handleNextPage}
+                            prefetch={false}
+                        >
+                            다음
+                            <ChevronRight aria-hidden="true" className="size-4" />
+                        </Link> : (
+                            <button aria-label="다음 행사 페이지" className={PAGINATION_BUTTON_CLASS} disabled type="button">
+                                다음<ChevronRight aria-hidden="true" className="size-4" />
+                            </button>
+                        )}
+                    </nav>
+                </>
+                ) : null}
+            </section>
         </div>
     );
 }

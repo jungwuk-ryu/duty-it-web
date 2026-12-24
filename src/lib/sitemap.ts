@@ -1,4 +1,5 @@
 import { SITE_ORIGIN } from "./seo";
+import { escapeXml } from "./xml";
 
 export type SitemapEntry = { url: string; lastModified?: string; images?: string[] };
 export type SitemapPage<T> = { content: T[]; pageInfo: { hasNext: boolean; nextCursor?: string | null } };
@@ -36,11 +37,6 @@ export async function collectSitemapEntries<T extends { id: number }>(
     cursor = next;
   }
   return [...entries].sort(([a], [b]) => a - b).map(([, entry]) => entry);
-}
-
-function escapeXml(value: string): string {
-  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
 
 function entryXml(entry: SitemapEntry): string {

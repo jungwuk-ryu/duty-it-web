@@ -1,0 +1,14 @@
+.table { width: 100%; margin-top: 14px; border-collapse: separate; border-spacing: 3px; table-layout: fixed; font-size: 12px; line-height: 1; }
+.table th { padding: 0; color: var(--duit-muted-foreground); font-weight: 400; }
+.table thead th { height: 20px; }
+.table td:first-child, .table th[scope="row"] { width: 34px; }
+.table th[scope="row"] { text-align: left; }
+.table tbody td { height: 26px; padding: 0; }
+.table tbody td > span { display: grid; place-items: center; height: 100%; border-radius: 6px; background: var(--duit-track, var(--duit-muted)); }
+.table tbody td[data-on="true"] > span { background: var(--slot); color: #1c1206; }
+.table tr { --slot: var(--duit-shift-day); }
+.table tr[data-slot="EVENING"] { --slot: var(--duit-shift-evening); }
+.table tr[data-slot="EVENING"] td[data-on="true"] > span { color: #fff; }
+.strip { display: flex; gap: 3px; margin: 6px 0 4px; }
+.strip span { display: grid; place-items: center; flex: 1; max-width: 30px; height: 22px; border-radius: 6px; background: var(--duit-muted); color: var(--duit-subtle-foreground); font-size: 11px; line-height: 1; }
+.strip span[data-on="true"] { background: color-mix(in srgb, var(--duit-shift-day) 32%, var(--duit-background)); color: var(--duit-foreground); font-weight: 700; }

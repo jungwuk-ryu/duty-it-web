@@ -61,10 +61,13 @@ export function eventTypeHref(code: string): string {
     return `/events/types/${eventTypeSlug(code)}`;
 }
 
-// The page heading and title for a type: "간호 봉사", but "기타 간호 행사"
-// for the catch-all type.
-export function eventTypeHeading(type: EventTypeOption): string {
-    return type.code === "ETC" ? `${type.name} 간호 행사` : `간호 ${type.name}`;
+// Whom a type is for, where people look for it that way.
+const LOOKED_FOR_BY: Readonly<Record<string, string>> = { SUPPORTERS: "간호대학생", CONTINUING_EDUCATION: "간호사", INTERNSHIP: "간호사" };
+
+// The page heading and title for a type: "간호 봉사", "간호사 보수교육", but
+// "기타 간호 행사" for the catch-all type.
+export function eventTypeHeading({ code, name }: EventTypeOption): string {
+    return code === "ETC" ? `${name} 간호 행사` : `${LOOKED_FOR_BY[code] ?? "간호"} ${compactEventTypeName(name)}`;
 }
 
 // Type filters from a URL or request: well-formed codes only, each once, in a

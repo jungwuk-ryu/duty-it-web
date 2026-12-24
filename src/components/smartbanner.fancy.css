@@ -174,3 +174,8 @@
   @media (prefers-reduced-motion: reduce) {
     .smartbanner-close, .smartbanner-button-text { transition: none !important; }
   }
+
+  /* It would cover the install button. */
+  .smartbanner-show .app-theme-toggle {
+    bottom: calc(var(--sb-h) + 24px);
+  }

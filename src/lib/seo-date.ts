@@ -25,6 +25,12 @@ export function getKoreanDate(value: string | Date | null | undefined): string |
   return iso ? new Date(Date.parse(iso) + 9 * 60 * 60 * 1000).toISOString().slice(0, 10) : null;
 }
 
+/** `2026년 12월 24일` in Korea. */
+export function koreanDate(date: Date): string {
+  const [year, month, day] = getKoreanDate(date)!.split("-").map(Number);
+  return `${year}년 ${month}월 ${day}일`;
+}
+
 export function parseJobDeadlineDate(value: string): string | null {
   const match = value.trim().match(/^(\d{4})(\d{2})(\d{2})$/)
     ?? value.trim().match(/^(\d{4})[-.]\s*(\d{1,2})[-.]\s*(\d{1,2})\.?$/);

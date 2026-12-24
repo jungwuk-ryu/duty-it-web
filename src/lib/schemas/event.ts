@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { HostSchema } from "./host";
+import { HostSchema, type Host } from "./host";
 import { EventTypeFieldsSchema, resolveEventType } from "./event-type";
 import { isHttpUrl } from "../url";
 import { EventStatusGroupSchema, EventStatusSchema } from "./event-status";
+import { listOfReadable } from "./list";
 
 const LOCAL_DATE_TIME_WITHOUT_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/;
 
@@ -29,13 +30,22 @@ export const EventSchema = z.object({
     ...EventTypeFieldsSchema,
     "eventStatus": EventStatusSchema,
     "eventStatusGroup": EventStatusGroupSchema,
-    "host": HostSchema,
+    // Everyone who runs it. `host` is the first of them, for apps from before events could have several.
+    "hosts": z.array(HostSchema).nullish(),
+    "host": HostSchema.nullish(),
     "viewCount": z.number(),
     "isBookmarked": z.boolean(),
     // Optional until the public events API exposes content timestamps.
     "createdAt": z.string().nullish(),
     "updatedAt": z.string().nullish(),
-}).transform(resolveEventType);
+}).transform(({ hosts, host, ...event }, context) => {
+    const all: Host[] = hosts?.length ? hosts : host ? [host] : [];
+    if (all.length === 0) {
+        context.addIssue({ code: "custom", path: ["hosts"], message: "An event needs a host." });
+        return z.NEVER;
+    }
+    return resolveEventType({ ...event, hosts: all, host: all[0] });
+});
 export type Event = z.infer<typeof EventSchema>;
 
-export const EventListSchema = z.array(EventSchema);
+export const EventListSchema = listOfReadable(EventSchema);

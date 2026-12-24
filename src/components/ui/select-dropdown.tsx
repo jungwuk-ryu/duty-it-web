@@ -42,7 +42,7 @@ export function SelectDropdown({ className, label, name, onValueChange, options,
                         type="button"
                         variant="outline"
                         aria-labelledby={`${labelId} ${selectedValueId}`}
-                        className="h-11 w-full justify-between rounded-lg border-input px-3 text-base font-normal text-foreground hover:border-subtle-foreground hover:bg-muted focus-visible:outline-brand"
+                        className="h-12 w-full justify-between rounded-xl border-input px-3.5 text-base font-normal text-foreground hover:border-subtle-foreground hover:bg-muted focus-visible:outline-brand"
                     >
                         <span id={selectedValueId} className="truncate">{selectedOption?.label ?? "선택"}</span>
                         <ChevronDown className="-mr-1 ml-2 size-4 text-muted-foreground" strokeWidth={2} aria-hidden="true" />

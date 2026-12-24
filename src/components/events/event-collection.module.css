@@ -14,6 +14,7 @@
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .position { min-width: 26px; color: var(--duit-subtle-foreground); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .status { display: inline-flex; align-items: center; height: 32px; border-radius: 99px; padding: 0 12px; color: var(--duit-brand); background: color-mix(in srgb, var(--duit-brand) 9%, transparent); font-size: 12px; font-weight: 700; }
+.status[data-open="false"] { background: var(--duit-muted); color: var(--duit-muted-foreground); }
 .title { margin-top: 14px; font-size: 20px; line-height: 1.5; font-weight: 700; letter-spacing: -.035em; overflow-wrap: anywhere; }
 .title a { border-radius: 4px; }
 .title a:hover { color: var(--duit-brand); }

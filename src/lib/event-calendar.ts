@@ -1,97 +1,32 @@
-const ONE_HOUR_MS = 60 * 60 * 1000;
+import type { CalendarEntry } from "./calendar";
+import { momentOf } from "./event-schedule";
+import type { Event } from "./schemas/event";
+import { SITE_ORIGIN } from "./seo";
 
-export interface EventCalendarInput {
-  eventId: number;
-  title: string;
-  hostName: string;
-  startAt: Date;
-  endAt: Date | null;
-  eventUrl: string;
-}
+/** What to put in a calendar for an event: the last day to apply and the event itself, as long as they lie ahead. */
+export function getEventCalendarEntries(
+  { id, title, hosts, startAt, endAt, recruitmentEndAt }: Pick<Event, "id" | "title" | "hosts" | "startAt" | "endAt" | "recruitmentEndAt">,
+  now = new Date(),
+): (CalendarEntry & { name: string })[] {
+  const url = `${SITE_ORIGIN}/events/${id}`;
+  const hostLine = `주최: ${hosts.map(({ name }) => name).join(", ")}`;
+  const entries = [];
 
-export function createEventCalendarIcs(input: EventCalendarInput, now = new Date()): string {
-  const endAt = getCalendarEnd(input.startAt, input.endAt);
-  const description = `주최: ${input.hostName}\n행사 상세: ${input.eventUrl}`;
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Dutyit//Event Calendar//KO",
-    "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
-    "BEGIN:VEVENT",
-    `UID:event-${input.eventId}@dutyit.net`,
-    `DTSTAMP:${formatCalendarUtc(now)}`,
-    `DTSTART:${formatCalendarUtc(input.startAt)}`,
-    `DTEND:${formatCalendarUtc(endAt)}`,
-    `SUMMARY:${escapeIcsText(input.title)}`,
-    `DESCRIPTION:${escapeIcsText(description)}`,
-    `URL:${input.eventUrl}`,
-    "STATUS:CONFIRMED",
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ];
-
-  return `${lines.map(foldIcsLine).join("\r\n")}\r\n`;
-}
-
-export function getGoogleCalendarUrl(input: EventCalendarInput): string {
-  const endAt = getCalendarEnd(input.startAt, input.endAt);
-  const url = new URL("https://calendar.google.com/calendar/render");
-  url.search = new URLSearchParams({
-    action: "TEMPLATE",
-    text: input.title,
-    dates: `${formatCalendarUtc(input.startAt)}/${formatCalendarUtc(endAt)}`,
-    details: `주최: ${input.hostName}\n행사 상세: ${input.eventUrl}`,
-    ctz: "Asia/Seoul",
-  }).toString();
-  return url.toString();
-}
-
-export function getEventCalendarFilename(title: string): string {
-  const safeTitle = title
-    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 80);
-  return `${safeTitle || "듀잇 행사"}.ics`;
-}
-
-function getCalendarEnd(startAt: Date, endAt: Date | null): Date {
-  if (endAt && endAt.getTime() > startAt.getTime()) return endAt;
-  return new Date(startAt.getTime() + ONE_HOUR_MS);
-}
-
-function formatCalendarUtc(value: Date): string {
-  return value.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-}
-
-function escapeIcsText(value: string): string {
-  return value
-    .replace(/\\/g, "\\\\")
-    .replace(/\r?\n/g, "\\n")
-    .replace(/,/g, "\\,")
-    .replace(/;/g, "\\;");
-}
-
-function foldIcsLine(line: string): string {
-  const encoder = new TextEncoder();
-  const segments: string[] = [];
-  let segment = "";
-  let byteLength = 0;
-
-  for (const character of line) {
-    const characterBytes = encoder.encode(character).length;
-    const byteLimit = segments.length === 0 ? 75 : 74;
-    if (segment && byteLength + characterBytes > byteLimit) {
-      segments.push(segment);
-      segment = character;
-      byteLength = characterBytes;
-      continue;
-    }
-    segment += character;
-    byteLength += characterBytes;
+  const deadline = momentOf(recruitmentEndAt);
+  if (deadline && recruitmentEndAt! > now) {
+    entries.push({
+      name: "신청 마감", uid: `event-${id}-deadline`, title: `[신청 마감] ${title}`, details: [hostLine, "신청은 주최 페이지의 안내를 따라 주세요."], url,
+      start: deadline.minute == null ? deadline.day : recruitmentEndAt!,
+    });
   }
-  segments.push(segment);
-
-  return segments.map((value, index) => index === 0 ? value : ` ${value}`).join("\r\n");
+  const start = momentOf(startAt);
+  if (start && startAt! > now) {
+    const end = endAt && endAt > startAt! ? endAt : null;
+    entries.push({
+      name: "행사", uid: `event-${id}`, title, details: [hostLine], url,
+      // A day whose hours are not known, or several whole days.
+      ...(start.minute == null ? { start: start.day, end: end && momentOf(end)!.day } : { start: startAt!, end }),
+    });
+  }
+  return entries;
 }

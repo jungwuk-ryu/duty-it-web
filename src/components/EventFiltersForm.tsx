@@ -16,8 +16,7 @@ import {
     DropdownMenuTrigger,
 } from "@/src/components/ui/dropdown-menu";
 import type { EventFilters, EventSortField, EventStatusFilter } from "@/src/lib/event-query";
-import { SearchField, useFilter } from "@heroui/react";
-import { ChevronDown, ListFilter, X } from "lucide-react";
+import { ChevronDown, ListFilter, Search, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 type Option<T extends string> = { value: T; label: string };
@@ -170,22 +169,42 @@ function HostSearchMenu({
     onHostIdChange,
 }: HostSearchMenuProps) {
     const [searchKeyword, setSearchKeyword] = useState("");
-    const { contains } = useFilter({ sensitivity: "base" });
-    const matchingHosts = hostOptions.filter((host) => contains(host.name, searchKeyword));
+    // Names are written with and without spaces: "한국간호과학회", "한국 간호 과학회".
+    const fold = (text: string) => text.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+    const matchingHosts = hostOptions.filter((host) => fold(host.name).includes(fold(searchKeyword)));
 
     return (
         <div className="space-y-2">
-            <SearchField autoFocus name="host-search" variant="secondary">
-                <SearchField.Group>
-                    <SearchField.SearchIcon />
-                    <SearchField.Input
-                        onChange={(event) => setSearchKeyword(event.target.value)}
-                        onKeyDown={(event) => event.stopPropagation()}
-                        placeholder="주최 기관 검색"
-                    />
-                    <SearchField.ClearButton />
-                </SearchField.Group>
-            </SearchField>
+            <div className="flex h-10 items-center gap-2 rounded-lg border border-transparent bg-muted px-3 focus-within:border-brand focus-within:ring-1 focus-within:ring-brand">
+                <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                <input
+                    autoFocus
+                    aria-label="주최 기관 검색"
+                    autoComplete="off"
+                    className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+                    onChange={(event) => setSearchKeyword(event.target.value)}
+                    onKeyDown={(event) => {
+                        // The menu would take letters for a jump to an item. Escape still closes it.
+                        if (event.key !== "Escape") event.stopPropagation();
+                        if (event.key !== "ArrowDown") return;
+                        event.preventDefault();
+                        event.currentTarget.closest("[role=menu]")?.querySelector<HTMLElement>("[role=menuitemradio]")?.focus();
+                    }}
+                    placeholder="주최 기관 검색"
+                    type="search"
+                    value={searchKeyword}
+                />
+                {searchKeyword !== "" && (
+                    <button
+                        aria-label="검색어 지우기"
+                        className="-mr-1.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+                        onClick={() => setSearchKeyword("")}
+                        type="button"
+                    >
+                        <X aria-hidden="true" className="size-3.5" />
+                    </button>
+                )}
+            </div>
             {isHostsLoading ? (
                 <p className="px-2 py-3 text-sm text-muted-foreground">주최 기관을 불러오는 중…</p>
             ) : matchingHosts.length === 0 ? (

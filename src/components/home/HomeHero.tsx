@@ -1,127 +1,55 @@
-import Image from "next/image";
-import { ArrowDown, BatteryFull, Signal, Wifi } from "lucide-react";
-import HomeHeroCta from "./HomeHeroCta";
+import { ArrowDown } from "lucide-react";
+import Form from "next/form";
+import Link from "next/link";
+import type { HomeRoster } from "@/src/lib/home";
 import styles from "./home.module.css";
+import { RosterCard } from "./RosterCard";
 
-const PHONE_MOCK_EVENTS = [
-  {
-    id: "elderly-care-forum",
-    title: "2026 노인간호 통합케어 포럼",
-    image: "/images/home/hero-mock-elderly-care-forum.png",
-    imagePosition: "center 24%",
-    eventType: "교육",
-    hostName: "한국통합돌봄간호연구회",
-    date: "2026. 04. 18.",
-  },
-  {
-    id: "community-visiting-nursing-camp",
-    title: "2026 지역사회 방문간호 봉사캠프",
-    image: "/images/home/hero-mock-community-visiting-nursing-camp.png",
-    imagePosition: "center 24%",
-    eventType: "봉사",
-    hostName: "미래간호나눔재단",
-    date: "2026. 07. 24. ~ 07. 27.",
-  },
+export type HomeRole = { href: string; who: string; fact: string };
+
+/** The lists people come for by name. */
+const SHORTCUTS = [
+  { label: "졸업예정자 채용", href: "/jobs/types/graduating" },
+  { label: "상근 채용", href: "/jobs/types/daytime" },
+  { label: "간호사 급여", href: "/jobs/stats" },
+  { label: "서포터즈", href: "/events/types/supporters" },
+  { label: "보수교육", href: "/events/types/continuing-education" },
+  { label: "병원 봉사", href: "/volunteers/types/hospital" },
+  { label: "주말 봉사", href: "/volunteers/types/weekend" },
 ];
 
-function formatPhoneEventDate(date: string) {
-  const match = date.match(/^(\d{4})\.\s*(\d{2})\.\s*(\d{2})\.$/);
-  if (match == null) return date;
-
-  const [, year, month, day] = match;
-  const weekday = ["일", "월", "화", "수", "목", "금", "토"][new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))).getUTCDay()];
-  return `${year}년 ${month}월 ${day}일(${weekday})`;
-}
-
-export default function HomeHero() {
+/** What the site has, three ways in, and the coming weeks. */
+export function HomeHero({ sentence, roles, roster }: { sentence: string; roles: HomeRole[]; roster: HomeRoster | null }) {
   return (
-    <section className={styles.hero} aria-labelledby="home-title">
-      <div className={styles.container + " " + styles.heroLayout}>
-        <div className={styles.heroCopy}>
-          <h1 id="home-title">간호사를 위한<br />대외활동과 채용을 한곳에서</h1>
-          <p className={styles.heroDescription}>
-            <span>간호대학생부터 현직 간호사까지,</span>
-            <span>나에게 맞는 활동과 일자리를 찾아보세요.</span>
-          </p>
-          <div className={styles.heroActions}>
-            <HomeHeroCta />
-            <a href="#home-jobs" className={styles.textLink}>
-              채용 공고 보기 <ArrowDown size={18} strokeWidth={1.7} aria-hidden />
-            </a>
+    <div className={styles.hero}>
+      <div className={styles.intro}>
+        <h1>간호사와 간호대학생을 위한 <br />채용, 대외활동, 봉사</h1>
+        <p>{sentence}</p>
+        {/* Every list searches by `q`. The first button is the one Enter presses. */}
+        <Form action="/jobs" prefetch={false} role="search" className={styles.search}>
+          <label htmlFor="home-search">무엇을 찾고 있나요?</label>
+          <input id="home-search" name="q" type="search" maxLength={50} placeholder="병원, 지역, 활동 이름" autoComplete="off" enterKeyHint="search" />
+          <div>
+            <button type="submit">채용 찾기</button>
+            <button type="submit" formAction="/events">대외활동·행사 찾기</button>
+            <button type="submit" formAction="/volunteers">봉사 찾기</button>
           </div>
-        </div>
-        <figure className={styles.heroFigure} aria-label="듀잇 앱 행사 탐색 예시 화면">
-          <div className={styles.productStage} aria-hidden="true" data-nosnippet="">
-            <div className={styles.heroGlow} />
-            <div className={styles.phone}>
-              <div className={styles.phoneScreen}>
-                <div className={styles.phoneStatus}>
-                  <span>9:41</span>
-                  <div className={styles.phoneIsland} />
-                  <span><Signal size={12} /><Wifi size={12} /><BatteryFull size={16} /></span>
-                </div>
-                <div className={styles.phoneApp}>
-                  <div className={styles.phoneBrand}>
-                    <span>
-                      <Image src="/images/app-ui/logo.png" alt="" width={16} height={16} />
-                      듀잇 - Du it!
-                    </span>
-                    <span className={styles.phoneUtility}>
-                      <span className={styles.phoneBell}>
-                        <Image src="/images/app-ui/bell.png" alt="" width={16} height={20} />
-                      </span>
-                      <Image src="/images/app-ui/hamburger.png" alt="" width={20} height={16} />
-                    </span>
-                  </div>
-                  <div className={styles.phoneSearch}>
-                    <Image src="/images/app-ui/search.png" alt="" width={16} height={16} />
-                    <span>찾으시는 행사가 있나요?</span>
-                  </div>
-                  <div className={styles.phoneFilters}>
-                    <span data-selected="true">전체</span>
-                    <span><Image src="/images/app-ui/filter.png" alt="" width={16} height={16} />필터</span>
-                    <span className={styles.phoneSort}>최신순<Image src="/images/app-ui/filter_sort.png" alt="" width={16} height={16} /></span>
-                  </div>
-                  <div className={styles.phoneEventList}>
-                    {PHONE_MOCK_EVENTS.map((event, index) => (
-                      <article className={styles.phoneEvent} key={event.id}>
-                        <div className={styles.phonePoster}>
-                          <Image
-                            src={event.image}
-                            alt=""
-                            fill
-                            priority={index === 0}
-                            className={styles.phoneEventThumbnail}
-                            sizes="(max-width: 799px) 251px, 280px"
-                            style={{ objectPosition: event.imagePosition }}
-                          />
-                        </div>
-                        <Image src="/images/app-ui/bookmark.png" alt="" width={20} height={20} className={styles.phoneEventBookmark} />
-                        <div className={styles.phoneEventCopy}>
-                          <strong>{event.title}</strong>
-                          <dl className={styles.phoneEventMeta}>
-                            <div><dt>카테고리</dt><dd>{event.eventType}</dd></div>
-                            <div><dt>주최</dt><dd>{event.hostName}</dd></div>
-                          </dl>
-                          <time className={styles.phoneEventDate}><span>일시</span>{formatPhoneEventDate(event.date)}</time>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </div>
-                <nav className={styles.phoneNav} aria-label="듀잇 앱 하단 메뉴">
-                  <span data-selected="true"><Image src="/images/app-ui/paper.png" alt="" width={16} height={16} />행사</span>
-                  <span><Image src="/images/app-ui/job.png" alt="" width={16} height={16} />채용</span>
-                  <span><Image src="/images/app-ui/bookmark.png" alt="" width={16} height={16} />북마크</span>
-                  <span><Image src="/images/app-ui/calendar.png" alt="" width={16} height={16} />캘린더</span>
-                </nav>
-                <div className={styles.phoneHomeBar} />
-              </div>
-            </div>
-          </div>
-          <figcaption className={styles.heroCaption}>앱 이용 화면 예시입니다. 표시된 행사·주최자·일정은 실제 모집 정보가 아닙니다.</figcaption>
-        </figure>
+        </Form>
+        <nav aria-label="바로 보기" className={styles.shortcuts}>
+          <ul>{SHORTCUTS.map(({ label, href }) => <li key={href}><Link href={href} prefetch={false}>{label}</Link></li>)}</ul>
+        </nav>
+        <nav aria-label="나에게 맞는 정보" className={styles.roles}>
+          {roles.map(({ href, who, fact }) => (
+            <a key={href} href={href}><span>{who}</span><strong>{fact}</strong><ArrowDown size={18} aria-hidden /></a>
+          ))}
+        </nav>
       </div>
-    </section>
+      {roster ? <RosterCard roster={roster} /> : (
+        <div className={styles.noRoster}>
+          <p>행사 일정을 잠시 불러오지 못했어요.</p>
+          <Link href="/events" prefetch={false}>대외활동·행사 목록 보기</Link>
+        </div>
+      )}
+    </div>
   );
 }

@@ -1,0 +1,17 @@
+.mark { display: inline-grid; place-items: center; align-self: center; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--duit-muted); color: var(--duit-foreground); font-size: 12px; font-weight: 700; line-height: 1; }
+.mark[data-duty="day"] { background: color-mix(in srgb, var(--duit-shift-day) 34%, var(--duit-background)); }
+.mark[data-duty="evening"] { background: color-mix(in srgb, var(--duit-shift-evening) 30%, var(--duit-background)); }
+.mark[data-duty="night"] { background: color-mix(in srgb, var(--duit-shift-night) 34%, var(--duit-background)); }
+.mark[data-duty="office"] { background: color-mix(in srgb, var(--duit-foreground) 13%, var(--duit-background)); }
+.mark[data-duty="off"] { background: color-mix(in srgb, var(--duit-positive) 16%, var(--duit-background)); color: var(--duit-positive); }
+
+.keys { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.keys button { display: grid; justify-items: center; gap: 3px; min-width: 0; padding: 10px 2px 9px; border: 1px solid var(--duit-input); border-radius: 12px; font-size: 14px; font-weight: 700; line-height: 1.4; cursor: pointer; }
+.keys button:hover, .keys button[aria-pressed="true"] { border-color: var(--duit-foreground); }
+.keys button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--duit-foreground); }
+.keys button:focus-visible { outline: 2px solid var(--duit-brand); outline-offset: 2px; }
+.keys small { color: var(--duit-muted-foreground); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .keys { gap: 4px; }
+  .keys small { font-size: 11px; }
+}
