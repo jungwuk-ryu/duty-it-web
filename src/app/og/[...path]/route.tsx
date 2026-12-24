@@ -22,8 +22,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
   const { pathname, search } = new URL(request.url);
   if (pathname + search !== address) return new Response(null, { status: 307, headers: { Location: address, "Cache-Control": "public, max-age=300" } });
 
-  return new Response(await inTurn(() => draw(card)), {
-    headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" },
+  const { picture, isWhole } = await inTurn(() => draw(card));
+  return new Response(picture, {
+    // The address stands for the poster too. One that could not be read now may be there in a while.
+    headers: { "Content-Type": "image/jpeg", "Cache-Control": `public, max-age=${isWhole ? "31536000, immutable" : "300"}`, "X-Content-Type-Options": "nosniff" },
   });
 }
 
@@ -50,14 +52,14 @@ async function readFiles() {
   };
 }
 
-async function draw(card: ShareCard): Promise<ArrayBuffer> {
+async function draw(card: ShareCard): Promise<{ picture: ArrayBuffer; /** Whether nothing of it is missing. */ isWhole: boolean }> {
   files ??= readFiles().catch((error) => { files = undefined; throw error; });
   const [{ fonts, logo }, poster] = await Promise.all([files, card.side?.poster ? readPoster(card.side.poster) : null]);
   // Drawn by sharp, off the thread that answers requests. What it is given is made here:
   // words as outlines, and the poster as sharp itself wrote it.
   const drawn = new ImageResponse(<ShareCardImage card={card} logo={logo} poster={poster} />, { ...SHARE_SIZE, fonts, renderer: "sharp" });
   const picture = await sharp(await drawn.arrayBuffer()).jpeg({ quality: 90, chromaSubsampling: "4:4:4" }).toBuffer();
-  return new Uint8Array(picture).buffer;
+  return { picture: new Uint8Array(picture).buffer, isWhole: poster != null || !card.side?.poster };
 }
 
 /** An event's poster in the width it has here. Without one that can be read, the card shows the day. */
