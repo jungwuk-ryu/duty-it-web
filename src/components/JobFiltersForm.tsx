@@ -22,7 +22,7 @@ export default function JobFiltersForm({
   const [selectedEmploymentType, setSelectedEmploymentType] = useState(employmentType);
   const [selectedCloseType, setSelectedCloseType] = useState(closeType);
   // What each select is about shows in its first option.
-  const quiet = "[&>span]:sr-only";
+  const quiet = "min-w-0 [&>span]:sr-only max-[359px]:[&_button]:px-2.5 max-[359px]:[&_button]:text-sm";
 
   return (
     <form action="/jobs" role="search" aria-label="채용 공고 검색" className="grid grid-cols-2 gap-2 lg:grid-cols-[minmax(0,1fr)_150px_160px_160px_auto]">

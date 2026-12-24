@@ -124,3 +124,7 @@
   .tiles li > :is(a, span) { padding: 9px 10px; }
   .app { margin-inline: -20px; padding: 40px 20px; border-radius: 0; }
 }
+@media (max-width: 359px) {
+  .intro h1 { font-size: 24px; }
+  .search button { padding: 0 4px; font-size: 13px; }
+}
