@@ -52,6 +52,16 @@ test("a program the portals filled in loosely still reads cleanly", () => {
   assert.deepEqual([address, phone, content, sessions.length], [null, null, "문의는 [휴대전화]로 주세요", 1]);
 });
 
+test("a person's number is hidden wherever staff typed it", () => {
+  const typed = "담당 010 - 1234 - 5678";
+  const { summary, address, sessions, ai } = detail(
+    { address: typed, sessions: [session({ title: typed, place: typed, scheduleText: typed })], ai: { summary: typed, details: typed, eligibilityEvidence: typed } },
+    { title: typed, place: typed, summary: typed },
+  );
+  const [{ title, place, scheduleText: schedule }] = sessions;
+  for (const shown of [summary.title, summary.place, summary.summary, address, title, place, schedule, ai!.summary, ai!.details, ai!.eligibilityEvidence]) assert.equal(shown, "담당 [휴대전화]");
+});
+
 test("dates, days and numbers read the way people say them", () => {
   assert.deepEqual([
     periodText("2026-12-11", "2026-12-20", now), periodText("2026-12-11", "2027-01-06", now), periodText("2027-01-06", "2027-02-01", now),

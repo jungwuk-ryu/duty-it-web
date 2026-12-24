@@ -22,12 +22,13 @@ export type VolunteerEligibility = (typeof VOLUNTEER_ELIGIBILITIES)[number];
 const listOf = <Value extends string>(values: readonly Value[]) => z.array(z.string()).nullish().catch(null)
   .transform((items) => values.filter((value) => items?.includes(value)));
 const TextSchema = z.string().nullish().transform((value) => decode(value?.trim() ?? "", { scope: "strict" }) || null);
+// Staff put their own mobile numbers in postings. The API leaves out who they are and
+// their mail addresses; the pages leave out the numbers too, wherever they were typed.
+const PostingTextSchema = TextSchema.transform((value) => value && hideMobileNumbers(value));
+const TitleSchema = z.string().transform((value) => hideMobileNumbers(decode(value, { scope: "strict" })).replace(/\s+/g, " ").trim());
 // VMS runs the words on its map button into the place, and writes nothing else where it
 // has no address.
-const PlaceSchema = TextSchema.transform((value) => value?.replace(/\s*(?:(?:^수요처\s*지도|지도\s*보기)|\(\s*\))$/, "").replace(/\s+/g, " ").trim() || null);
-// Staff put their own mobile numbers in postings. The API leaves out who they are and
-// their mail addresses; the pages leave out the numbers too.
-const PostingTextSchema = TextSchema.transform((value) => value && hideMobileNumbers(value));
+const PlaceSchema = PostingTextSchema.transform((value) => value?.replace(/\s*(?:(?:^수요처\s*지도|지도\s*보기)|\(\s*\))$/, "").replace(/\s+/g, " ").trim() || null);
 const PhoneSchema = TextSchema.transform((value) => value && hideMobileNumbers(value) === value ? phoneText(value) : null);
 const DaySchema = z.string().nullish().transform((value) => /^\d{4}-\d{2}-\d{2}/.exec(value ?? "")?.[0] ?? null);
 const TimeSchema = z.string().nullish().transform((value) => /^\d{2}:\d{2}/.exec(value ?? "")?.[0] ?? null);
@@ -35,7 +36,7 @@ const NumberSchema = z.number().nullish().catch(null).transform((value) => value
 
 export const VolunteerProgramSchema = z.object({
   id: z.number().int().positive(),
-  title: z.string().transform((value) => decode(value, { scope: "strict" }).replace(/\s+/g, " ").trim()),
+  title: TitleSchema,
   organization: z.object({ id: z.number().int().positive(), name: z.string().transform((value) => decode(value.trim(), { scope: "strict" })) }),
   category: z.enum(VOLUNTEER_CATEGORIES).catch("OTHER"),
   // Without a status there is nothing to apply for.
@@ -56,7 +57,7 @@ export const VolunteerProgramSchema = z.object({
   eligibleFor: listOf(VOLUNTEER_ELIGIBILITIES),
   sources: listOf(VOLUNTEER_SOURCES),
   /** What one does there, in a sentence that AI wrote from the posting. */
-  summary: TextSchema,
+  summary: PostingTextSchema,
   thumbnail: TextSchema,
   /** The DuIt event it was made from. That page tells more. */
   eventId: z.number().int().positive().nullish().catch(null).transform((value) => value ?? null),
@@ -72,7 +73,7 @@ export const VolunteerProgramSchema = z.object({
 export const VolunteerSessionSchema = z.object({
   source: z.enum(VOLUNTEER_SOURCES),
   sourceId: z.string(),
-  title: z.string().transform((value) => decode(value, { scope: "strict" }).replace(/\s+/g, " ").trim()),
+  title: TitleSchema,
   status: z.enum(VOLUNTEER_STATUSES).catch("CLOSED"),
   recruitStartDate: DaySchema,
   recruitEndDate: DaySchema,
@@ -81,7 +82,7 @@ export const VolunteerSessionSchema = z.object({
   activityStartTime: TimeSchema,
   activityEndTime: TimeSchema,
   weekdays: listOf(WEEKDAYS),
-  scheduleText: TextSchema,
+  scheduleText: PostingTextSchema,
   place: PlaceSchema,
   recruitCount: NumberSchema,
   appliedCount: NumberSchema,
@@ -102,7 +103,7 @@ export const VolunteerDetailSchema = z.object({
   minAge: NumberSchema,
   maxAge: NumberSchema,
   gender: TextSchema,
-  ai: z.object({ summary: z.string(), details: z.string().transform(hideMobileNumbers), eligibilityEvidence: PostingTextSchema }).nullish().catch(null),
+  ai: z.object({ summary: z.string().transform(hideMobileNumbers), details: z.string().transform(hideMobileNumbers), eligibilityEvidence: PostingTextSchema }).nullish().catch(null),
   // A session of a portal the page does not know is left out, not the others with it.
   sessions: z.array(z.unknown()).transform((sessions) => sessions.flatMap((session) => VolunteerSessionSchema.safeParse(session).data ?? [])),
 });

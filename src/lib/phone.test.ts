@@ -24,5 +24,8 @@ test("zeros that stand for no area code are left out", () => {
 
 test("mobile numbers are hidden from a text, the numbers of a place are not", () => {
   assert.equal(hideMobileNumbers("담당 010-0000-0000, 010.0000.0000 또는 01000000000 (대표 02-000-0000)"), "담당 [휴대전화], [휴대전화] 또는 [휴대전화] (대표 02-000-0000)");
-  for (const kept of ["접수번호 20101234567890", "2010-1234", "1577-0000"]) assert.equal(hideMobileNumbers(kept), kept);
+  for (const number of ["010 - 0000 - 0000", "010 – 0000 – 0000", "010 - 0000 -0000", "+82 10-0000-0000", "82-010-0000-0000", "(010)0000-0000", "011-000-0000"]) {
+    assert.match(hideMobileNumbers(`문의 ${number}/${number}`), /^문의 \(?\[휴대전화\]\/\(?\[휴대전화\]$/, number);
+  }
+  for (const kept of ["접수번호 20101234567890", "2010-1234", "1577-0000", "02-6010-1234-5678", "2027. 1. 10. 1000~1200"]) assert.equal(hideMobileNumbers(kept), kept);
 });
