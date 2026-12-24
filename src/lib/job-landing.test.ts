@@ -52,17 +52,17 @@ test("lists are filtered, sorted and cut into pages", () => {
 
 test("sentences carry their date and count, and leave out what few postings say", () => {
   const jobs = many(12, (index) => ({ salTpNm: `월급${2_500_000 + index * 100_000}원 이상`, ...(index < 2 ? { enterTpNm: "경력 (최소3년) 필수", receiptCloseDt: "20261228" } : {}) }));
-  assert.deepEqual(describeJobs("경남 간호사", summarizeJobs(jobs), now), [
+  assert.deepEqual(describeJobs("경남 간호사", summarizeJobs(jobs, now), now), [
     "2026년 12월 24일 기준으로 모집 중인 경남 간호사 공고는 12건이에요.",
     "신규 간호사도 지원할 수 있는 공고가 10건 있어요.",
     "월급이나 연봉을 적은 12건의 시작 금액은 한 달 기준 가운데 값이 305만원이에요.",
     "일주일 안에 접수를 마감하는 공고는 2건이에요.",
   ]);
   // That all of them do is what the page is about.
-  assert.equal(describeJobs("마감 임박 간호사", summarizeJobs(many(2, () => ({ receiptCloseDt: "20261228" }))), now).length, 1);
+  assert.equal(describeJobs("마감 임박 간호사", summarizeJobs(many(2, () => ({ receiptCloseDt: "20261228" })), now), now).length, 1);
   assert.deepEqual(describeJobs("경남 간호사", summarizeJobs(many(2)), now), ["2026년 12월 24일 기준으로 모집 중인 경남 간호사 공고는 2건이에요."]);
   assert.deepEqual(describeJobs("세종 간호사", summarizeJobs([]), now), ["2026년 12월 24일 기준으로 모집 중인 세종 간호사 공고가 없어요."]);
-  assert.equal(getLandingDescription("경남 간호사 채용", summarizeJobs(jobs), now), "12월 24일 기준 경남 간호사 채용 공고 12건. 신규 지원 가능 10건, 월급 시작 금액 가운데 값 305만원. 급여와 근무 시간, 경력 조건, 마감일을 한눈에 비교해 보세요.");
+  assert.equal(getLandingDescription("경남 간호사 채용", summarizeJobs(jobs, now), now), "12월 24일 기준 경남 간호사 채용 공고 12건. 신규 지원 가능 10건, 월급 시작 금액 가운데 값 305만원. 급여와 근무 시간, 경력 조건, 마감일을 한눈에 비교해 보세요.");
   assert.equal(getLandingDescription("세종 간호사 채용", summarizeJobs(many(1)), now), "12월 24일 기준 세종 간호사 채용 공고 1건. 급여와 근무 시간, 경력 조건, 마감일을 한눈에 비교해 보세요.");
 });
 
@@ -105,7 +105,7 @@ test("statistics compare kinds of jobs on one scale", () => {
   assert.deepEqual(getPayScale(tables), { from: 2_500_000, to: 3_000_000 });
   assert.equal(getPayScale([]), null);
 
-  const summary = summarizeJobs(jobs);
+  const summary = summarizeJobs(jobs, now);
   const sentences = describeStats(jobs, summary, now);
   assert.ok(sentences.includes("경력 조건을 적은 16건 가운데 12건(75%)은 신규 간호사도 지원할 수 있어요."));
   assert.ok(sentences.includes("근무 형태를 적은 16건 가운데 3교대는 12건(75%), 밤 근무가 있는 공고는 12건(75%)이에요."));

@@ -2,12 +2,12 @@ import "server-only";
 
 import type { CalendarEntry } from "./calendar";
 import type { JobBrief } from "./job-brief/brief";
-import { daysBetween } from "./job-brief/closing";
 import { employeeCount, plainName } from "./job-brief/employer";
 import { FACILITY_LABELS } from "./job-brief/facility";
 import { getJobCanonicalUrl, getJobOccupation } from "./job-seo";
 import { getJobSource } from "./job-source";
 import { getJobTitle } from "./jobs";
+import { daysBetween, daysUntil } from "./korean-day";
 import { phoneText } from "./phone";
 import { writeQuestions } from "./question-message";
 import type { JobPosting } from "./schemas/job";
@@ -41,7 +41,7 @@ export function getJobDeadline({ closing }: Pick<JobBrief, "closing">, now = new
     case "ongoing": return { lead: "상시 채용이에요", date: null, isCounting: false };
     case "unknown": return { lead: null, date: null, isCounting: false };
     case "fixed": {
-      const left = closing.daysLeft!;
+      const left = daysUntil(closing.date!, now);
       return { lead: left === 0 ? "오늘 마감" : left === 1 ? "내일 마감" : `D-${left}`, date, isCounting: true };
     }
   }

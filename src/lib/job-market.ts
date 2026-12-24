@@ -8,6 +8,7 @@ import { worksNights, type JobShiftPattern } from "./job-brief/work-hours";
 import { getJobLocationSummary } from "./job-list-summary";
 import { findJobRegion, getJobRegions } from "./job-regions";
 import { isJobOpen } from "./jobs";
+import { daysUntil } from "./korean-day";
 import type { JobPosting } from "./schemas/job";
 
 /**
@@ -43,6 +44,12 @@ export function getSharedArea(jobs: readonly MarketJob[]): string | null {
 /** Those still open: a posting can close while the snapshot is in use. */
 export function openJobs({ jobs }: JobMarket, now = new Date()): MarketJob[] {
   return jobs.filter(({ job }) => isJobOpen(job, now));
+}
+
+/** Whether its last day to apply is within a week, today included. */
+export function closesSoon({ brief: { closing: { date } } }: Pick<MarketJob, "brief">, now = new Date()): boolean {
+  const days = date == null ? -1 : daysUntil(date, now);
+  return days >= 0 && days <= 7;
 }
 
 /** How the shifts of a job are told apart in counts and filters. */
@@ -191,7 +198,7 @@ export type JobsSummary = {
   facilities: Tally<FacilityType>;
   contractKnown: number;
   regular: number;
-  /** Closing within a week, today included. */
+  /** Closing within a week. */
   soon: number;
   pay: Spread | null;
   /** By slug. */
@@ -199,7 +206,7 @@ export type JobsSummary = {
   districts: Tally<string>;
 };
 
-export function summarizeJobs(jobs: readonly MarketJob[]): JobsSummary {
+export function summarizeJobs(jobs: readonly MarketJob[], now = new Date()): JobsSummary {
   const careers = jobs.flatMap(({ brief }) => brief.requirements.career ?? []);
   const kinds = jobs.map(({ brief }) => getShiftKinds(brief));
   const contracts = jobs.flatMap(({ brief }) => brief.contract ?? []);
@@ -213,7 +220,7 @@ export function summarizeJobs(jobs: readonly MarketJob[]): JobsSummary {
     facilities: tally(jobs.map(({ brief }) => brief.facility)),
     contractKnown: contracts.length,
     regular: contracts.filter(({ label }) => label.split("·").includes("정규직")).length,
-    soon: jobs.filter(({ brief: { closing } }) => closing.kind === "fixed" && closing.daysLeft != null && closing.daysLeft >= 0 && closing.daysLeft <= 7).length,
+    soon: jobs.filter((job) => closesSoon(job, now)).length,
     pay: spreadOf(jobs.map(({ brief }) => monthlyFloor(brief))),
     regions: tally(jobs.flatMap(({ regions }) => regions)),
     districts: tally(jobs.map(({ district }) => district)),

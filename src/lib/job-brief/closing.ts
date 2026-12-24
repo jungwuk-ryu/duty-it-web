@@ -1,4 +1,5 @@
 import { isJobOpen } from "../jobs";
+import { daysUntil } from "../korean-day";
 import type { JobPosting } from "../schemas/job";
 import { getKoreanDate, parseJobDeadlineDate } from "../seo-date";
 import { quoteText, saidInText } from "./text";
@@ -11,27 +12,17 @@ export type JobClosing = {
   isClosed: boolean;
   /** The last day to apply (YYYY-MM-DD in Korea), for a posting that has one. */
   date: string | null;
-  /** Days until `date`: 0 on the day itself, below zero after it. */
-  daysLeft: number | null;
 };
 
 type ClosingFields = Pick<JobPosting, "isActive" | "receiptCloseDt" | "expiresAt">;
 type ClosingText = ClosingFields & Pick<JobPosting, "wantedTitle" | "jobCont" | "selMthd" | "rcptMthd" | "etcHopeCont" | "postedAt">;
 
-const DAY_MS = 86_400_000;
-
-export function daysBetween(from: string, to: string): number {
-  return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
-}
-
 export function readClosing(job: ClosingFields, now = new Date()): JobClosing {
   const isClosed = !isJobOpen(job, now);
-  if (/상시/.test(job.receiptCloseDt)) return { kind: "ongoing", isClosed, date: null, daysLeft: null };
-  if (/채용\s*시/.test(job.receiptCloseDt)) return { kind: "onHire", isClosed, date: null, daysLeft: null };
+  if (/상시/.test(job.receiptCloseDt)) return { kind: "ongoing", isClosed, date: null };
+  if (/채용\s*시/.test(job.receiptCloseDt)) return { kind: "onHire", isClosed, date: null };
   const date = parseJobDeadlineDate(job.receiptCloseDt) ?? getKoreanDate(job.expiresAt);
-  return date == null
-    ? { kind: "unknown", isClosed, date: null, daysLeft: null }
-    : { kind: "fixed", isClosed, date, daysLeft: daysBetween(getKoreanDate(now)!, date) };
+  return { kind: date == null ? "unknown" : "fixed", isClosed, date };
 }
 
 /**
@@ -79,7 +70,7 @@ export function mayBeOver(job: Pick<JobPosting, "wantedTitle" | "postedAt">, clo
   if (closing.isClosed || closing.date != null) return false;
   const posted = getKoreanDate(job.postedAt);
   const today = getKoreanDate(now)!;
-  if (posted != null && daysBetween(posted, today) > 180) return true;
+  if (posted != null && daysUntil(posted, now) < -180) return true;
   const years = Array.from(job.wantedTitle.matchAll(/(?<!\d)20[12]\d(?!\d)/g), (match) => Number(match[0]));
   // A year's hiring can run into the next spring.
   return years.length > 0 && years.every((year) => (posted ?? today) > `${year + 1}-03-01`);

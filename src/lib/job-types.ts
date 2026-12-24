@@ -1,8 +1,7 @@
 import "server-only";
 
 import { takesNewcomers } from "./job-brief/requirements";
-import { getShiftKinds, isPartTime, type JobSort, type MarketJob, type ShiftKind } from "./job-market";
-import { daysUntil } from "./korean-day";
+import { closesSoon, getShiftKinds, isPartTime, type JobSort, type MarketJob, type ShiftKind } from "./job-market";
 
 /** A kind of job nurses look for by name, with a page of its own. */
 export type JobType = {
@@ -59,7 +58,7 @@ export const JOB_TYPES: readonly JobType[] = [
   {
     slug: "closing-soon", label: "이번 주 마감", heading: "마감 임박 간호사 채용", group: "terms", sort: "deadline",
     rule: "오늘부터 7일 안에 접수가 끝나는 공고예요.", also: ["마감 임박"],
-    matches: ({ brief: { closing: { date } } }) => date != null && daysUntil(date) >= 0 && daysUntil(date) <= 7,
+    matches: (job) => closesSoon(job),
   },
   {
     slug: "three-shifts", label: "3교대", heading: "3교대 간호사 채용", group: "terms",

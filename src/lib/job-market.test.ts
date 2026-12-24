@@ -40,7 +40,7 @@ test("a posting is found under each kind of shift it hires for", () => {
   const wards = posting({ wantedTitle: "요양병원 간호사 모집(3교대, N전담)" });
   assert.deepEqual([both, wards].map(({ brief }) => getShiftKinds(brief)), [["dayEvening", "night"], ["three", "night"]]);
   assert.deepEqual([both, wards].map((job) => slugs(job).filter((slug) => ["three-shifts", "day-evening", "night"].includes(slug))), [["night", "day-evening"], ["three-shifts", "night"]]);
-  const { shiftKnown, shifts } = summarizeJobs([both, wards]);
+  const { shiftKnown, shifts } = summarizeJobs([both, wards], now);
   assert.deepEqual([shiftKnown, shifts[0]], [2, { key: "night", count: 2 }]);
 });
 
@@ -103,12 +103,18 @@ test("a summary counts out of those that say", () => {
     posting({ workdayWorkhrCont: "3교대", receiptCloseDt: "20261231", empTpNm: "기간의 정함이 없는 근로계약" }),
     posting({ enterTpNm: "경력 (최소3년) 필수", workRegion: "경상남도 창원시 듀잇로 1" }),
     posting({ enterTpNm: "", workRegion: "서울, 부산" }),
-  ]);
+  ], now);
   assert.deepEqual([summary.total, summary.careerKnown, summary.newcomers], [3, 2, 1]);
   assert.deepEqual([summary.shiftKnown, summary.shifts, summary.nights], [1, [{ key: "three", count: 1 }], 1]);
   assert.deepEqual([summary.contractKnown, summary.regular, summary.soon, summary.pay], [1, 1, 1, null]);
   assert.deepEqual(summary.regions.map(({ key, count }) => [key, count]), [["gyeongnam", 2], ["seoul", 1], ["busan", 1]]);
   assert.deepEqual(summary.districts.map(({ key }) => key).sort(), ["진주시", "창원시"]);
+});
+
+test("days are counted from when a page is drawn, not from when a posting was read", () => {
+  const job = posting({ receiptCloseDt: "20270101" });
+  const later = (day: string) => summarizeJobs([job], new Date(`${day}T03:00:00Z`)).soon;
+  assert.deepEqual([later("2026-12-24"), later("2026-12-25"), later("2027-01-01"), later("2027-01-02")], [0, 1, 1, 0]);
 });
 
 test("an employer is placed as closely as all its postings agree", () => {

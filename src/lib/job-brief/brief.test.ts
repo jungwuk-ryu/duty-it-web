@@ -112,14 +112,14 @@ const note = (jobCont: string, { receiptCloseDt = "20261231", wantedTitle = "병
 
 test("a deadline is counted in Korean days", () => {
   const closing = (receiptCloseDt: string) => readClosing(job({ receiptCloseDt }), now);
-  assert.deepEqual(closing("20261225"), { kind: "fixed", isClosed: false, date: "2026-12-25", daysLeft: 3 });
-  assert.equal(closing("20261222").daysLeft, 0);
+  assert.deepEqual(closing("20261225"), { kind: "fixed", isClosed: false, date: "2026-12-25" });
+  assert.equal(closing("20261222").isClosed, false);
   assert.equal(closing("20261221").isClosed, true);
   assert.equal(closing("채용시까지").kind, "onHire");
   assert.equal(closing("상시채용").kind, "ongoing");
   assert.equal(closing("").kind, "unknown");
   // Past midnight in Korea, still the day before in UTC.
-  assert.equal(readClosing(job({ receiptCloseDt: "20261223" }), new Date("2026-12-22T15:30:00Z")).daysLeft, 0);
+  assert.equal(readClosing(job({ receiptCloseDt: "20261222" }), new Date("2026-12-22T15:30:00Z")).isClosed, true);
 });
 
 test("a dated posting that closes once it hires says so", () => {
