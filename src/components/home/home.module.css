@@ -40,6 +40,7 @@
 .part a, .all a { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--duit-muted-foreground); font-size: 14px; font-weight: 700; text-decoration: none; }
 .part a:hover, .all a:hover { color: var(--duit-foreground); }
 .section > nav { margin: 24px 0 0; }
+.section > nav + .part { margin-top: 52px; }
 
 .pay { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px 48px; align-items: end; margin: 28px 0 0; padding: 26px 28px; border: 1px solid var(--duit-border); border-radius: 20px; background: var(--duit-background); }
 .pay h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; letter-spacing: -.03em; }
