@@ -130,6 +130,9 @@ test("a quote is the line, without its bullet, or the clause of a long one", () 
   assert.equal(quote("주요업무\n- 급여 : 월 300만원 이상\n- 4대보험", "300만원"), "급여 : 월 300만원 이상");
   assert.equal(quote("가. 접수기간 : ~12.16까지", "12.16"), "접수기간 : ~12.16까지");
   assert.equal(quote("급여 : 월 300만원 이상", "급여"), "급여 : 월 300만원 이상");
+  // The bracket it closes is on the line before.
+  assert.equal(quote("(채용 일정은 변경될 수 있으며\n임용예정일은 별도 안내 예정임)", "임용"), "임용예정일은 별도 안내 예정임");
+  assert.equal(quote("졸업예정자 제외 (면허 소지자만)", "졸업"), "졸업예정자 제외 (면허 소지자만)");
   assert.equal(quote(`저희 병원은 가족 같은 분위기의 병원입니다. 경력 1년 이상. ${"주차 가능하며 식사를 제공합니다. ".repeat(4)}`, "경력"), "경력 1년 이상…");
 
   const words = quote("가나다라마바사".repeat(40), "사", 140);

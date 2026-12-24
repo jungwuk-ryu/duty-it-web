@@ -94,9 +94,9 @@ export function quoteText(text: string, match: TextMatch): string {
   ].join("");
 }
 
-/** `line` without its bullet or its "가." */
+/** `line` without its bullet or its "가.", or the end of brackets opened on a line before. */
 function plainLine(line: string): string {
-  return cleanText(line).replace(/^[가-하][.)]\s+/, "");
+  return cleanText(line).replace(/^[가-하][.)]\s+/, "").replace(/^([^(]*[^()\s])\s*\)$/, "$1");
 }
 
 /** `의료기관*에서 3년 이상` with what `* 의료기관: …` below says of it in its place. */
