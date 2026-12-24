@@ -2,7 +2,7 @@ import "server-only";
 
 import { takesNewcomers } from "./job-brief/requirements";
 import { quoteText } from "./job-brief/text";
-import { getShiftKind, isPartTime, type JobSort, type MarketJob } from "./job-market";
+import { getShiftKinds, isPartTime, type JobSort, type MarketJob, type ShiftKind } from "./job-market";
 import { daysUntil } from "./korean-day";
 
 /** A kind of job nurses look for by name, with a page of its own. */
@@ -30,6 +30,7 @@ export const JOB_TYPE_GROUPS: Record<JobType["group"], string> = {
 // A unit counts when the title or the department names it. Duties mention many others.
 const unitText = ({ job, brief }: MarketJob) => `${job.wantedTitle} ${brief.duties?.department ?? ""}`;
 const inUnit = (words: RegExp) => (job: MarketJob) => words.test(unitText(job));
+const onShift = (kind: ShiftKind) => ({ brief }: MarketJob) => getShiftKinds(brief).includes(kind);
 
 const DORMITORY = /기숙사|숙소|사택|관사/g;
 const SAYS_NO = /[xX×✕]|없|불가|미\s?제공|미\s?운영|제외|아님/;
@@ -62,23 +63,23 @@ export const JOB_TYPES: readonly JobType[] = [
   },
   {
     slug: "three-shifts", label: "3교대", heading: "3교대 간호사 채용", group: "terms",
-    rule: "데이·이브닝·나이트를 돌아가며 일하는 공고예요.",
-    matches: ({ brief }) => getShiftKind(brief) === "three",
+    rule: "데이·이브닝·나이트를 돌아가며 일하는 자리가 있는 공고예요.",
+    matches: onShift("three"),
   },
   {
     slug: "night", label: "나이트 전담", heading: "나이트 전담 간호사 채용", group: "terms",
-    rule: "밤 근무만 맡는 공고예요. 나이트 킵이라고도 적어요.", also: ["나이트 킵", "야간 전담"],
-    matches: ({ brief }) => getShiftKind(brief) === "night",
+    rule: "밤 근무만 맡는 자리가 있는 공고예요. 나이트 킵이라고도 적어요.", also: ["나이트 킵", "야간 전담"],
+    matches: onShift("night"),
   },
   {
     slug: "day-evening", label: "데이·이브닝", heading: "데이·이브닝 간호사 채용", group: "terms",
-    rule: "밤 근무 없이 데이와 이브닝만 일하는 공고예요.",
-    matches: ({ brief }) => getShiftKind(brief) === "dayEvening",
+    rule: "밤 근무 없이 데이와 이브닝만 일하는 자리가 있는 공고예요.",
+    matches: onShift("dayEvening"),
   },
   {
     slug: "daytime", label: "상근·주간", heading: "상근 간호사 채용", group: "terms",
-    rule: "교대 없이 낮에 일하는 공고예요.", also: ["주간 근무", "통상 근무"],
-    matches: ({ brief }) => getShiftKind(brief) === "daytime",
+    rule: "낮에 일하는 자리가 있는 공고예요. 요일마다 시간이 다른 곳도 있어요.", also: ["주간 근무", "통상 근무"],
+    matches: onShift("daytime"),
   },
   {
     slug: "part-time", label: "시간제", heading: "시간제 간호사 채용", group: "terms",

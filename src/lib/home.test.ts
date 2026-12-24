@@ -99,6 +99,10 @@ test("postings without nights say their shifts, and those told say pay and hours
   const nights = job({ salTpNm: "월급3,000,000원 이상", workdayWorkhrCont: "3교대" });
   const silent = job();
   assert.deepEqual([daytime, nights, silent].map(isWithoutNights), [true, false, false]);
+  const [evenings, both, doubtful] = [
+    job({ wantedTitle: "이브닝 전담 간호사" }), job({ wantedTitle: "간호사 모집(D/E전담, N전담)" }), job({ workdayWorkhrCont: "09:00 ~ 18:00", jobCont: "야간근무 가능자" }),
+  ];
+  assert.deepEqual([evenings, both, doubtful].map(isWithoutNights), [true, false, false]);
   assert.deepEqual(latestTold([silent, daytime, nights], 3).map(({ job: { id } }) => id), [nights.job.id, daytime.job.id]);
 });
 

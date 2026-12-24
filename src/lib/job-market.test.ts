@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readJobBrief } from "./job-brief/brief";
 import { listEmployers } from "./job-employers";
-import { byDeadline, byNewest, comparePay, getSharedArea, getShiftKind, inManwon, isPartTime, jobsOfEmployer, monthlyFloor, openJobs, similarJobs, spreadOf, summarizeJobs, toMarketJob, type MarketJob } from "./job-market";
+import { byDeadline, byNewest, comparePay, getSharedArea, getShiftKinds, inManwon, isPartTime, jobsOfEmployer, monthlyFloor, openJobs, similarJobs, spreadOf, summarizeJobs, toMarketJob, type MarketJob } from "./job-market";
 import { findJobType, JOB_TYPES, offersDormitory } from "./job-types";
 import { JobPostingSchema } from "./schemas/job";
 
@@ -22,12 +22,26 @@ function posting(fields: Record<string, unknown> = {}, company: Record<string, u
 const slugs = (job: MarketJob) => JOB_TYPES.filter((type) => type.matches(job)).map(({ slug }) => slug);
 
 test("shifts are told apart by pattern, and by the clock where there is none", () => {
-  const kind = (workdayWorkhrCont: string, wantedTitle = "간호사 모집") => getShiftKind(posting({ workdayWorkhrCont, wantedTitle }).brief);
-  assert.equal(kind("3교대"), "three");
-  assert.equal(kind("", "병동 나이트 전담 간호사"), "night");
-  assert.equal(kind("데이 07:00~15:30, 이브닝 14:30~23:00"), "dayEvening");
-  assert.equal(kind("평일 : 09:00 ~ 18:00, 주 5일 근무"), "daytime");
-  assert.equal(kind(""), null);
+  const kinds = (workdayWorkhrCont: string, wantedTitle = "간호사 모집") => getShiftKinds(posting({ workdayWorkhrCont, wantedTitle }).brief);
+  assert.deepEqual(kinds("3교대"), ["three"]);
+  assert.deepEqual(kinds("", "병동 나이트 전담 간호사"), ["night"]);
+  assert.deepEqual(kinds("데이 07:00~15:30, 이브닝 14:30~23:00"), ["dayEvening"]);
+  assert.deepEqual(kinds("평일 : 09:00 ~ 18:00, 주 5일 근무"), ["daytime"]);
+  // A clinic with hours of its own for some days, and one that is open late on Thursdays.
+  assert.deepEqual(kinds("월,화,목,금 08:30~17:10 / 수,토 08:30~13:10"), ["daytime"]);
+  assert.deepEqual(kinds("월,화,수,금 10:00~18:30 / 목 14:00~20:30 / 토 10:00~14:30"), ["daytime"]);
+  assert.deepEqual(kinds("07:00~16:00, 13:00~22:00"), ["dayEvening"]);
+  assert.deepEqual(kinds("18:00~20:00"), ["other"]);
+  assert.deepEqual(kinds(""), []);
+});
+
+test("a posting is found under each kind of shift it hires for", () => {
+  const both = posting({ wantedTitle: "병동 간호사 모집(D/E전담 1명, N전담 1명)" });
+  const wards = posting({ wantedTitle: "요양병원 간호사 모집(3교대, N전담)" });
+  assert.deepEqual([both, wards].map(({ brief }) => getShiftKinds(brief)), [["dayEvening", "night"], ["three", "night"]]);
+  assert.deepEqual([both, wards].map((job) => slugs(job).filter((slug) => ["three-shifts", "day-evening", "night"].includes(slug))), [["night", "day-evening"], ["three-shifts", "night"]]);
+  const { shiftKnown, shifts } = summarizeJobs([both, wards]);
+  assert.deepEqual([shiftKnown, shifts[0]], [2, { key: "night", count: 2 }]);
 });
 
 test("only full-time pay that says one thing is set side by side", () => {

@@ -6,7 +6,8 @@ import { examDaysAhead, type ExamDay } from "./exam-days";
 import { clockTime } from "./job-brief/shift";
 import { addDays, daysUntil, mondayOf, weekdayLetter } from "./korean-day";
 import { objectParticle } from "./job-brief/particle";
-import { byDeadline, byNewest, getShiftKind, type MarketJob, type Spread } from "./job-market";
+import { worksNights } from "./job-brief/work-hours";
+import { byDeadline, byNewest, getShiftKinds, type MarketJob, type Spread } from "./job-market";
 import { rosterTimes, type RosterEvent } from "./roster";
 import type { Event } from "./schemas/event";
 import type { VolunteerProgram } from "./schemas/volunteer";
@@ -108,10 +109,10 @@ export function closingFirst(jobs: readonly MarketJob[], limit: number): MarketJ
   return onePerSource(byDeadline(jobs), employerOf, limit);
 }
 
-/** Whether a posting tells its shifts, and has no work at night among them. */
+/** Whether a posting tells its shifts and has no work at night among them, with nothing in it that says otherwise. */
 export function isWithoutNights({ brief }: MarketJob): boolean {
-  const kind = getShiftKind(brief);
-  return kind === "daytime" || kind === "dayEvening";
+  const { hours } = brief;
+  return hours != null && getShiftKinds(brief).length > 0 && !worksNights(hours) && !hours.patterns.includes("rotating") && hours.otherwise == null;
 }
 
 /** The latest that tell what they pay and when one works, as those can be compared. */

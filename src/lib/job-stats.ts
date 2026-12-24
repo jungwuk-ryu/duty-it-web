@@ -2,7 +2,7 @@ import "server-only";
 
 import { FACILITY_LABELS, type FacilityType } from "./job-brief/facility";
 import { takesNewcomers } from "./job-brief/requirements";
-import { getShiftKind, inManwon, SHIFT_KIND_LABELS, summarizeJobs, type JobsSummary, type MarketJob, type ShiftKind, type Spread } from "./job-market";
+import { getShiftKinds, inManwon, SHIFT_KIND_LABELS, summarizeJobs, type JobsSummary, type MarketJob, type ShiftKind, type Spread } from "./job-market";
 import { JOB_REGIONS, jobRegionHref } from "./job-regions";
 import { findJobType, jobTypeHref } from "./job-types";
 import { getKoreanDate, koreanDate } from "./seo-date";
@@ -48,7 +48,7 @@ export function getStatsTables(jobs: readonly MarketJob[]): StatsTable[] {
     },
     {
       id: "shifts", title: "근무 형태", by: "근무 형태",
-      rows: kinds.map((kind) => row(SHIFT_KIND_LABELS[kind], SHIFT_TYPES[kind] ? typeHref(SHIFT_TYPES[kind]) : null, jobs.filter(({ brief }) => getShiftKind(brief) === kind))),
+      rows: kinds.map((kind) => row(SHIFT_KIND_LABELS[kind], SHIFT_TYPES[kind] ? typeHref(SHIFT_TYPES[kind]) : null, jobs.filter(({ brief }) => getShiftKinds(brief).includes(kind)))),
     },
     {
       id: "facilities", title: "일하는 곳", by: "기관 유형",

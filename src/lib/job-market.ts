@@ -3,8 +3,8 @@ import "server-only";
 import type { JobBrief } from "./job-brief/brief";
 import { FACILITY_LABELS, type FacilityType } from "./job-brief/facility";
 import { takesNewcomers } from "./job-brief/requirements";
-import { shiftTime } from "./job-brief/shift";
-import { weekdayShift, worksNights } from "./job-brief/work-hours";
+import { isWeekdayShift, isWeekendShift, shiftTime, type JobShift } from "./job-brief/shift";
+import { worksNights, type JobShiftPattern } from "./job-brief/work-hours";
 import { getJobLocationSummary } from "./job-list-summary";
 import { findJobRegion, getJobRegions } from "./job-regions";
 import { isJobOpen } from "./jobs";
@@ -49,22 +49,30 @@ export function openJobs({ jobs }: JobMarket, now = new Date()): MarketJob[] {
 export type ShiftKind = "three" | "dayEvening" | "night" | "daytime" | "other";
 
 export const SHIFT_KIND_LABELS: Record<ShiftKind, string> = {
-  three: "3교대", dayEvening: "데이·이브닝", night: "나이트 전담", daytime: "상근·주간", other: "그 밖의 교대",
+  three: "3교대", dayEvening: "데이·이브닝", night: "나이트 전담", daytime: "상근·주간", other: "그 밖의 근무",
 };
 
-/** Null when the posting does not say. */
-export function getShiftKind({ hours }: Pick<JobBrief, "hours">): ShiftKind | null {
-  if (hours == null) return null;
-  const { patterns } = hours;
-  if (patterns.length === 0) {
-    const shift = weekdayShift(hours);
-    if (shift) return { day: "daytime", evening: "other", night: "night" }[shiftTime(shift)] as ShiftKind;
-    return hours.shifts.length > 0 ? "other" : null;
-  }
-  if (patterns.includes("three") || patterns.includes("allShifts")) return "three";
-  if (patterns.every((pattern) => pattern === "night")) return "night";
-  if (patterns.every((pattern) => ["day", "daytime", "regular"].includes(pattern))) return "daytime";
-  return patterns.includes("dayEvening") ? "dayEvening" : "other";
+const KIND_OF_PATTERN: Record<JobShiftPattern, ShiftKind> = {
+  three: "three", allShifts: "three", dayEvening: "dayEvening", night: "night", day: "daytime", daytime: "daytime", regular: "daytime",
+  two: "other", eveningNight: "other", dayNight: "other", evening: "other", rotating: "other",
+};
+
+/** Every kind of shift a posting has a job on: "D/E전담 1명, N전담 1명" has two. None when it does not say. */
+export function getShiftKinds({ hours }: Pick<JobBrief, "hours">): ShiftKind[] {
+  if (hours == null) return [];
+  return hours.patterns.length > 0 ? [...new Set(hours.patterns.map((pattern) => KIND_OF_PATTERN[pattern]))] : kindByClock(hours.shifts);
+}
+
+/** The same by the hours, where nothing says how the work rotates. */
+function kindByClock(shifts: readonly JobShift[]): ShiftKind[] {
+  const weekdays = shifts.filter((shift) => !isWeekendShift(shift));
+  const own = weekdays.length > 0 ? weekdays : shifts;
+  if (own.length === 0) return [];
+  const times = new Set(own.map(shiftTime));
+  if (times.has("night")) return [times.size === 1 ? "night" : "other"];
+  if (!times.has("day")) return ["other"];
+  // A clinic that is open late on one day of the week does not take turns.
+  return [times.size === 1 || own.every(isWeekdayShift) ? "daytime" : "dayEvening"];
 }
 
 export function isPartTime({ contract }: Pick<JobBrief, "contract">): boolean {
@@ -129,7 +137,7 @@ export function jobsOfEmployer(jobs: readonly MarketJob[], { job }: Pick<MarketJ
 
 /** Open postings of others that a reader of this one may also apply to, the closest first. */
 export function similarJobs(jobs: readonly MarketJob[], target: MarketJob, limit: number): MarketJob[] {
-  const kind = getShiftKind(target.brief);
+  const kinds = getShiftKinds(target.brief);
   const { career } = target.brief.requirements;
   const scored = jobs.flatMap((other) => {
     if (other.job.id === target.job.id || other.job.company.id === target.job.company.id || other.brief.mayBeOver) return [];
@@ -138,7 +146,7 @@ export function similarJobs(jobs: readonly MarketJob[], target: MarketJob, limit
     let score = 0;
     if (target.district != null && other.district === target.district) score += 3;
     if (other.brief.facility === target.brief.facility) score += 3;
-    if (kind != null && getShiftKind(other.brief) === kind) score += 2;
+    if (getShiftKinds(other.brief).some((kind) => kinds.includes(kind))) score += 2;
     if (career && otherCareer && takesNewcomers(career) === takesNewcomers(otherCareer)) score += 1;
     if (isPartTime(other.brief) === isPartTime(target.brief)) score += 1;
     // Between equals, the one that answers more.
@@ -177,6 +185,7 @@ export type JobsSummary = {
   careerKnown: number;
   newcomers: number;
   shiftKnown: number;
+  /** One that hires for two kinds counts in both. */
   shifts: Tally<ShiftKind>;
   nights: number;
   facilities: Tally<FacilityType>;
@@ -192,14 +201,14 @@ export type JobsSummary = {
 
 export function summarizeJobs(jobs: readonly MarketJob[]): JobsSummary {
   const careers = jobs.flatMap(({ brief }) => brief.requirements.career ?? []);
-  const kinds = jobs.map(({ brief }) => getShiftKind(brief));
+  const kinds = jobs.map(({ brief }) => getShiftKinds(brief));
   const contracts = jobs.flatMap(({ brief }) => brief.contract ?? []);
   return {
     total: jobs.length,
     careerKnown: careers.length,
     newcomers: careers.filter(takesNewcomers).length,
-    shiftKnown: kinds.filter((kind) => kind != null).length,
-    shifts: tally(kinds),
+    shiftKnown: kinds.filter(({ length }) => length > 0).length,
+    shifts: tally(kinds.flat()),
     nights: jobs.filter(({ brief }) => brief.hours != null && worksNights(brief.hours)).length,
     facilities: tally(jobs.map(({ brief }) => brief.facility)),
     contractKnown: contracts.length,
