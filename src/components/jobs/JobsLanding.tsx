@@ -2,9 +2,8 @@ import type { ReactNode } from "react";
 import { Bars, Landing, type LandingFilter } from "@/src/components/ui/Landing";
 import styles from "@/src/components/ui/landing.module.css";
 import { FACILITY_LABELS } from "@/src/lib/job-brief/facility";
-import { JOB_SORTS, landingHref, type LandingQuery } from "@/src/lib/job-landing";
+import { comparesShifts, JOB_SORTS, landingHref, paySample, type LandingQuery } from "@/src/lib/job-landing";
 import { inManwon, SHIFT_KIND_LABELS, type JobSort, type JobsSummary, type MarketJob, type ShiftKind } from "@/src/lib/job-market";
-import { LEAST_LISTED } from "@/src/lib/landing";
 import type { Breadcrumb } from "@/src/lib/seo";
 import { JobGrid } from "./JobGrid";
 
@@ -44,7 +43,7 @@ export function JobsLanding({ path, breadcrumbs, heading, intro, sentences, summ
 /** The numbers behind the page's sentences. */
 function SummaryPanel({ summary }: { summary: JobsSummary }) {
   const { pay, shifts, shiftKnown, facilities, total } = summary;
-  const tellsShifts = shiftKnown >= LEAST_LISTED && shifts.length > 1;
+  const tellsShifts = comparesShifts(summary);
   if (!pay && !tellsShifts && facilities.length < 2) return null;
   return (
     <div className={styles.panel}>
@@ -52,7 +51,7 @@ function SummaryPanel({ summary }: { summary: JobsSummary }) {
         <section aria-label="월급 시작 금액">
           <h2>월급 시작 금액</h2>
           <p className={styles.figure}><strong>{inManwon(pay.middle)}</strong><span>가운데 값</span></p>
-          <p className={styles.small}>가운데 절반이 {inManwon(pay.low).replace("만원", "")}~{inManwon(pay.high)}이에요. 월급이나 연봉을 적은 {pay.values.length}건으로 셌어요.</p>
+          <p className={styles.small}>가운데 절반이 {inManwon(pay.low).replace("만원", "")}~{inManwon(pay.high)}이에요. {paySample(summary)}으로 셌어요.</p>
         </section>
       )}
       {tellsShifts && (

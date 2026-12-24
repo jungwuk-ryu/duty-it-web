@@ -46,7 +46,7 @@ export default async function JobRegionPage({ params, searchParams }: Props) {
 
   const isFiltered = query.type != null || query.district != null;
   const subject = [region.label, query.district, query.type ? query.type.heading.replace(/ 채용$/, "") : "간호사"].filter(Boolean).join(" ");
-  const shown = isFiltered ? summarizeJobs(found) : summary;
+  const shown = isFiltered ? summarizeJobs(found, now, query.type?.shift) : summary;
   const heading = `${subject} 채용`;
   const breadcrumbs: Breadcrumb[] = [{ name: "듀잇", path: "/" }, { name: "간호 채용", path: "/jobs" }, { name: `${region.label} 간호사 채용`, path }];
   const inType = filterLanding(jobs, { ...query, district: null });

@@ -52,6 +52,7 @@ export default async function JobEmployerPage({ params, searchParams }: Props) {
   const page = paginate(sortLanding(found, query.sort), query.page);
   if (!page) redirect(landingHref(path, { ...query, page: 1 }));
 
+  const shown = query.type ? summarizeJobs(found, now, query.type.shift) : summary;
   const region = findJobRegion(jobs[0]?.regions[0] ?? "");
   const facility = jobs[0]?.brief.facility ?? "OTHER";
   const employees = employeeCount(company);
@@ -78,8 +79,8 @@ export default async function JobEmployerPage({ params, searchParams }: Props) {
         jobs: page.items, total: summary.total, breadcrumbs, readAt: market.readAt,
         about: { "@type": "Organization", name, ...(site ? { url: site.url } : {}), ...(address ? { address } : {}) },
       })) }} />
-      <JobsLanding path={path} breadcrumbs={breadcrumbs} heading={`${name} 간호사 채용`} sentences={describeJobs(`${name} 간호사`, summarizeJobs(found), market.readAt)}
-        summary={summarizeJobs(found)} query={query} page={page} now={now}
+      <JobsLanding path={path} breadcrumbs={breadcrumbs} heading={`${name} 간호사 채용`} sentences={describeJobs(`${name} 간호사`, shown, market.readAt)}
+        summary={shown} query={query} page={page} now={now}
         before={facts.some(([, value]) => value) && (
           <dl className={styles.facts}>{facts.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         )}

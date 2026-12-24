@@ -53,6 +53,16 @@ export function sortLanding(jobs: readonly MarketJob[], sort: JobSort): MarketJo
   return sort === "deadline" ? byDeadline(jobs) : byNewest(jobs);
 }
 
+/** Whether the shifts of postings can be compared: enough of them say, and they do not all have one kind in common. */
+export function comparesShifts({ shiftKnown, shifts }: Pick<JobsSummary, "shiftKnown" | "shifts">): boolean {
+  return shiftKnown >= LEAST_LISTED && shifts.length > 1 && shifts[0].count < shiftKnown;
+}
+
+/** `월급이나 연봉을 적은 120건`, and of which postings where some were left out. */
+export function paySample({ pay, payOf }: Pick<JobsSummary, "pay" | "payOf">): string | null {
+  return pay && `${payOf ? `${payOf} 가운데 ` : ""}월급이나 연봉을 적은 ${pay.values.length}건`;
+}
+
 /**
  * What the open postings of `subject` have in common, in sentences that hold on their
  * own when quoted. Counts are of the postings that say, and what few say is left out.
@@ -62,7 +72,7 @@ export function describeJobs(subject: string, summary: JobsSummary, readAt: Date
   if (total === 0) return [`${koreanDate(readAt)} 기준으로 모집 중인 ${subject} 공고가 없어요.`];
   const sentences = [`${koreanDate(readAt)} 기준으로 모집 중인 ${subject} 공고는 ${total.toLocaleString("ko-KR")}건이에요.`];
   if (careerKnown >= LEAST_LISTED && newcomers < careerKnown && newcomers > 0) sentences.push(`신규 간호사도 지원할 수 있는 공고가 ${newcomers}건 있어요.`);
-  if (pay) sentences.push(`월급이나 연봉을 적은 ${pay.values.length}건의 시작 금액은 한 달 기준 가운데 값이 ${inManwon(pay.middle)}이에요.`);
+  if (pay) sentences.push(`${paySample(summary)}의 시작 금액은 한 달 기준 가운데 값이 ${inManwon(pay.middle)}이에요.`);
   if (soon > 0 && soon < total) sentences.push(`일주일 안에 접수를 마감하는 공고는 ${soon}건이에요.`);
   return sentences;
 }
@@ -70,10 +80,10 @@ export function describeJobs(subject: string, summary: JobsSummary, readAt: Date
 /** The same in the length of a search result. */
 export function getLandingDescription(subject: string, summary: JobsSummary, readAt: Date): string {
   const [, month, day] = getKoreanDate(readAt)!.split("-").map(Number);
-  const { total, careerKnown, newcomers, shiftKnown, shifts, pay } = summary;
+  const { total, careerKnown, newcomers, shifts, pay } = summary;
   const facts = [
     careerKnown >= LEAST_LISTED && newcomers > 0 && newcomers < careerKnown ? `신규 지원 가능 ${newcomers}건` : null,
-    ...(shiftKnown >= LEAST_LISTED && shifts.length > 1 ? shifts.filter(({ key }) => key !== "other").slice(0, 2).map(({ key, count }) => `${SHIFT_KIND_LABELS[key]} ${count}건`) : []),
+    ...(comparesShifts(summary) ? shifts.filter(({ key }) => key !== "other").slice(0, 2).map(({ key, count }) => `${SHIFT_KIND_LABELS[key]} ${count}건`) : []),
     pay ? `월급 시작 금액 가운데 값 ${inManwon(pay.middle)}` : null,
   ].filter(Boolean).join(", ");
   return [

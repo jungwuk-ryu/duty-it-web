@@ -17,6 +17,8 @@ export type JobType = {
   /** What else people search for it by. */
   also?: readonly string[];
   matches: (job: MarketJob) => boolean;
+  /** The kind of shift it is about, if it is. */
+  shift?: ShiftKind;
   /** How its page starts out, if not with the latest. */
   sort?: JobSort;
 };
@@ -28,7 +30,7 @@ export const JOB_TYPE_GROUPS: Record<JobType["group"], string> = {
 // A unit counts when the title or the department names it. Duties mention many others.
 const unitText = ({ job, brief }: MarketJob) => `${job.wantedTitle} ${brief.duties?.department ?? ""}`;
 const inUnit = (words: RegExp) => (job: MarketJob) => words.test(unitText(job));
-const onShift = (kind: ShiftKind) => ({ brief }: MarketJob) => getShiftKinds(brief).includes(kind);
+const onShift = (shift: ShiftKind) => ({ shift, matches: ({ brief }: MarketJob) => getShiftKinds(brief).includes(shift) });
 
 const DORMITORY = /기숙사|숙소|사택|관사/;
 // "기숙사X", "기숙사 : 미제공", but not "기숙사 제공, 나이 제한 없음" or "기숙사(1인 1실, 인근 거주자 제외)"
@@ -63,22 +65,22 @@ export const JOB_TYPES: readonly JobType[] = [
   {
     slug: "three-shifts", label: "3교대", heading: "3교대 간호사 채용", group: "terms",
     rule: "데이·이브닝·나이트를 돌아가며 일하는 자리가 있는 공고예요.",
-    matches: onShift("three"),
+    ...onShift("three"),
   },
   {
     slug: "night", label: "나이트 전담", heading: "나이트 전담 간호사 채용", group: "terms",
     rule: "밤 근무만 맡는 자리가 있는 공고예요. 나이트 킵이라고도 적어요.", also: ["나이트 킵", "야간 전담"],
-    matches: onShift("night"),
+    ...onShift("night"),
   },
   {
     slug: "day-evening", label: "데이·이브닝", heading: "데이·이브닝 간호사 채용", group: "terms",
     rule: "밤 근무 없이 데이와 이브닝만 일하는 자리가 있는 공고예요.",
-    matches: onShift("dayEvening"),
+    ...onShift("dayEvening"),
   },
   {
     slug: "daytime", label: "상근·주간", heading: "상근 간호사 채용", group: "terms",
     rule: "낮에 일하는 자리가 있는 공고예요. 요일마다 시간이 다른 곳도 있어요.", also: ["주간 근무", "통상 근무"],
-    matches: onShift("daytime"),
+    ...onShift("daytime"),
   },
   {
     slug: "part-time", label: "시간제", heading: "시간제 간호사 채용", group: "terms",

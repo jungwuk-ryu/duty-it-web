@@ -24,8 +24,8 @@ export type StatsRow = {
 };
 export type StatsTable = { id: string; title: string; by: string; rows: StatsRow[] };
 
-const row = (label: string, href: string | null, jobs: readonly MarketJob[]): StatsRow => {
-  const { total, newcomers, pay } = summarizeJobs(jobs);
+const row = (label: string, href: string | null, jobs: readonly MarketJob[], shift?: ShiftKind): StatsRow => {
+  const { total, newcomers, pay } = summarizeJobs(jobs, undefined, shift);
   return { label, href, total, newcomers, pay };
 };
 const withoutNewcomers = (line: StatsRow): StatsRow => ({ ...line, newcomers: null });
@@ -48,7 +48,7 @@ export function getStatsTables(jobs: readonly MarketJob[]): StatsTable[] {
     },
     {
       id: "shifts", title: "근무 형태", by: "근무 형태",
-      rows: kinds.map((kind) => row(SHIFT_KIND_LABELS[kind], SHIFT_TYPES[kind] ? typeHref(SHIFT_TYPES[kind]) : null, jobs.filter(({ brief }) => getShiftKinds(brief).includes(kind)))),
+      rows: kinds.map((kind) => row(SHIFT_KIND_LABELS[kind], SHIFT_TYPES[kind] ? typeHref(SHIFT_TYPES[kind]) : null, jobs.filter(({ brief }) => getShiftKinds(brief).includes(kind)), kind)),
     },
     {
       id: "facilities", title: "일하는 곳", by: "기관 유형",

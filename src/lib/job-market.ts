@@ -201,12 +201,19 @@ export type JobsSummary = {
   /** Closing within a week. */
   soon: number;
   pay: Spread | null;
+  /** Which postings the pay is from, where some were left out: `3교대만 뽑는 공고`. */
+  payOf: string | null;
   /** By slug. */
   regions: Tally<string>;
   districts: Tally<string>;
 };
 
-export function summarizeJobs(jobs: readonly MarketJob[], now = new Date()): JobsSummary {
+/**
+ * `shift` is what the postings were picked for. "3교대, N전담" at 280만원 does not say
+ * which of its jobs pays that, so the pay is then from those that hire for nothing else.
+ */
+export function summarizeJobs(jobs: readonly MarketJob[], now = new Date(), shift?: ShiftKind): JobsSummary {
+  const paid = shift ? jobs.filter(({ brief }) => getShiftKinds(brief).every((kind) => kind === shift)) : jobs;
   const careers = jobs.flatMap(({ brief }) => brief.requirements.career ?? []);
   const kinds = jobs.map(({ brief }) => getShiftKinds(brief));
   const contracts = jobs.flatMap(({ brief }) => brief.contract ?? []);
@@ -221,7 +228,8 @@ export function summarizeJobs(jobs: readonly MarketJob[], now = new Date()): Job
     contractKnown: contracts.length,
     regular: contracts.filter(({ label }) => label.split("·").includes("정규직")).length,
     soon: jobs.filter((job) => closesSoon(job, now)).length,
-    pay: spreadOf(jobs.map(({ brief }) => monthlyFloor(brief))),
+    pay: spreadOf(paid.map(({ brief }) => monthlyFloor(brief))),
+    payOf: shift && paid.length < jobs.length ? `${SHIFT_KIND_LABELS[shift]}만 뽑는 공고` : null,
     regions: tally(jobs.flatMap(({ regions }) => regions)),
     districts: tally(jobs.map(({ district }) => district)),
   };

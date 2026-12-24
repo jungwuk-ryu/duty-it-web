@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readJobBrief } from "./job-brief/brief";
-import { describeJobs, filterLanding, getLandingDescription, getLandingStructuredData, landingHref, readLandingQuery, sortLanding } from "./job-landing";
+import { comparesShifts, describeJobs, filterLanding, getLandingDescription, getLandingStructuredData, landingHref, readLandingQuery, sortLanding } from "./job-landing";
 import { summarizeJobs, toMarketJob, type MarketJob } from "./job-market";
 import { getLandingMetadata, LANDING_PAGE_SIZE, paginate, type LandingSearchParams } from "./landing";
 import { describeStats, getPayScale, getStatsStructuredData, getStatsTables } from "./job-stats";
@@ -64,6 +64,20 @@ test("sentences carry their date and count, and leave out what few postings say"
   assert.deepEqual(describeJobs("세종 간호사", summarizeJobs([]), now), ["2026년 12월 24일 기준으로 모집 중인 세종 간호사 공고가 없어요."]);
   assert.equal(getLandingDescription("경남 간호사 채용", summarizeJobs(jobs, now), now), "12월 24일 기준 경남 간호사 채용 공고 12건. 신규 지원 가능 10건, 월급 시작 금액 가운데 값 305만원. 급여와 근무 시간, 경력 조건, 마감일을 한눈에 비교해 보세요.");
   assert.equal(getLandingDescription("세종 간호사 채용", summarizeJobs(many(1)), now), "12월 24일 기준 세종 간호사 채용 공고 1건. 급여와 근무 시간, 경력 조건, 마감일을 한눈에 비교해 보세요.");
+});
+
+test("the pay of a kind of shift is of postings that hire for nothing else", () => {
+  const nights = many(10, () => ({ wantedTitle: "나이트 전담 간호사", salTpNm: "월급3,000,000원 이상" }));
+  const mixed = many(4, () => ({ wantedTitle: "간호사 모집(3교대, N전담)", salTpNm: "월급2,400,000원 이상" }));
+  const summary = summarizeJobs([...nights, ...mixed], now, "night");
+  assert.deepEqual([summary.total, summary.pay!.values.length, summary.pay!.middle], [14, 10, 3_000_000]);
+  assert.ok(describeJobs("나이트 전담 간호사", summary, now).includes("나이트 전담만 뽑는 공고 가운데 월급이나 연봉을 적은 10건의 시작 금액은 한 달 기준 가운데 값이 300만원이에요."));
+  assert.equal(summarizeJobs(nights, now, "night").payOf, null);
+  // All of them have nights, which leaves nothing to compare.
+  assert.equal(comparesShifts(summary), false);
+  assert.equal(comparesShifts(summarizeJobs([...nights, ...many(1, () => ({ workdayWorkhrCont: "3교대" }))], now)), true);
+  const [three, night] = getStatsTables([...nights, ...mixed]).find(({ id }) => id === "shifts")!.rows;
+  assert.deepEqual([three.total, three.pay, night.total, night.pay!.values.length], [4, null, 14, 10]);
 });
 
 test("only the page itself is for search, and only with enough to list", () => {

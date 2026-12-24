@@ -21,7 +21,7 @@ const loadType = cache(async (slug: string) => {
   const now = new Date();
   const all = openJobs(market, now);
   const jobs = all.filter(type.matches);
-  return { type, market, now, all, jobs, summary: summarizeJobs(jobs) };
+  return { type, market, now, all, jobs, summary: summarizeJobs(jobs, now, type.shift) };
 });
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
@@ -44,7 +44,7 @@ export default async function JobTypePage({ params, searchParams }: Props) {
   if (!page) redirect(landingHref(path, { ...query, page: 1 }));
 
   const subject = type.heading.replace(/ 채용$/, "");
-  const shown = query.region ? summarizeJobs(found) : summary;
+  const shown = query.region ? summarizeJobs(found, now, type.shift) : summary;
   const breadcrumbs: Breadcrumb[] = [{ name: "듀잇", path: "/" }, { name: "간호 채용", path: "/jobs" }, { name: type.heading, path }];
   const linksTo = (group: JobType["group"]) => JOB_TYPES.filter((other) => other !== type && other.group === group)
     .map((other) => ({ label: other.label, href: jobTypeHref(other), count: all.filter(other.matches).length })).filter(({ count }) => count > 0);
