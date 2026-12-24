@@ -1,10 +1,8 @@
 import EventsResults from "@/src/components/EventsResults";
 import { EventsExplore } from "@/src/components/events/EventsExplore";
-import {
-    EventsFetchError,
-    fetchEvents,
-} from "@/src/lib/api/events";
+import { fetchEventList } from "@/src/lib/api/event-list";
 import { getEventMarketSoon } from "@/src/lib/api/event-market";
+import { EventsFetchError } from "@/src/lib/api/events";
 import { loadShareImage } from "@/src/lib/api/share-card";
 import {
     PUBLIC_STATUS_GROUP_OPTIONS,
@@ -22,9 +20,9 @@ import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getEventsPageStructuredData } from "@/src/lib/event-type-seo";
 import { getEventsListMetadata } from "@/src/lib/list-seo";
+import type { EventResponse } from "@/src/lib/schemas/events-response";
 import { serializeJsonLd } from "@/src/lib/seo";
 
-const PAGE_SIZE = 12;
 // Re-enable ALL when the public events API supports statusGroup=ALL.
 const FILTER_STATUS_GROUP_OPTIONS = PUBLIC_STATUS_GROUP_OPTIONS.filter((value) => value !== "ALL");
 
@@ -73,17 +71,9 @@ function knownTypeCodes(catalog: Awaited<ReturnType<typeof getEventTypeCatalog>>
     return catalog.live ? new Set(catalog.types.map((type) => type.code)) : undefined;
 }
 
-async function fetchEventsSafely(filters: EventFilters, cursor: string | null): Promise<Awaited<ReturnType<typeof fetchEvents>> | null> {
+async function fetchEventsSafely(filters: EventFilters, cursor: string | null): Promise<EventResponse | null> {
     try {
-        return await fetchEvents({
-            cursor,
-            field: filters.field,
-            hostId: filters.hostId,
-            searchKeyword: filters.searchKeyword,
-            size: PAGE_SIZE,
-            statusGroup: filters.statusGroup,
-            types: filters.types,
-        });
+        return await fetchEventList({ ...filters, cursor });
     } catch (error) {
         if (cursor != null && error instanceof EventsFetchError && error.status === 400) {
             return null;

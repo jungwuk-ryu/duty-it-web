@@ -1,4 +1,5 @@
-import { EventsFetchError, fetchEvents } from "@/src/lib/api/events";
+import { fetchEventList } from "@/src/lib/api/event-list";
+import { EventsFetchError } from "@/src/lib/api/events";
 import { getEventPageRequestFromUrlSearchParams } from "@/src/lib/event-query";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -10,15 +11,7 @@ export async function GET(request: NextRequest) {
     const pageRequest = getEventPageRequestFromUrlSearchParams(request.nextUrl.searchParams);
 
     try {
-        const events = await fetchEvents({
-            cursor: pageRequest.cursor,
-            field: pageRequest.field,
-            hostId: pageRequest.hostId,
-            searchKeyword: pageRequest.searchKeyword,
-            size: 12,
-            statusGroup: pageRequest.statusGroup,
-            types: pageRequest.types,
-        });
+        const events = await fetchEventList(pageRequest);
 
         return NextResponse.json(events, {
             headers: {
