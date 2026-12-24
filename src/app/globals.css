@@ -1,5 +1,13 @@
 @import "tailwindcss";
-@import "@heroui/styles";
+/* HeroUI's tokens, base rules, utilities and variants. The styles of its components are 380 KB
+   and come only with a component that renders HeroUI (src/components/ui/heroui.css). */
+@import "tw-animate-css";
+@import "@heroui/styles/base/base.css" layer(base);
+@import "@heroui/styles/base/scrollbar.css" layer(base);
+@import "@heroui/styles/themes/shared/theme.css";
+@import "@heroui/styles/themes/default/variables.css" layer(theme);
+@import "@heroui/styles/utilities";
+@import "@heroui/styles/variants";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
