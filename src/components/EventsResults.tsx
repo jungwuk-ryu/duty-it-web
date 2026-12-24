@@ -4,6 +4,7 @@ import EventFiltersForm from "@/src/components/EventFiltersForm";
 import EventListScaffold from "@/src/components/EventListScaffold";
 import Breadcrumbs from "@/src/components/ui/Breadcrumbs";
 import EventCard from "@/src/components/ui/EventCard";
+import { SearchScopes } from "@/src/components/ui/SearchScopes";
 import eventStyles from "@/src/components/ui/event-item.module.css";
 import landingStyles from "@/src/components/ui/landing.module.css";
 import {
@@ -304,6 +305,7 @@ export default function EventsResults({
                     typeOptions={typeOptions}
                     types={request.types}
                 />
+                {request.searchKeyword !== "" && <div className="mt-4"><SearchScopes keyword={request.searchKeyword} current="events" /></div>}
             </section>
 
             <section ref={eventListRef} className="scroll-mt-24">

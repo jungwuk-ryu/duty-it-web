@@ -7,8 +7,9 @@ import { JobGrid } from "@/src/components/jobs/JobGrid";
 import Breadcrumbs from "@/src/components/ui/Breadcrumbs";
 import { ChipNav, Pagination } from "@/src/components/ui/Landing";
 import styles from "@/src/components/ui/landing.module.css";
-import { SingleWords } from "@/src/components/ui/SearchScopes";
+import { SearchScopes, SingleWords } from "@/src/components/ui/SearchScopes";
 import { getJobMarket } from "@/src/lib/api/job-market";
+import { countFound } from "@/src/lib/api/search-counts";
 import { loadShareImage } from "@/src/lib/api/share-card";
 import { describeJobs, getLandingStructuredData, JOB_SORTS } from "@/src/lib/job-landing";
 import { openJobs, summarizeJobs, type MarketJob } from "@/src/lib/job-market";
@@ -91,6 +92,7 @@ export default async function JobsPage({ searchParams }: Props) {
         employmentTypeOptions={[{ value: "", label: "전체 고용 형태" }, ...JOB_EMPLOYMENT_TYPES.map((value) => ({ value, label: EMPLOYMENT_TYPE_LABELS[value] }))]}
         closeTypeOptions={[{ value: "", label: "전체 마감 방식" }, ...JOB_CLOSE_TYPES.map((value) => ({ value, label: CLOSE_TYPE_LABELS[value] }))]}
       />
+      {filters.searchKeyword && <div className={styles.browse}><SearchScopes keyword={filters.searchKeyword} current="jobs" counts={await countFound(filters.searchKeyword)} /></div>}
       {!isFiltered && page === 1 && <Browse open={open} />}
 
       <section aria-labelledby="jobs-title" className={styles.list}>

@@ -6,10 +6,11 @@ import type { ReactNode } from "react";
 import Breadcrumbs from "@/src/components/ui/Breadcrumbs";
 import { ChipNav, Pagination } from "@/src/components/ui/Landing";
 import styles from "@/src/components/ui/landing.module.css";
-import { SingleWords } from "@/src/components/ui/SearchScopes";
+import { SearchScopes, SingleWords } from "@/src/components/ui/SearchScopes";
 import { VolunteerFiltersForm } from "@/src/components/volunteers/VolunteerFiltersForm";
 import { VolunteerGrid } from "@/src/components/volunteers/VolunteerCard";
 import { VolunteerGuide } from "@/src/components/volunteers/VolunteerGuide";
+import { countFound } from "@/src/lib/api/search-counts";
 import { loadShareImage } from "@/src/lib/api/share-card";
 import { getVolunteerMarket } from "@/src/lib/api/volunteer-market";
 import { fetchVolunteers, VolunteersFetchError } from "@/src/lib/api/volunteers";
@@ -66,6 +67,7 @@ export default async function VolunteersPage({ searchParams }: Props) {
       </header>
 
       <VolunteerFiltersForm key={getVolunteersHref(filters)} filters={{ ...filters, region: filters.region?.slug ?? "" }} />
+      {filters.keyword && <div className={styles.browse}><SearchScopes keyword={filters.keyword} current="volunteers" counts={await countFound(filters.keyword)} /></div>}
       {isFront && <Browse open={open} />}
 
       <section aria-labelledby="volunteers-title" className={styles.list}>
