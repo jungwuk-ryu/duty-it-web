@@ -45,13 +45,6 @@ export const metadata: Metadata = {
       height: 630
     }
   },
-  icons: {
-    icon: "/app-icon-transparent.png",
-    apple: "/app-icon-transparent.png",
-    other: [
-      { rel: "android-touch-icon", url: "/app-icon-transparent.png" }
-    ]
-  },
   itunes: { appId: IOS_APP_ID },
   other: {
     'google-play-app' : 'app-id=com.dutyit.app',
