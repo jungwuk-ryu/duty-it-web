@@ -63,7 +63,7 @@ const KINDS: Record<BookmarkKind, Kind> = {
 
 export default function BookmarksPage({ kind }: { kind: BookmarkKind }) {
     const auth = useAuth();
-    return <div className="mx-auto min-h-[65vh] max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+    return <div className="mx-auto min-h-[65vh] max-w-6xl break-keep px-5 py-10 sm:px-8 sm:py-14">
         <div className="mb-8 flex items-start gap-3">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand/10 text-brand"><Bookmark size={24} aria-hidden /></span>
             <div><h1 className="text-3xl font-bold tracking-tight text-foreground">내 북마크</h1>
