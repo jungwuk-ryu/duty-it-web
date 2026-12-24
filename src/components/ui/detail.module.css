@@ -17,8 +17,10 @@
 .employer a { color: inherit; text-decoration: none; }
 .employer p > span a { display: inline-block; min-width: 24px; margin-bottom: -6px; padding-bottom: 6px; }
 .employer a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.deadline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; margin: 14px 0 0; font-size: 16px; line-height: 1.6; }
-.deadline > * + *::before { margin-inline: 8px; color: var(--duit-subtle-foreground); font-weight: 400; content: "·"; }
+.deadline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; overflow: hidden; margin: 14px 0 0; font-size: 16px; line-height: 1.6; }
+/* Each part has a dot before it. One that would start a line falls outside the box. */
+.deadline > * { margin-left: -20px; padding-left: 20px; }
+.deadline > *::before { display: inline-block; width: 20px; margin-left: -20px; color: var(--duit-subtle-foreground); font-weight: 400; text-align: center; content: "·"; }
 .deadline strong[data-counting="true"], .cardDeadline strong[data-counting="true"] { color: var(--duit-brand); }
 .closingNote { margin: 6px 0 0; color: var(--duit-muted-foreground); font-size: 14px; line-height: 1.7; }
 .hero .tools { display: none; margin-top: 18px; }
