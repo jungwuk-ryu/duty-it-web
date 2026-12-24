@@ -68,9 +68,10 @@ export default async function RootLayout({
         <ThemeProvider>
           <SessionProvider initialAuth={initialAuth}>
             <FirebaseAnalytics />
+            <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[130] focus:rounded-xl focus:border focus:border-border focus:bg-background focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:shadow-lg">본문 바로가기</a>
             <Header />
             <AnimatedThemeToggle className="app-theme-toggle fixed bottom-6 right-6 z-50 bg-background/90 shadow-lg shadow-slate-950/10 backdrop-blur-sm" />
-            <main className="flex-1 bg-canvas">
+            <main id="main" tabIndex={-1} className="flex-1 scroll-mt-24 bg-canvas outline-none">
               {children}
             </main>
             {eventModal}
