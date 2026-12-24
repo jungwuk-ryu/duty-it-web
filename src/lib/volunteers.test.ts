@@ -108,8 +108,10 @@ test("filters are read from an address and written back to it", () => {
   ]).toString());
   // The thousands that the site does not keep are read page by page.
   assert.equal(getVolunteersHref({ category: "care" }, getVolunteersPosition({ category: "care", page: "3", cursor: "abc" })), "/volunteers?category=care&cursor=abc");
-  // One letter is no keyword to the API, and every day of the week is no limit.
-  assert.equal(getVolunteersHref(getVolunteerFilters({ q: "간", region: "atlantis", category: "constructor", day: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], sort: "distance" })), "/volunteers");
+  // Every day of the week is no limit.
+  assert.equal(getVolunteersHref(getVolunteerFilters({ q: " ", region: "atlantis", category: "constructor", day: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], sort: "distance" })), "/volunteers");
+  // One letter is no keyword to the API, which has the care work.
+  assert.deepEqual([undefined, "hospital", "care"].map((category) => getVolunteerFilters({ q: "암", category }).keyword), ["암", "암", ""]);
 });
 
 test("only the plain list is for search", () => {

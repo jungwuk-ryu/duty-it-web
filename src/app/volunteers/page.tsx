@@ -94,7 +94,7 @@ export default async function VolunteersPage({ searchParams }: Props) {
                   ? "요일이나 시간대를 적지 않은 봉사도 많으니 조건을 하나씩 빼 보세요."
                   : "검색어를 줄이거나 조건을 하나씩 빼 보세요."}
               </p>
-              {filters.keyword && !filters.category
+              {filters.keyword.length > 1 && !filters.category
                 ? <Link href={getVolunteersHref({ ...filters, type: null, category: "care" })} rel="nofollow">돌봄 봉사에서 찾기<ArrowRight size={16} aria-hidden /></Link>
                 : <Link href="/volunteers">전체 봉사 보기<ArrowRight size={16} aria-hidden /></Link>}
             </div>

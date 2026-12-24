@@ -60,11 +60,12 @@ const chosen = (choices: Choices<unknown>, value: string | string[] | undefined)
 
 export function getVolunteerFilters(params: VolunteerSearchParams): VolunteerFilters {
   const keyword = read(params, "q").replace(/\s+/g, " ").slice(0, 50).trim();
+  const category = choice(VOLUNTEER_CATEGORY_CHOICES, read(params, "category"));
   return {
-    // The API takes no shorter ones.
-    keyword: keyword.length >= 2 ? keyword : "",
+    // The API takes none of a single letter.
+    keyword: keyword.length > 1 || isKeptCategory({ category }) ? keyword : "",
     region: findJobRegion(read(params, "region")),
-    category: choice(VOLUNTEER_CATEGORY_CHOICES, read(params, "category")),
+    category,
     days: chosen(VOLUNTEER_DAY_CHOICES, params.day),
     times: chosen(VOLUNTEER_TIME_CHOICES, params.time),
     who: choice(VOLUNTEER_WHO_CHOICES, read(params, "who")),

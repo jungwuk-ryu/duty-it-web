@@ -31,7 +31,7 @@ export function VolunteerFiltersForm({ filters }: { filters: Pick<VolunteerFilte
         <label className="col-span-full flex h-12 items-center gap-2 rounded-xl border border-input bg-background px-4 text-muted-foreground transition-colors focus-within:border-foreground focus-within:ring-1 focus-within:ring-foreground lg:col-span-1">
           <Search aria-hidden="true" className="size-5 shrink-0" strokeWidth={2} />
           <span className="sr-only">기관, 지역, 하는 일</span>
-          <input className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground" type="search" name="q" defaultValue={filters.keyword} minLength={2} maxLength={50} placeholder="기관, 지역, 하는 일" enterKeyHint="search" />
+          <input className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground" type="search" name="q" defaultValue={filters.keyword} maxLength={50} placeholder="기관, 지역, 하는 일" enterKeyHint="search" />
         </label>
         <SelectDropdown className={quiet} label="지역" name="region" options={REGIONS} value={region} onValueChange={setRegion} />
         <SelectDropdown className={quiet} label="분야" name="category" options={CATEGORIES} value={category} onValueChange={setCategory} />
