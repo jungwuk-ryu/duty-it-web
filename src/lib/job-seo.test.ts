@@ -154,6 +154,8 @@ test("open-ended jobs do not invent an expiry and missing facts do not produce i
   const ongoing = { ...job, receiptCloseDt: "채용시까지", expiresAt: "" };
   assert.equal(getJobValidThrough(ongoing), null);
   assert.ok(!("validThrough" in getJobStructuredData(ongoing, now)!));
+  // A year later it may be long over, whatever day the code runs on.
+  assert.equal(getJobStructuredData(ongoing, new Date(now.getTime() + 365 * 86_400_000)), null);
   for (const patch of [{ postedAt: "" }, { postedAt: "bad-date" }, { postedAt: "2027-01-01" }, { workRegion: "" }, { jobCont: "" }, { dtlRecrContUrl: "javascript:alert(1)" }]) {
     assert.equal(getJobStructuredData({ ...job, ...patch }, now), null);
   }

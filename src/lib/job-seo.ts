@@ -192,7 +192,7 @@ const EMPLOYMENT_TYPES: Record<string, string[]> = {
   "10": ["FULL_TIME"], "11": ["PART_TIME"], "20": ["TEMPORARY"], "21": ["PART_TIME", "TEMPORARY"],
 };
 
-export function getJobStructuredData(job: JobPosting, now = new Date(), brief: JobBrief = getJobBrief(job)) {
+export function getJobStructuredData(job: JobPosting, now = new Date(), brief: JobBrief = readJobBrief(job, now)) {
   const datePosted = getIsoDateTime(job.postedAt);
   const locations = getJobLocations(job.workRegion);
   const title = getJobOccupation(job);
