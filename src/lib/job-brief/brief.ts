@@ -10,6 +10,7 @@ import { getFacilityType, type FacilityType } from "./facility";
 import { takesGraduating } from "./graduates";
 import { isPayNamedIn, parsePay, payConverted, payOtherwise, type JobPay } from "./pay";
 import { getWorkplaces } from "./places";
+import { forNurses, readPositions } from "./positions";
 import { parseRequirements, type JobRequirements } from "./requirements";
 import { parseStation, type JobStation } from "./station";
 import { textBlock } from "./text";
@@ -60,7 +61,8 @@ export type JobBrief = {
 
 const ROTATES_THROUGH_NIGHTS: JobShiftPattern[] = ["three", "two", "eveningNight", "allShifts"];
 
-export function readJobBrief(job: JobPosting, now = new Date()): JobBrief {
+export function readJobBrief(posting: JobPosting, now = new Date()): JobBrief {
+  const job = forNurses(posting);
   const closing = readClosing(job, now);
   const pay = parsePay(job.salTpNm);
   const payInWords = payOtherwise(pay, `${job.jobCont}\n${job.workdayWorkhrCont}`);
@@ -76,6 +78,7 @@ export function readJobBrief(job: JobPosting, now = new Date()): JobBrief {
     career: job.enterTpNm,
     education: job.eduNm,
     certificate: job.certificate,
+    positions: posting.sourceType === "ALIO" ? readPositions(posting.certificate) : null,
     major: job.major,
     language: job.forLang,
     computer: job.compAbl,

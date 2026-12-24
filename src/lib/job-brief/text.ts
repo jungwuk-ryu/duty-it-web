@@ -99,6 +99,11 @@ function plainLine(line: string): string {
   return cleanText(line).replace(/^[가-하][.)]\s+/, "");
 }
 
+/** `의료기관*에서 3년 이상` with what `* 의료기관: …` below says of it in its place. */
+export function withFootnotes(text: string): string {
+  return text.replace(/([가-힣]{2,12})\*([^\r\n]*)\r?\n\s*\*\s*\1\s*:\s*([^\r\n]*[^\s])/g, "$1($3)$2");
+}
+
 /** How a page tells `words`, a quote, from its own. */
 export function saidInText(words: string): string {
   return `본문에는 ‘${words}’`;

@@ -62,6 +62,17 @@ test("structured facts repeat what the posting says, in its own units", () => {
   assert.equal(range.educationRequirements, "no requirements");
 });
 
+test("a posting for many occupations tells what it takes to be a nurse there", () => {
+  const data = getJobStructuredData({
+    ...job, sourceType: "ALIO", enterTpNm: "신입+경력", eduNm: "학력무관",
+    certificate: "1. 간호사(외래)\n- 간호사 면허증 소지자\n- 임상 경력 1년 이상\n2. 방사선사\n- 방사선사 면허증 소지자\n\n※ 주말 근무 가능자에 한함",
+  }, now)!;
+  assert.equal(data.qualifications, "간호사(외래): 간호사 면허, 임상 경력 1년 이상\n※ 주말 근무 가능자에 한함");
+  assert.deepEqual(data.experienceRequirements, { "@type": "OccupationalExperienceRequirements", monthsOfExperience: 12 });
+  // All of the posting is still in its description.
+  assert.ok(data.description.includes("방사선사 면허증 소지자"));
+});
+
 test("a fact the posting leaves out, or tells in two ways, is not structured", () => {
   const silent = getJobStructuredData({ ...job, salTpNm: "회사 내규에 따름", enterTpNm: "", eduNm: "", workdayWorkhrCont: "", collectPsncnt: "" }, now)!;
   for (const key of ["baseSalary", "experienceRequirements", "educationRequirements", "workHours", "totalJobOpenings"]) assert.ok(!(key in silent), key);

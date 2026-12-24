@@ -24,6 +24,7 @@ export function JobGlance({ job, brief, sections, comparedWith }: { job: JobPost
   const summary = hours && (hoursSummary(hours) ?? hours.text);
   const place = job.workRegion ? getJobLocationSummary(job.workRegion) : null;
   const careerNote = brief.takesGraduating ? "졸업예정자도 지원할 수 있어요"
+    : requirements.positions.length > 1 ? "자리마다 조건이 달라요"
     : education != null && !education.endsWith("무관") ? education
     : career == null || careerOtherwise != null ? education
     : career.isPreferred ? "필수는 아니에요"

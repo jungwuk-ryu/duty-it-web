@@ -1,4 +1,5 @@
-import { cleanText, isProse, quoteText, splitOther, textBlock, textItems } from "./text";
+import type { JobPositions } from "./positions";
+import { cleanText, isProse, quoteText, splitOther, textBlock, textItems, withFootnotes } from "./text";
 
 export type JobCareerKind = "anyone" | "newcomers" | "experienced" | "both";
 
@@ -26,14 +27,26 @@ export type JobRequirements = {
   /** The employer's own words, where they are too long to be a list. */
   requiredText: string | null;
   preferredText: string | null;
+  /**
+   * What each job asks for where the posting tells several apart. The rest here is
+   * then for all of them.
+   */
+  positions: PositionNeeds[];
+  /** What it asks of other occupations. */
+  others: string | null;
   /** Benefits that were typed among the preferences. */
   perksText: string | null;
 };
+
+/** What one job asks for, or several that ask for the same. */
+export type PositionNeeds = Pick<JobRequirements, "required" | "requiredText" | "preferred" | "preferredText"> & { names: string[] };
 
 export type RequirementFields = {
   career?: string;
   education?: string;
   certificate?: string;
+  /** The jobs that `certificate` tells apart, to be read in its place. */
+  positions?: JobPositions | null;
   major?: string;
   language?: string;
   computer?: string;
@@ -92,8 +105,9 @@ function careerLength(text: string): string | null {
 }
 
 /** Who can apply, in a sentence. */
-export function requirementsHeadline({ career, careerOtherwise }: JobRequirements): string {
+export function requirementsHeadline({ career, careerOtherwise, positions }: JobRequirements): string {
   if (careerOtherwise != null) return "경력 조건은 확인이 필요해요";
+  if (positions.length > 1) return "자리마다 조건이 달라요";
   switch (career?.kind) {
     case "anyone": return "경력이 없어도 지원할 수 있어요";
     case "newcomers": return "신입을 찾고 있어요";
@@ -107,6 +121,7 @@ export function requirementsHeadline({ career, careerOtherwise }: JobRequirement
 
 export function hasRequirements(needs: JobRequirements): boolean {
   return needs.required.length > 0
+    || needs.positions.length > 0
     || needs.preferred.length > 0
     || needs.requiredText != null
     || needs.preferredText != null
@@ -117,6 +132,7 @@ export function parseRequirements({
   career: careerField = "",
   education = "",
   certificate = "",
+  positions = null,
   major = "",
   language = "",
   computer = "",
@@ -124,7 +140,8 @@ export function parseRequirements({
   otherPreference = "",
   duties = "",
 }: RequirementFields): JobRequirements {
-  const [needs, helpsToo] = splitHelps(certificate);
+  const jobs = positions?.nurses.map(({ name, needs }) => ({ name, ...parseRequirements({ certificate: needs }) })) ?? [];
+  const [needs, helpsToo] = splitHelps(positions ? "" : withFootnotes(certificate));
   // A list with a tick for each would ask for all of what is any one of.
   const isText = isProse(needs) || ANY_OF.test(needs);
   const [sorted, preferred] = isText
@@ -132,17 +149,18 @@ export function parseRequirements({
     : sortCertificate(needs, `${otherPreference}\n${duties}`);
   const elsewhere = sorted.filter((item) => ELSEWHERE.test(item));
   const required = sorted.filter((item) => !elsewhere.includes(item));
-  const requiredText = isText ? textBlock(needs) : elsewhere.length === 0 ? null : elsewhere.join("\n");
+  const requiredText = positions ? positions.forAll : isText ? textBlock(needs) : elsewhere.length === 0 ? null : elsewhere.join("\n");
 
   // The words tell more than the field: "신입" may come with "임상경력 3년 이상".
   let asksFor = parseCareer(careerField);
-  const asking = isText ? careerIn(needs) : careerForAll(required);
-  if (asking != null && asksFor?.length == null && asksFor?.kind !== "both") {
+  const askingAll = careerOfJobs(jobs);
+  const asking = askingAll ?? (isText ? careerIn(needs) : careerForAll(required));
+  if (askingAll != null || (asking != null && asksFor?.length == null && asksFor?.kind !== "both")) {
     asksFor = career("experienced", asking);
   } else if (asksFor?.kind === "experienced" && asking == null) {
     if (asksFor.isPreferred) preferred.unshift(asksFor.length == null ? "경력" : `경력 ${asksFor.length} 이상`);
     else if (asksFor.length != null) required.push(careerLabel(asksFor));
-    else if (requiredText == null && !required.some((item) => item.includes("경력"))) required.push("관련 경력");
+    else if (!positions && requiredText == null && !required.some((item) => item.includes("경력"))) required.push("관련 경력");
   }
 
   const schooling = readEducation(education);
@@ -188,7 +206,7 @@ export function parseRequirements({
   const helpful = preferred.filter((item) => !NO_PREFERENCE.test(item));
   const needed = helpful.filter((item) => item.endsWith("필수")
     || AGE_LIMIT.test(item)
-    || (NURSE_LICENCE.test(item) && !required.some((need) => need.includes("간호사")) && requiredText == null));
+    || (NURSE_LICENCE.test(item) && !positions && requiredText == null && !required.some((need) => need.includes("간호사"))));
   for (const item of needed) {
     if (NURSE_LICENCE.test(item)) required.unshift(plainName(item));
     else required.push(plainName(item));
@@ -221,8 +239,28 @@ export function parseRequirements({
     preferred: helps,
     requiredText,
     preferredText: preferredText.size === 0 ? null : [...preferredText].join("\n"),
+    positions: groupJobs(jobs),
+    others: positions?.others ?? null,
     perksText,
   };
+}
+
+/** The least career that any of `jobs` can be had with, or null when one of them names none. */
+function careerOfJobs(jobs: JobRequirements[]): string | null {
+  const lengths = jobs.map(({ career: asked }) => asked?.length);
+  return lengths.length > 0 && lengths.every((length) => length != null) ? careerLength(lengths.join(" 또는 ")) : null;
+}
+
+/** `jobs` with those that ask for the same told together. */
+function groupJobs(jobs: ({ name: string } & JobRequirements)[]): PositionNeeds[] {
+  const groups = new Map<string, PositionNeeds>();
+  for (const { name, required, requiredText, preferred, preferredText } of jobs) {
+    const needs = { required, requiredText, preferred, preferredText };
+    const key = JSON.stringify(needs);
+    if (groups.has(key)) groups.get(key)!.names.push(name);
+    else groups.set(key, { names: [name], ...needs });
+  }
+  return [...groups.values()];
 }
 
 // "호스피스전문간호사, …, 3년 이상 경력 간호사 중 최소 1가지 기준"
@@ -267,8 +305,9 @@ function splitHelps(certificate: string): [needs: string, helps: string] {
 
 const HELPS_HEADING = /^[\s\-–•·∙ㆍ○◦●□ㅁ■▪※★☆◆◇▶▷>\[<(【『「]*우대\s*(?:사항|조건|요건)?\s*(?:[\])>】』」:：]+|$)/gm;
 
-// "채용공고문 참조" says where to look, not what one needs.
-const ELSEWHERE = /(?:참조|참고|확인)\s*(?:(?:하시기|하여\s*주시기|해\s*주시기)?\s*(?:바람|바랍니다)|요망|필요|하세요|해\s*주세요)?$/;
+// "채용공고문 참조" and "근무지는 합격자 발표 이후 결정" say where or when to look, not
+// what one needs.
+const ELSEWHERE = /(?:참조|참고|확인)\s*(?:(?:하시기|하여\s*주시기|해\s*주시기)?\s*(?:바람|바랍니다)|요망|필요|하세요|해\s*주세요)?$|(?:이후|추후)\s*(?:결정|안내)$/;
 
 // "장애인(보다 자세한 내용은 첨부파일의 공고문을 참조)"
 const MORE_ELSEWHERE = /\s*[(*※]\s*(?:보다\s*)?(?:자세한|상세한?)[^()]*(?:참조|참고|확인)[^()]*\)?$/;

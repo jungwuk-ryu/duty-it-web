@@ -1,4 +1,4 @@
-import { Baby, BedDouble, BusFront, CarFront, Check, ExternalLink, Footprints, GraduationCap, HeartPulse, Mail, Monitor, Printer, Quote, TrainFront, Utensils, type LucideIcon } from "lucide-react";
+import { Baby, BedDouble, BusFront, CarFront, Check, ChevronDown, ExternalLink, Footprints, GraduationCap, HeartPulse, Mail, Monitor, Printer, Quote, TrainFront, Utensils, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Caution, LongText, MapActions, PhoneLine, Rows, rowsOf, Section } from "@/src/components/ui/DetailParts";
 import styles from "@/src/components/ui/detail.module.css";
@@ -12,7 +12,7 @@ import type { JobDuties, JobLine } from "@/src/lib/job-brief/duties";
 import { homepage, employeeCount } from "@/src/lib/job-brief/employer";
 import { FACILITY_LABELS } from "@/src/lib/job-brief/facility";
 import { byParticle } from "@/src/lib/job-brief/particle";
-import { hasRequirements, requirementsHeadline } from "@/src/lib/job-brief/requirements";
+import { hasRequirements, requirementsHeadline, type PositionNeeds } from "@/src/lib/job-brief/requirements";
 import { saidInText, textBlock } from "@/src/lib/job-brief/text";
 import { hasWelfare, welfareHeadline } from "@/src/lib/job-brief/welfare";
 import { hoursHeadline, type JobWorkHours } from "@/src/lib/job-brief/work-hours";
@@ -114,26 +114,60 @@ function LineText({ line }: { line: JobLine }) {
 }
 
 function RequirementsSection({ job, brief: { requirements } }: { job: JobPosting; brief: JobBrief }) {
-  const { required, requiredText, preferred, preferredText, careerOtherwise } = requirements;
+  const { required, requiredText, preferred, preferredText, careerOtherwise, positions, others } = requirements;
   return (
     <Section id="requirements" label="지원 자격" headline={requirementsHeadline(requirements)}>
       {careerOtherwise != null && <Caution>{saidInText(careerOtherwise)}</Caution>}
-      {mixesOccupations(job) && <Caution>여러 직종을 함께 뽑는 공고예요. 간호직에 해당하는 조건인지 원문에서 확인해 보세요.</Caution>}
+      {others != null ? <Caution>여러 직종을 함께 뽑는 공고라서 간호사가 지원할 수 있는 자리를 먼저 모았어요. 지원하기 전에 원문도 확인해 보세요.</Caution>
+        : positions.length === 0 && mixesOccupations(job) && <Caution>여러 직종을 함께 뽑는 공고예요. 간호직에 해당하는 조건인지 원문에서 확인해 보세요.</Caution>}
+      {positions.length > 0 && (
+        <ul className={styles.positions}>
+          {positions.map((position) => (
+            <li key={position.names[0]}>
+              <h3>{position.names.map((name, index) => <span key={index}>{name}</span>)}</h3>
+              <Needs needs={position} />
+              {(position.preferred.length > 0 || position.preferredText != null) && <><h4>있으면 좋아요</h4><Helps needs={position} /></>}
+            </li>
+          ))}
+        </ul>
+      )}
       {(required.length > 0 || requiredText != null) && (
         <div className={styles.block}>
-          <h3>꼭 필요해요</h3>
-          {required.length > 0 && <ul className={styles.needs}>{required.map((need) => <li key={need}><Check size={19} strokeWidth={2.6} aria-hidden />{need}</li>)}</ul>}
-          {requiredText != null && <LongText text={requiredText} lines={8} />}
+          <h3>{positions.length > 0 ? "공통 조건" : "꼭 필요해요"}</h3>
+          <Needs needs={requirements} />
         </div>
       )}
       {(preferred.length > 0 || preferredText != null) && (
         <div className={styles.block}>
           <h3>있으면 좋아요</h3>
-          {preferred.length > 0 && <Chips items={preferred} />}
-          {preferredText != null && <LongText text={preferredText} />}
+          <Helps needs={requirements} />
         </div>
       )}
+      {others != null && (
+        <details className={styles.others}>
+          <summary>다른 직종의 조건<ChevronDown size={16} aria-hidden /></summary>
+          <p className={styles.text}>{others}</p>
+        </details>
+      )}
     </Section>
+  );
+}
+
+function Needs({ needs: { required, requiredText } }: { needs: Pick<PositionNeeds, "required" | "requiredText"> }) {
+  return (
+    <>
+      {required.length > 0 && <ul className={styles.needs}>{required.map((need) => <li key={need}><Check size={19} strokeWidth={2.6} aria-hidden />{need}</li>)}</ul>}
+      {requiredText != null && <LongText text={requiredText} lines={8} />}
+    </>
+  );
+}
+
+function Helps({ needs: { preferred, preferredText } }: { needs: Pick<PositionNeeds, "preferred" | "preferredText"> }) {
+  return (
+    <>
+      {preferred.length > 0 && <Chips items={preferred} />}
+      {preferredText != null && <LongText text={preferredText} />}
+    </>
   );
 }
 

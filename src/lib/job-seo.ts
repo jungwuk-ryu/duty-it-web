@@ -6,7 +6,7 @@ import { readJobBrief, type JobBrief } from "./job-brief/brief";
 import { homepage, plainName } from "./job-brief/employer";
 import { payAmount, PAY_PERIOD_LABELS } from "./job-brief/pay";
 import { getWorkplaces, REGION_LABELS } from "./job-brief/places";
-import { careerLabel, takesNewcomers } from "./job-brief/requirements";
+import { careerLabel, takesNewcomers, type PositionNeeds } from "./job-brief/requirements";
 import { shiftText } from "./job-brief/shift";
 import { hoursSummary, isHoursInDoubt, weekFacts } from "./job-brief/work-hours";
 import { getJobLocationSummary } from "./job-list-summary";
@@ -171,6 +171,13 @@ function getExperience({ requirements: { career, careerOtherwise } }: JobBrief) 
   return months > 0 ? { "@type": "OccupationalExperienceRequirements", monthsOfExperience: months } : null;
 }
 
+/** What it takes, by job where the posting hires for several. */
+function getQualifications({ requirements }: JobBrief): string {
+  const tell = ({ required, requiredText }: Pick<PositionNeeds, "required" | "requiredText">) => required.join(", ") || requiredText || "";
+  const byJob = requirements.positions.map((position) => `${position.names.join(", ")}: ${tell(position)}`);
+  return [...byJob, tell(requirements)].filter(Boolean).join("\n");
+}
+
 function getEducation({ requirements: { education } }: JobBrief) {
   if (!education) return null;
   if (education.endsWith("무관")) return "no requirements";
@@ -196,7 +203,7 @@ export function getJobStructuredData(job: JobPosting, now = new Date(), brief: J
   const validThrough = getJobValidThrough(job);
   const sourceName = getJobSource(job).name;
   const site = homepage(job.company.homePg);
-  const { hours, welfare, requirements } = brief;
+  const { hours, welfare } = brief;
   const workHours = hours && !isHoursInDoubt(hours) && !hours.isUnclear
     ? [...new Set([hoursSummary(hours), ...hours.shifts.map(shiftText), ...weekFacts(hours)])].filter(Boolean).join(", ") : "";
   // A public institution's posting counts everyone it hires, not only its nurses.
@@ -207,7 +214,7 @@ export function getJobStructuredData(job: JobPosting, now = new Date(), brief: J
     baseSalary: getBaseSalary(brief),
     experienceRequirements: getExperience(brief),
     educationRequirements: getEducation(brief),
-    qualifications: requirements.required.join(", ") || requirements.requiredText,
+    qualifications: getQualifications(brief),
     workHours,
     jobBenefits: [...welfare.perks, welfare.insurance, welfare.retirement].filter(Boolean).join(", "),
     totalJobOpenings: openings,

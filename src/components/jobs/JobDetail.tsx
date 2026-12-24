@@ -11,6 +11,7 @@ import { ShareButton } from "@/src/components/ui/share-button";
 import type { JobBrief } from "@/src/lib/job-brief/brief";
 import { checkPosting } from "@/src/lib/job-brief/checks";
 import { nameInitial } from "@/src/lib/job-brief/employer";
+import { forNurses } from "@/src/lib/job-brief/positions";
 import { getApplyLink, getDeadlineEntry, getEmployerAbout, getHeadcount, getJobDeadline, getJobRecord } from "@/src/lib/job-detail";
 import { findJobRegion, getJobRegions, jobRegionHref } from "@/src/lib/job-regions";
 import { getJobBreadcrumbs, getJobCanonicalUrl } from "@/src/lib/job-seo";
@@ -36,7 +37,7 @@ export function JobDetail({ job, brief, now, pay, children }: {
   const about = getEmployerAbout(job, brief);
   const apply = getApplyLink(job, brief);
   const entry = getDeadlineEntry(job, brief);
-  const sections = getJobSections(job, brief, checkPosting(job, brief));
+  const sections = getJobSections(job, brief, checkPosting(forNurses(job), brief));
   const employer = job.company.corpNm || "기관 이름 미등록";
 
   const bookmark = <BookmarkIconButton kind="jobs" itemId={job.id} title={title} initialSaved={job.isBookmarked} className={styles.bookmark} />;

@@ -87,6 +87,18 @@
 .needs li { display: flex; align-items: flex-start; gap: 10px; }
 .needs svg { flex-shrink: 0; margin-top: 2px; color: var(--duit-positive); }
 .needs + div { margin-top: 14px; }
+.positions { display: grid; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
+.positions > li { padding: 20px 22px; border-radius: 16px; background: var(--duit-canvas); }
+.positions h3 { font-size: 16px; }
+.positions h3 span { display: block; }
+.positions h4 { margin: 18px 0 10px; color: var(--duit-muted-foreground); font-size: 13px; font-weight: 700; line-height: 1.5; }
+.others { margin-top: 20px; }
+.others summary { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; font-size: 14px; font-weight: 700; cursor: pointer; list-style: none; }
+.others summary::-webkit-details-marker { display: none; }
+.others summary:focus-visible { outline: 2px solid var(--duit-brand); outline-offset: 2px; border-radius: 8px; }
+.others summary svg { color: var(--duit-muted-foreground); transition: transform 160ms ease; }
+.others[open] summary svg { transform: rotate(180deg); }
+.others .text { margin-top: 6px; color: var(--duit-muted-foreground); font-size: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .section .sectionHeading + .chips { margin-top: 18px; }
 .chips li { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 10px; background: var(--duit-muted); font-size: 14px; line-height: 1.5; }
@@ -200,7 +212,7 @@
   .sheet { margin: 24px -20px 0; padding: 0 20px; border-width: 1px 0; border-radius: 0; }
   .section { padding: 32px 0; scroll-margin-top: 80px; }
   .headline { font-size: 20px; }
-  .box, .questions { padding: 18px; }
+  .box, .questions, .positions > li { padding: 18px; }
   .rows > div { grid-template-columns: 76px minmax(0, 1fr); gap: 12px; }
   .mentions > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .placeActions { gap: 6px; }
@@ -208,5 +220,5 @@
   .segments { display: flex; }
   .segments button { flex: 1; padding: 0 6px; }
 }
-@media (prefers-reduced-motion: reduce) { .documents button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .documents button, .others summary svg { transition: none; } }
 @media print { .side, .bar, .tools { display: none !important; } .layout { display: block; } }
