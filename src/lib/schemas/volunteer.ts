@@ -3,6 +3,7 @@ import { z } from "zod";
 import { JOB_WORK_REGIONS } from "../job-query";
 import { hideMobileNumbers, phoneText } from "../phone";
 import { TIME_SLOTS, WEEKDAYS } from "../weekdays";
+import { listOfReadable } from "./list";
 import { PageInfoSchema } from "./page-info";
 
 export const VOLUNTEER_CATEGORIES = ["NURSING", "MEDICAL_SITE", "HEALTH_CAMPAIGN", "CARE", "OTHER"] as const;
@@ -117,10 +118,10 @@ export const VolunteerOrganizationSchema = z.object({
     openProgramCount: z.number().catch(0),
     programCount: z.number().catch(0),
   }),
-  programs: z.array(VolunteerProgramSchema),
+  programs: listOfReadable(VolunteerProgramSchema),
 });
 
-export const VolunteerPageSchema = z.object({ content: z.array(VolunteerProgramSchema), pageInfo: PageInfoSchema });
+export const VolunteerPageSchema = z.object({ content: listOfReadable(VolunteerProgramSchema), pageInfo: PageInfoSchema });
 
 export type VolunteerProgram = z.infer<typeof VolunteerProgramSchema>;
 export type VolunteerSession = z.infer<typeof VolunteerSessionSchema>;

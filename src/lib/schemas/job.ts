@@ -1,6 +1,7 @@
 import { decode } from "html-entities";
 import { z } from "zod";
 import { JOB_SOURCE_TYPES } from "../job-source";
+import { listOfReadable } from "./list";
 
 // Work24 text can arrive HTML-escaped; decode once before it reaches cards, details, or SEO.
 const OptionalTextSchema = z.string().nullable().optional().transform((value) => decode(value?.trim() ?? "", { scope: "strict" }));
@@ -77,7 +78,7 @@ export const JobPostingSchema = z.object({
 });
 
 export const JobPostingPageSchema = z.object({
-    content: z.array(JobPostingSchema),
+    content: listOfReadable(JobPostingSchema),
     pageInfo: z.object({
         hasNext: z.boolean(),
         nextCursor: z.string().nullable().optional(),

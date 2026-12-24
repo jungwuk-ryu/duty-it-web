@@ -3,6 +3,7 @@ import { HostSchema, type Host } from "./host";
 import { EventTypeFieldsSchema, resolveEventType } from "./event-type";
 import { isHttpUrl } from "../url";
 import { EventStatusGroupSchema, EventStatusSchema } from "./event-status";
+import { listOfReadable } from "./list";
 
 const LOCAL_DATE_TIME_WITHOUT_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/;
 
@@ -47,4 +48,4 @@ export const EventSchema = z.object({
 });
 export type Event = z.infer<typeof EventSchema>;
 
-export const EventListSchema = z.array(EventSchema);
+export const EventListSchema = listOfReadable(EventSchema);

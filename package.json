@@ -11,7 +11,7 @@
     "geo:audit": "tsx scripts/audit-geo.ts",
     "seo:notify-jobs": "tsx scripts/notify-job-indexing.ts",
     "seo:notify-indexnow": "tsx scripts/notify-indexnow.ts",
-    "test": "tsx --conditions=react-server --test src/lib/auth/*.test.ts src/lib/api/*.test.ts src/lib/*.test.ts src/lib/job-brief/*.test.ts"
+    "test": "tsx --conditions=react-server --test src/lib/auth/*.test.ts src/lib/api/*.test.ts src/lib/*.test.ts src/lib/job-brief/*.test.ts src/lib/schemas/*.test.ts"
   },
   "dependencies": {
     "@heroui/react": "^3.2.4",
