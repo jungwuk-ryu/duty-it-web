@@ -53,6 +53,11 @@ test("a failed refresh keeps the old result until it is too old, and is not retr
   await assert.rejects(late, /gone/);
   await assert.rejects(snapshot.get(), /gone/);
   assert.equal(loads.length, 4);
+  // With nothing left to show, it does not take as long.
+  pass(5);
+  const back = snapshot.get();
+  loads[4].resolve("b");
+  assert.equal(await back, "b");
 });
 
 test("a reader who needs a recent result waits for it", async () => {

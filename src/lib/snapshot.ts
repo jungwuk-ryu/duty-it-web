@@ -10,7 +10,8 @@ export type Snapshot<T> = {
 /**
  * Keeps the last result of `load` for everyone to share. Once it is older than `ttl`
  * the next reader starts a refresh, and is served the old one meanwhile: only the very
- * first result is waited for. After failures the old one stays until `maxAge`.
+ * first result is waited for. After failures the old one stays until `maxAge`, and is
+ * tried again every `retryAfter`: ten times as often once there is nothing to show.
  */
 export function createSnapshot<T>(
   load: () => Promise<T>,
@@ -18,13 +19,13 @@ export function createSnapshot<T>(
 ): Snapshot<T> {
   let last: { value: T; at: number } | null = null;
   let pending: Promise<T> | null = null;
-  let retryAt = 0;
+  let failedAt = -Infinity;
   let failure: unknown;
 
   function refresh(): Promise<T> {
     pending ??= load().then(
       (value) => { last = { value, at: now() }; return value; },
-      (error: unknown) => { failure = error; retryAt = now() + retryAfter; throw error; },
+      (error: unknown) => { failure = error; failedAt = now(); throw error; },
     ).finally(() => { pending = null; });
     return pending;
   }
@@ -33,11 +34,11 @@ export function createSnapshot<T>(
     const age = last ? now() - last.at : Infinity;
     if (last && age < maxAge) {
       // A failed refresh is told by the next reader who has nothing to fall back on.
-      if (age >= ttl && now() >= retryAt) void refresh().catch(() => {});
+      if (age >= ttl && now() - failedAt >= retryAfter) void refresh().catch(() => {});
       return last.value;
     }
     if (pending) return pending;
-    if (now() < retryAt) throw failure;
+    if (now() - failedAt < retryAfter / 10) throw failure;
     return refresh();
   }
 
