@@ -178,6 +178,9 @@
 
 @media (max-width: 1023px) {
   :global(body):has(.bar) :global(.app-theme-toggle) { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  /* The install banner would show behind the bar. The way to the app is in the header too. */
+  :global(body):has(.bar) :global(.smartbanner) { display: none; }
+  :global(html.smartbanner-show):has(.bar) { margin-bottom: 0; }
   .page { width: min(720px, calc(100% - 40px)); padding-bottom: 40px; }
   .layout { display: block; }
   .side { display: none; }
