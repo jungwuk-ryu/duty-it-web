@@ -36,12 +36,12 @@ export function EventSummary({ content, sourceUrl, level }: { content: EventCont
 }
 
 /** What the summary leaves open, to look for on the host's page or to send as a message. */
-export function EventQuestions({ event, content, level }: { event: Event; content: EventContent | null; level?: 2 | 3 }) {
+export function EventQuestions({ event, content, isClosed, level }: { event: Event; content: EventContent | null; isClosed: boolean; level?: 2 | 3 }) {
   const groups = getEventQuestions(event, content?.body ?? null)
     .map((group) => ({ ...group, message: writeQuestions(`‘${event.title}’ 안내를`, group.questions) }));
   if (groups.length === 0) return null;
   return (
-    <Section id="questions" label="신청 전에 물어볼 것" headline={content ? "요약에 없는 내용이에요" : "주최 측에 확인해 보세요"} level={level}>
+    <Section id="questions" label={isClosed ? "참가 전에 물어볼 것" : "신청 전에 물어볼 것"} headline={content ? "요약에 없는 내용이에요" : "주최 측에 확인해 보세요"} level={level}>
       <p className={styles.intro}>주최 페이지에도 없으면 그대로 복사해 문의해 보세요.</p>
       <QuestionList groups={groups} />
     </Section>

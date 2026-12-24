@@ -10,11 +10,10 @@ import type { Event } from "@/src/lib/schemas/event";
 import styles from "./event-plan.module.css";
 
 /** When it is and until when to apply, with today, the deadline and the event in one calendar. */
-export function EventPlan({ event, now }: { event: Event; now: Date }) {
+export function EventPlan({ event, isClosed, now }: { event: Event; isClosed: boolean; now: Date }) {
   const standing = getEventStanding(event, now);
   const when = eventWhen(event, now);
   const weeks = getPlanWeeks(event, now);
-  const isClosed = standing.isOpen === false && event.eventStatus !== "RECRUITMENT_WAITING";
   return (
     <div className={styles.plan}><div>
       <dl>

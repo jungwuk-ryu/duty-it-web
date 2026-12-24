@@ -44,6 +44,8 @@ export default function EventDetail({ event, content, now, platform, variant = "
   const { id, title, hosts, uri } = event;
   const poster = uploadUrl(event.thumbnail);
   const standing = getEventStanding(event, now);
+  // Nobody can apply any more, unlike an event that does not take anyone yet.
+  const isClosed = standing.isOpen === false && event.eventStatus !== "RECRUITMENT_WAITING";
   const isOver = event.eventStatus === "FINISHED";
   const entries = isOver ? [] : getEventCalendarEntries(event, now);
   const reminders = entries.map(({ name }) => name === "행사" ? "행사 시작" : "모집 마감").join("과 ");
@@ -80,13 +82,13 @@ export default function EventDetail({ event, content, now, platform, variant = "
         {isOver ? <Finished event={event} /> : tools}
       </header>
 
-      <EventPlan event={event} now={now} />
+      <EventPlan event={event} isClosed={isClosed} now={now} />
       <EventAppLink eventId={id} platform={platform} />
 
       <div className={`${detail.sheet} ${isPanel ? styles.panelSheet : ""}`}>
         <WithContent content={content}>{(summary) => <EventSummary content={summary} sourceUrl={uri} level={level} />}</WithContent>
         {!isOver && <EventShifts event={event} now={now} level={level} />}
-        {!isOver && <WithContent content={content}>{(summary) => <EventQuestions event={event} content={summary} level={level} />}</WithContent>}
+        {!isOver && <WithContent content={content}>{(summary) => <EventQuestions event={event} content={summary} isClosed={isClosed} level={level} />}</WithContent>}
         <Section id="host" label="주최" headline={hosts.map(({ name }) => name).join(" · ")} level={level}>
           <ul className={styles.hosts}>
             {hosts.map((host) => (
