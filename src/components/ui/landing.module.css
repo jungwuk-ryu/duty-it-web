@@ -22,9 +22,9 @@
 .list { margin-top: 48px; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-bottom: 14px; }
 .toolbar h2 { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.5; letter-spacing: -.03em; }
-.toolbar h2 span { margin-left: 4px; color: var(--duit-muted-foreground); font-weight: 400; }
-.sorts { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.sorts a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 10px; color: var(--duit-muted-foreground); font-size: 14px; text-decoration: none; }
+.toolbar h2 span { color: var(--duit-muted-foreground); font-weight: 400; white-space: nowrap; }
+.sorts { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 -10px 0 0; padding: 0; list-style: none; }
+.sorts a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 10px; color: var(--duit-muted-foreground); font-size: 14px; text-decoration: none; white-space: nowrap; }
 .sorts a:hover { color: var(--duit-foreground); }
 .sorts a[aria-current] { color: var(--duit-foreground); font-weight: 700; }
 .filters { display: flex; align-items: baseline; gap: 14px; margin-bottom: 10px; }
@@ -66,6 +66,8 @@
   .header { padding: 14px 0 24px; }
   .panel { padding: 22px 20px; }
   .list { margin-top: 36px; }
+  .sorts { gap: 0; margin: 0 0 0 -8px; }
+  .sorts a { padding: 0 8px; }
   /* A row to swipe through, so that the postings start on the first screens. */
   .filters { display: block; margin-inline: -20px; }
   .filters > span { display: block; width: auto; padding: 0 20px 6px; }

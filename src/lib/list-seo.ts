@@ -1,6 +1,7 @@
 import { getCursor, getEventFilters, getEventsSearchParams, type EventSearchParams } from "./event-query";
 import { FEEDS } from "./feed";
-import { getJobCursor, getJobFilters, getJobsHref, type JobsSearchParams } from "./job-query";
+import { getJobFilters, getJobsHref, type JobsSearchParams } from "./job-query";
+import { numberedTitle, readPage } from "./landing";
 import { getPageMetadata, SITE_ORIGIN, type Breadcrumb, type PageImage } from "./seo";
 import { getVolunteerCursor, getVolunteerFilters, getVolunteersHref, type VolunteerSearchParams } from "./volunteer-query";
 
@@ -26,11 +27,13 @@ export function getEventsListMetadata(params: EventSearchParams, knownTypes?: Re
 
 export function getJobsListMetadata(params: JobsSearchParams, image?: PageImage) {
   const filters = getJobFilters(params);
+  const page = readPage(params);
   return getPageMetadata({
-    title: filters.searchKeyword ? `${filters.searchKeyword} 채용 공고 | 듀잇` : `${JOBS_PAGE_HEADING} | 신규·3교대·상근·지역별 | 듀잇`,
+    title: numberedTitle(filters.searchKeyword ? `${filters.searchKeyword} 채용 공고 | 듀잇` : `${JOBS_PAGE_HEADING} | 신규·3교대·상근·지역별 | 듀잇`, page),
     description: JOBS_PAGE_DESCRIPTION,
-    url: `${SITE_ORIGIN}${getJobsHref(filters, getJobCursor(params))}`,
-    index: !filters.searchKeyword && !filters.workRegion && !filters.employmentType && !filters.closeType,
+    url: `${SITE_ORIGIN}${getJobsHref(filters, page)}`,
+    // Every page of the whole list, and none of what someone looked for in it.
+    index: getJobsHref(filters) === "/jobs",
     image, feeds: [FEEDS.jobs],
   });
 }

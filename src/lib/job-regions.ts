@@ -1,5 +1,5 @@
 import { getWorkplaces, REGION_LABELS } from "./job-brief/places";
-import type { JobWorkRegion } from "./job-query";
+import { JOB_WORK_REGIONS, type JobWorkRegion } from "./job-query";
 
 /** The API's regions by the names people use. */
 export const WORK_REGION_LABELS: Record<JobWorkRegion, string> = {
@@ -51,14 +51,37 @@ export function jobRegionHref(region: JobRegion): string {
   return `/jobs/regions/${region.slug}`;
 }
 
+/** The short names of the regions a posting names, and what follows the first in an address. */
+function readPlaces(workRegion: string): { labels: string[]; next: string } {
+  const places = getWorkplaces(workRegion);
+  if (places.length > 0) return { labels: places, next: "" };
+  const [first = "", next = ""] = workRegion.replace(/^\s*\(?\s*\d{5}\s*\)?(?!\d)\s*/, "").trim().split(/\s+/);
+  return { labels: [REGION_LABELS[first] ?? first], next };
+}
+
 /**
  * The regions a posting is open in, in its own order: one for an address, more for
  * "서울, 부산, 경기도", none for a place that names no region.
  */
 export function getJobRegions(workRegion: string): JobRegion[] {
-  const places = getWorkplaces(workRegion);
-  const first = workRegion.replace(/^\s*\(?\s*\d{5}\s*\)?(?!\d)\s*/, "").trim().split(/\s+/)[0] ?? "";
-  const labels = places.length > 0 ? places : [REGION_LABELS[first] ?? first];
-  const regions = labels.map((label) => BY_LABEL.get(label)).filter((region) => region != null);
+  const regions = readPlaces(workRegion).labels.map((label) => BY_LABEL.get(label)).filter((region) => region != null);
   return [...new Set(regions)];
+}
+
+/**
+ * The same by the API's codes, which still tell 광주 and 전남 apart. In an address of the
+ * two merged, the districts are what was 광주.
+ */
+export function getWorkRegionCodes(workRegion: string): JobWorkRegion[] {
+  const { labels, next } = readPlaces(workRegion);
+  return [...new Set(labels.flatMap((label): JobWorkRegion[] => {
+    if (label === "전남광주") return next.endsWith("구") ? ["GWANGJU"] : /[시군]$/.test(next) ? ["JEONNAM"] : ["GWANGJU", "JEONNAM"];
+    return JOB_WORK_REGIONS.filter((code) => WORK_REGION_LABELS[code] === label);
+  }))];
+}
+
+/** What people call a region: 전남, 전남도, 전라남도. */
+export function getWorkRegionNames(code: JobWorkRegion): string[] {
+  const label = WORK_REGION_LABELS[code];
+  return [label, `${label}시`, `${label}도`, ...Object.keys(REGION_LABELS).filter((name) => REGION_LABELS[name] === label)];
 }

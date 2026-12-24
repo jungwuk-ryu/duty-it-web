@@ -1,19 +1,6 @@
 import "server-only";
 
 import { JobPosting, JobPostingPage, JobPostingPageSchema, JobPostingSchema } from "@/src/lib/schemas/job";
-import type { JobWorkRegion, JobEmploymentType, JobCloseType } from "../job-query";
-
-export { JOB_WORK_REGIONS, JOB_EMPLOYMENT_TYPES, JOB_CLOSE_TYPES } from "../job-query";
-export type { JobWorkRegion, JobEmploymentType, JobCloseType };
-
-type FetchJobPostingsOptions = {
-    cursor?: string | null;
-    size?: number;
-    workRegions?: JobWorkRegion[];
-    employmentTypes?: JobEmploymentType[];
-    closeTypes?: JobCloseType[];
-    searchKeyword?: string | null;
-};
 
 const API_BASE = process.env.API_BASE!;
 
@@ -29,30 +16,11 @@ export class JobPostingsFetchError extends Error {
     }
 }
 
-export async function fetchJobPostings(options: FetchJobPostingsOptions = {}, request?: { cache: "no-store"; signal: AbortSignal }): Promise<JobPostingPage> {
-    const {
-        cursor = null,
-        size = 12,
-        workRegions = [],
-        employmentTypes = [],
-        closeTypes = [],
-        searchKeyword = null,
-    } = options;
-    const params = new URLSearchParams({
-        size: `${size}`,
-        bookmarked: "false",
-    });
-
+export async function fetchJobPostings({ cursor, size }: { cursor: string | null; size: number }, request: { cache: "no-store"; signal: AbortSignal }): Promise<JobPostingPage> {
+    const params = new URLSearchParams({ size: `${size}`, bookmarked: "false" });
     if (cursor) params.set("cursor", cursor);
-    if (searchKeyword?.trim()) params.set("searchKeyword", searchKeyword.trim());
-    workRegions.forEach((region) => params.append("workRegions", region));
-    employmentTypes.forEach((type) => params.append("employmentTypes", type));
-    closeTypes.forEach((type) => params.append("closeTypes", type));
 
-    const response = await fetch(`${API_BASE}/v1/job-postings?${params.toString()}`, {
-        ...(request ? { cache: request.cache } : { next: { revalidate: 60 } }),
-        signal: request?.signal ?? AbortSignal.timeout(15_000),
-    });
+    const response = await fetch(`${API_BASE}/v1/job-postings?${params}`, request);
     const json = await getResponseJson(response);
 
     if (!response.ok) {

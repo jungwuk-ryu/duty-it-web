@@ -10,7 +10,7 @@ import { getBreadcrumbList, SITE_ORIGIN, type Breadcrumb } from "./seo";
 import { getKoreanDate, koreanDate } from "./seo-date";
 import { WEBSITE_ID } from "./site-info";
 
-export const JOB_SORTS: Record<JobSort, string> = { newest: "최신 등록순", deadline: "마감 임박순" };
+export const JOB_SORTS: Record<JobSort, string> = { newest: "최신순", deadline: "마감 임박순" };
 
 export type LandingQuery = {
   page: number;

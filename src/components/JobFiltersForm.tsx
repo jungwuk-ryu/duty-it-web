@@ -28,8 +28,8 @@ export default function JobFiltersForm({
     <form action="/jobs" role="search" aria-label="채용 공고 검색" className="grid grid-cols-2 gap-2 lg:grid-cols-[minmax(0,1fr)_150px_160px_160px_auto]">
       <label className="col-span-2 flex h-12 items-center gap-2 rounded-xl border border-input bg-background px-4 text-muted-foreground transition-colors focus-within:border-foreground focus-within:ring-1 focus-within:ring-foreground lg:col-span-1">
         <Search aria-hidden="true" className="size-5 shrink-0" strokeWidth={2} />
-        <span className="sr-only">공고명 또는 기관명</span>
-        <input className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground" type="search" name="q" defaultValue={searchKeyword} placeholder="공고명 또는 기관명으로 검색" enterKeyHint="search" />
+        <span className="sr-only">병원, 지역, 부서, 근무 형태</span>
+        <input className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground" type="search" name="q" defaultValue={searchKeyword} placeholder="병원, 지역, 부서, 근무 형태" enterKeyHint="search" />
       </label>
       <SelectDropdown className={quiet} label="근무 지역" name="region" options={workRegionOptions} value={selectedWorkRegion} onValueChange={setSelectedWorkRegion} />
       <SelectDropdown className={quiet} label="고용 형태" name="employmentType" options={employmentTypeOptions} value={selectedEmploymentType} onValueChange={setSelectedEmploymentType} />

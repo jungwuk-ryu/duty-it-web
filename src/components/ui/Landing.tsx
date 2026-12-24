@@ -71,7 +71,7 @@ export function Landing({ breadcrumbs, heading, intro, sentences, before, list, 
 
 /** Ways to narrow a list down, or in to the pages below it. */
 export function ChipNav({ label, name, options, isFilter = false }: {
-  label: string;
+  label?: string;
   /** What screen readers call it. */
   name: string;
   options: ChipOption[];
@@ -80,7 +80,7 @@ export function ChipNav({ label, name, options, isFilter = false }: {
 }) {
   return (
     <nav className={styles.filters} aria-label={name}>
-      <span aria-hidden>{label}</span>
+      {label && <span aria-hidden>{label}</span>}
       <ChipRow>
         {options.map(({ label: text, href, count, isCurrent }) => (
           <li key={href}><Link href={href} prefetch={false} rel={isFilter ? "nofollow" : undefined} scroll={!isFilter} aria-current={isCurrent || undefined}>{text}{count != null && <span>{count.toLocaleString("ko-KR")}</span>}</Link></li>
@@ -106,7 +106,7 @@ export function Bars({ rows }: { rows: { label: string; count: number; color?: s
   );
 }
 
-function Pagination({ page, pages, href }: { page: number; pages: number; href: (page: number) => string }) {
+export function Pagination({ page, pages, href }: { page: number; pages: number; href: (page: number) => string }) {
   const shown = [...new Set([1, page - 1, page, page + 1, pages])].filter((number) => number >= 1 && number <= pages);
   return (
     <nav aria-label="목록 쪽 이동" className={styles.pagination}>

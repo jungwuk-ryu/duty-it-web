@@ -16,6 +16,8 @@ export type JobType = {
   group: "terms" | "unit" | "place";
   /** What is counted as one, for the reader. */
   rule: string;
+  /** What else people search for it by. */
+  also?: readonly string[];
   matches: (job: MarketJob) => boolean;
   /** How its page starts out, if not with the latest. */
   sort?: JobSort;
@@ -45,17 +47,17 @@ export function offersDormitory({ job, brief }: Pick<MarketJob, "job" | "brief">
 export const JOB_TYPES: readonly JobType[] = [
   {
     slug: "newcomers", label: "신규 가능", heading: "신규 간호사 채용", group: "terms",
-    rule: "신입을 뽑거나 경력을 따지지 않는 공고예요.",
+    rule: "신입을 뽑거나 경력을 따지지 않는 공고예요.", also: ["신규", "신입", "신졸"],
     matches: ({ brief: { requirements: { career } } }) => career != null && takesNewcomers(career),
   },
   {
     slug: "graduating", label: "졸업예정자", heading: "졸업예정 간호사 채용", group: "terms",
-    rule: "졸업예정자도 지원할 수 있다고 적은 공고예요. 지난 졸업 연도를 적은 공고는 뺐어요.",
+    rule: "졸업예정자도 지원할 수 있다고 적은 공고예요. 지난 졸업 연도를 적은 공고는 뺐어요.", also: ["예비", "간호대학생", "간호학생", "간호대생"],
     matches: ({ brief }) => brief.takesGraduating && !brief.mayBeOver,
   },
   {
     slug: "closing-soon", label: "이번 주 마감", heading: "마감 임박 간호사 채용", group: "terms", sort: "deadline",
-    rule: "오늘부터 7일 안에 접수가 끝나는 공고예요.",
+    rule: "오늘부터 7일 안에 접수가 끝나는 공고예요.", also: ["마감 임박"],
     matches: ({ brief: { closing: { date } } }) => date != null && daysUntil(date) >= 0 && daysUntil(date) <= 7,
   },
   {
@@ -65,7 +67,7 @@ export const JOB_TYPES: readonly JobType[] = [
   },
   {
     slug: "night", label: "나이트 전담", heading: "나이트 전담 간호사 채용", group: "terms",
-    rule: "밤 근무만 맡는 공고예요. 나이트 킵이라고도 적어요.",
+    rule: "밤 근무만 맡는 공고예요. 나이트 킵이라고도 적어요.", also: ["나이트 킵", "야간 전담"],
     matches: ({ brief }) => getShiftKind(brief) === "night",
   },
   {
@@ -75,17 +77,17 @@ export const JOB_TYPES: readonly JobType[] = [
   },
   {
     slug: "daytime", label: "상근·주간", heading: "상근 간호사 채용", group: "terms",
-    rule: "교대 없이 낮에 일하는 공고예요.",
+    rule: "교대 없이 낮에 일하는 공고예요.", also: ["주간 근무", "통상 근무"],
     matches: ({ brief }) => getShiftKind(brief) === "daytime",
   },
   {
     slug: "part-time", label: "시간제", heading: "시간제 간호사 채용", group: "terms",
-    rule: "하루나 한 주에 일하는 시간이 짧은 시간제 공고예요.",
+    rule: "하루나 한 주에 일하는 시간이 짧은 시간제 공고예요.", also: ["파트타임", "아르바이트", "알바"],
     matches: ({ brief }) => isPartTime(brief),
   },
   {
     slug: "dormitory", label: "기숙사", heading: "기숙사 있는 간호사 채용", group: "terms",
-    rule: "기숙사나 숙소를 적은 공고예요. 들어갈 수 있는 조건은 공고마다 달라요.",
+    rule: "기숙사나 숙소를 적은 공고예요. 들어갈 수 있는 조건은 공고마다 달라요.", also: ["숙소", "사택"],
     matches: offersDormitory,
   },
   {
@@ -95,7 +97,7 @@ export const JOB_TYPES: readonly JobType[] = [
   },
   {
     slug: "icu", label: "중환자실", heading: "중환자실 간호사 채용", group: "unit",
-    rule: "중환자실이나 집중치료실에서 일하는 공고예요.",
+    rule: "중환자실이나 집중치료실에서 일하는 공고예요.", also: ["집중치료실", "ICU"],
     matches: inUnit(/중환자|집중\s*치료|ICU/i),
   },
   {
@@ -110,12 +112,12 @@ export const JOB_TYPES: readonly JobType[] = [
   },
   {
     slug: "dialysis", label: "인공신장실", heading: "인공신장실 간호사 채용", group: "unit",
-    rule: "인공신장실(투석실)에서 일하는 공고예요.",
+    rule: "인공신장실(투석실)에서 일하는 공고예요.", also: ["투석실", "혈액 투석"],
     matches: inUnit(/인공\s*신장|투석/),
   },
   {
     slug: "endoscopy-checkup", label: "내시경·검진", heading: "내시경실·검진센터 간호사 채용", group: "unit",
-    rule: "내시경실이나 건강검진센터에서 일하는 공고예요.",
+    rule: "내시경실이나 건강검진센터에서 일하는 공고예요.", also: ["건강검진"],
     matches: inUnit(/내시경|검진|건진/),
   },
   {

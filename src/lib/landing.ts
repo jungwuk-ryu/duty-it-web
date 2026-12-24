@@ -27,6 +27,11 @@ export function paginate<Item>(items: readonly Item[], page: number): { items: I
   return page > pages ? null : { items: items.slice((page - 1) * LANDING_PAGE_SIZE, page * LANDING_PAGE_SIZE), pages };
 }
 
+/** A later page's title, so that no two are the same. */
+export function numberedTitle(title: string, page: number): string {
+  return page > 1 ? title.replace(/ \| 듀잇$/, ` (${page}쪽) | 듀잇`) : title;
+}
+
 export function getLandingMetadata({ title, description, path, href, page, isListed, image }: {
   title: string; description: string;
   /** The page itself, and the same with what was asked of it. */
@@ -36,8 +41,7 @@ export function getLandingMetadata({ title, description, path, href, page, isLis
   image?: PageImage;
 }): Metadata {
   return getPageMetadata({
-    title: page > 1 ? title.replace(/ \| 듀잇$/, ` (${page}쪽) | 듀잇`) : title,
-    description, url: `${SITE_ORIGIN}${href}`, image,
+    title: numberedTitle(title, page), description, url: `${SITE_ORIGIN}${href}`, image,
     // Filtered, sorted and later pages only rearrange the same postings.
     index: isListed && href === path,
   });
