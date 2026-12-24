@@ -1,0 +1,9 @@
+/* Keyframes and not transitions, which next-themes turns off while the colors change. The sun or
+   moon that goes loses its lines and shrinks; the one that comes grows and is then drawn. */
+.path { transform-box: fill-box; transform-origin: center; stroke-dasharray: 1; }
+.hidden { scale: 0; stroke-dashoffset: 1; }
+.moving .shown { animation: draw 700ms ease-in-out; }
+.moving .hidden { animation: erase 700ms ease-in-out; }
+@keyframes draw { 0% { scale: 0; stroke-dashoffset: 1; } 55% { stroke-dashoffset: 1; } 100% { scale: 1; stroke-dashoffset: 0; } }
+@keyframes erase { 0% { scale: 1; stroke-dashoffset: 0; } 45% { stroke-dashoffset: 1; } 100% { scale: 0; stroke-dashoffset: 1; } }
+@media (prefers-reduced-motion: reduce) { .moving .shown, .moving .hidden { animation: none; } }

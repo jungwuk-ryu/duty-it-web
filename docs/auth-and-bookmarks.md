@@ -37,7 +37,7 @@
 ## 북마크 연동
 
 - 첨부 컴포넌트는 기존 shadcn 경로인 `src/components/ui/bookmark-icon-button.tsx`에 통합했습니다. 이 프로젝트의 import alias는 `@/src/components/ui`이며, 글로벌 스타일은 `src/app/globals.css`입니다. TypeScript·Tailwind·shadcn 및 Button 의존성은 이미 설치되어 있습니다.
-- 추가 실행 의존성은 첨부 애니메이션용 `framer-motion`과 Next.js 밖에서도 서버 코드 경계를 확인하는 `server-only`입니다. `tsx`는 자동 테스트 실행용 개발 의존성입니다.
+- 첨부 애니메이션(저장할 때 커지는 아이콘과 파티클)은 `bookmark-icon-button.module.css`의 CSS로 구현했습니다. 북마크 버튼은 거의 모든 화면에 있어 애니메이션 라이브러리를 쓰면 첫 로드가 그만큼 무거워집니다. 추가 실행 의존성은 Next.js 밖에서도 서버 코드 경계를 확인하는 `server-only`입니다. `tsx`는 자동 테스트 실행용 개발 의존성입니다.
 - 임의의 랜덤 값을 렌더마다 생성하는 예제를 고정 파티클 값으로 조정했습니다. 접근 가능한 버튼 이름, `aria-pressed`, 저장 중 중복 입력 차단과 reduced motion 지원을 추가했습니다. 별도 이미지 자산이 필요하지 않습니다.
 - 행사 카드, 채용 카드와 채용 상세에 버튼을 제공합니다. 버튼은 카드 링크와 별도 요소이므로 저장 중 상세 페이지가 열리지 않습니다. 비로그인 사용자는 돌아올 주소를 포함해 로그인 페이지로 이동합니다.
 - 저장 상태와 결과는 기존 `/v1/bookmarks/{eventId}`, `/v1/job-bookmarks/{jobPostingId}` API를 기준으로 합니다. 중복 카드의 조회는 합치며, 실패한 토글을 자동 재전송하지 않습니다. 결과가 불확실하면 다음 클릭에서 서버 상태만 재확인합니다.
