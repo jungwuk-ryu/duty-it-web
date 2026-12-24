@@ -3,7 +3,7 @@ import { FEEDS } from "./feed";
 import { getJobFilters, getJobsHref, type JobsSearchParams } from "./job-query";
 import { numberedTitle, readPage } from "./landing";
 import { getPageMetadata, SITE_ORIGIN, type Breadcrumb, type PageImage } from "./seo";
-import { getVolunteerCursor, getVolunteerFilters, getVolunteersHref, type VolunteerSearchParams } from "./volunteer-query";
+import { getVolunteerFilters, getVolunteersHref, getVolunteersPosition, type VolunteerSearchParams } from "./volunteer-query";
 
 export const EVENTS_BREADCRUMBS: readonly Breadcrumb[] = [{ name: "듀잇", path: "/" }, { name: "대외활동·행사", path: "/events" }];
 export const EVENTS_PAGE_HEADING = "간호대학생·간호사 대외활동";
@@ -43,13 +43,12 @@ export const VOLUNTEERS_PAGE_DESCRIPTION = "병원·보건소·치매안심센�
 
 export function getVolunteersListMetadata(params: VolunteerSearchParams, image?: PageImage) {
   const filters = getVolunteerFilters(params);
-  const href = getVolunteersHref(filters, getVolunteerCursor(params));
+  const position = getVolunteersPosition(params);
   return getPageMetadata({
-    title: filters.keyword ? `${filters.keyword} 봉사활동 | 듀잇` : `${VOLUNTEERS_PAGE_HEADING} | 병원·보건소·헌혈 봉사 | 듀잇`,
+    title: numberedTitle(filters.keyword ? `${filters.keyword} 봉사활동 | 듀잇` : `${VOLUNTEERS_PAGE_HEADING} | 병원·보건소·헌혈 봉사 | 듀잇`, position.page ?? 1),
     description: VOLUNTEERS_PAGE_DESCRIPTION,
-    url: `${SITE_ORIGIN}${href}`,
-    // Later pages carry a cursor that is good for a few minutes.
-    index: href === "/volunteers",
+    url: `${SITE_ORIGIN}${getVolunteersHref(filters, position)}`,
+    index: getVolunteersHref(filters) === "/volunteers",
     image, feeds: [FEEDS.volunteers],
   });
 }

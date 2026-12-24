@@ -1,4 +1,5 @@
 import { findJobRegion, type JobRegion } from "./job-regions";
+import { readPage } from "./landing";
 import type { VolunteerCategory, VolunteerEligibility } from "./schemas/volunteer";
 import { TIME_SLOT_LABELS, VOLUNTEER_CATEGORY_LABELS, WEEKDAY_LABELS, weekdaysText } from "./volunteers";
 import { WEEKDAYS, type TimeSlot, type Weekday } from "./weekdays";
@@ -38,8 +39,12 @@ export type VolunteerFilters = {
   times: string[];
   who: string | null;
   online: boolean;
+  /** The slug of a kind of volunteering, as in /volunteers/types/hospital. */
+  type: string | null;
   sort: VolunteerSort;
 };
+/** How far into the list one is: by number in what the site keeps, by the API's cursor in the rest. */
+export type VolunteersPosition = { page?: number; cursor?: string | null };
 export type VolunteerSearchParams = Record<string, string | string[] | undefined>;
 
 const read = (params: VolunteerSearchParams, name: string) => {
@@ -64,15 +69,21 @@ export function getVolunteerFilters(params: VolunteerSearchParams): VolunteerFil
     times: chosen(VOLUNTEER_TIME_CHOICES, params.time),
     who: choice(VOLUNTEER_WHO_CHOICES, read(params, "who")),
     online: read(params, "online") === "true",
+    type: /^[a-z-]{2,30}$/.exec(read(params, "type"))?.[0] ?? null,
     sort: read(params, "sort") === "latest" ? "latest" : "deadline",
   };
 }
 
-export function getVolunteerCursor(params: VolunteerSearchParams): string | null {
-  return read(params, "cursor") || null;
+/** Whether it asks for what the site keeps. Care work and the rest are thousands, and few of them near nursing. */
+export function isKeptCategory({ category }: Pick<VolunteerFilters, "category">): boolean {
+  return category !== "care" && category !== "other";
 }
 
-export function getVolunteersHref(filters: Partial<VolunteerFilters>, cursor: string | null = null): string {
+export function getVolunteersPosition(params: VolunteerSearchParams): VolunteersPosition {
+  return isKeptCategory(getVolunteerFilters(params)) ? { page: readPage(params) } : { cursor: read(params, "cursor") || null };
+}
+
+export function getVolunteersHref(filters: Partial<VolunteerFilters>, { page = 1, cursor }: VolunteersPosition = {}): string {
   const query = new URLSearchParams();
   if (filters.keyword) query.set("q", filters.keyword);
   if (filters.region) query.set("region", filters.region.slug);
@@ -81,8 +92,10 @@ export function getVolunteersHref(filters: Partial<VolunteerFilters>, cursor: st
   for (const day of filters.days ?? []) query.append("day", day);
   for (const time of filters.times ?? []) query.append("time", time);
   if (filters.online) query.set("online", "true");
+  if (filters.type) query.set("type", filters.type);
   if (filters.sort === "latest") query.set("sort", "latest");
   if (cursor) query.set("cursor", cursor);
+  if (page > 1) query.set("page", String(page));
   return query.size > 0 ? `/volunteers?${query}` : "/volunteers";
 }
 

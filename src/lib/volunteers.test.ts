@@ -10,8 +10,9 @@ import {
 import { describeVolunteers, filterPrograms, getVolunteersDescription, readVolunteerLandingQuery, sortPrograms, volunteerLandingHref } from "./volunteer-landing";
 import { byLastPosted, byRecruitmentEnd, listOrganizers, openPrograms, similarPrograms, summarizeVolunteers } from "./volunteer-market";
 import {
-  getVolunteerConditions, getVolunteerCursor, getVolunteerFilters, getVolunteersHref, toVolunteerApiParams, type VolunteerSearchParams,
+  getVolunteerConditions, getVolunteerFilters, getVolunteersHref, getVolunteersPosition, toVolunteerApiParams, type VolunteerSearchParams,
 } from "./volunteer-query";
+import { findPrograms } from "./volunteer-search";
 import {
   getVolunteerBreadcrumbs, getVolunteerDescription, getVolunteerListStructuredData, getVolunteerPageTitle, getVolunteerStructuredData, isVolunteerListed,
 } from "./volunteer-seo";
@@ -87,23 +88,40 @@ test("a program is placed by its region, and one done from home is not placed", 
 });
 
 test("filters are read from an address and written back to it", () => {
-  const params = { q: "  치매  센터 ", region: "seoul", category: "nursing", who: "student", day: ["sun", "sat", "someday"], time: "evening", online: "true", sort: "latest", cursor: "abc" };
+  const params = { q: "  치매  센터 ", region: "seoul", category: "nursing", who: "student", day: ["sun", "sat", "someday"], time: "evening", online: "true", type: "hospital", sort: "latest", page: "3", cursor: "abc" };
   const filters = getVolunteerFilters(params);
-  assert.equal(getVolunteersHref(filters, getVolunteerCursor(params)), `/volunteers?q=${encodeURIComponent("치매")}+${encodeURIComponent("센터")}&region=seoul&category=nursing&who=student&day=sat&day=sun&time=evening&online=true&sort=latest&cursor=abc`);
+  assert.equal(getVolunteersHref(filters, getVolunteersPosition(params)), `/volunteers?q=${encodeURIComponent("치매")}+${encodeURIComponent("센터")}&region=seoul&category=nursing&who=student&day=sat&day=sun&time=evening&online=true&type=hospital&sort=latest&page=3`);
   assert.deepEqual(getVolunteerConditions(filters), ["“치매 센터” 검색", "서울", "간호학생 가능", "간호 역량", "주말 저녁", "비대면"]);
   assert.equal(toVolunteerApiParams(filters).toString(), new URLSearchParams([
     ["sort", "LATEST"], ["keyword", "치매 센터"], ["regions", "SEOUL"], ["categories", "NURSING"], ["weekdays", "SATURDAY"], ["weekdays", "SUNDAY"],
     ["timeSlots", "EVENING"], ["eligibility", "NURSING_STUDENT"], ["online", "true"],
   ]).toString());
+  // The thousands that the site does not keep are read page by page.
+  assert.equal(getVolunteersHref({ category: "care" }, getVolunteersPosition({ category: "care", page: "3", cursor: "abc" })), "/volunteers?category=care&cursor=abc");
   // One letter is no keyword to the API, and every day of the week is no limit.
   assert.equal(getVolunteersHref(getVolunteerFilters({ q: "간", region: "atlantis", category: "constructor", day: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], sort: "distance" })), "/volunteers");
 });
 
 test("only the plain list is for search", () => {
   const robots = (params: VolunteerSearchParams) => (getVolunteersListMetadata(params).robots as { index: boolean }).index;
-  assert.equal(robots({}), true);
-  for (const params of [{ q: "헌혈" }, { region: "seoul" }, { day: "sat" }, { sort: "latest" }, { cursor: "abc" }]) assert.equal(robots(params), false);
+  for (const params of [{}, { page: "2" }]) assert.equal(robots(params), true);
+  for (const params of [{ q: "헌혈" }, { region: "seoul" }, { day: "sat" }, { type: "hospital" }, { sort: "latest" }, { category: "care", cursor: "abc" }]) assert.equal(robots(params), false);
   assert.equal(getVolunteersListMetadata({ region: "seoul" }).alternates.canonical, "https://www.dutyit.net/volunteers?region=seoul");
+});
+
+test("a program is found by its place, its kind and its days, not only by its name", () => {
+  const programs = [
+    program({ id: 1, region: "BUSAN", sigungu: "해운대구", place: null, weekdays: ["SATURDAY"], recruitEndDate: "2026-12-30" }),
+    program({ id: 2, organization: { id: 8, name: "듀잇요양병원" }, category: "NURSING", timeSlots: ["EVENING"], tags: ["LICENSE_REQUIRED"], eligibleFor: ["ALL", "NURSE"], recruitEndDate: "2026-12-28" }),
+    program({ id: 3, title: "헌혈 캠페인", organization: { id: 9, name: "듀잇대학교병원" }, place: "재택", region: null, sigungu: null, recruitEndDate: "2026-12-26" }),
+  ];
+  const find = (params: VolunteerSearchParams) => findPrograms(programs, getVolunteerFilters(params)).map(({ id }) => id);
+  for (const [q, found] of [
+    ["부산", [1]], ["해운대 병원", [1]], ["주말 병원 봉사", [1]], ["토요일", [1]], ["요양병원", [2]], ["서울 저녁", [2]], ["듀잇대병원", [3]], ["비대면", [3]],
+    ["진료실", [3, 2, 1]], ["간호대학생 봉사", [3, 2, 1]], ["병원봉사", [3, 2, 1]], ["의료봉사", []], ["제주", []],
+  ] as const) assert.deepEqual(find({ q }), found, q);
+  assert.deepEqual([find({ who: "student" }), find({ category: "nursing" }), find({ region: "busan" }), find({ online: "true" })], [[3, 1], [2], [1], [3]]);
+  assert.deepEqual([find({ day: ["sat", "sun"] }), find({ time: "evening" }), find({ day: "mon", time: "evening" })], [[1], [2], [2]]);
 });
 
 test("kinds of volunteering are told apart by where and what", () => {

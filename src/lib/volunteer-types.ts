@@ -11,6 +11,8 @@ export type VolunteerType = {
   heading: string;
   /** What is counted as one, for the reader. */
   rule: string;
+  /** What else people search for it by. */
+  also?: readonly string[];
   matches: (program: VolunteerProgram) => boolean;
 };
 
@@ -32,7 +34,7 @@ export const VOLUNTEER_TYPES: readonly VolunteerType[] = [
   },
   {
     slug: "care", label: "요양병원·요양원", heading: "요양병원·요양원 봉사활동",
-    rule: "요양병원과 요양원, 주간보호센터에서 하는 봉사예요.",
+    rule: "요양병원과 요양원, 주간보호센터에서 하는 봉사예요.", also: ["주간보호"],
     matches: named(CARE_HOME),
   },
   {
@@ -62,7 +64,7 @@ export const VOLUNTEER_TYPES: readonly VolunteerType[] = [
   },
   {
     slug: "medical", label: "의료봉사", heading: "의료봉사·무료 진료 봉사활동",
-    rule: "의료봉사단과 무료 진료소에서 진료를 돕는 봉사예요.",
+    rule: "의료봉사단과 무료 진료소에서 진료를 돕는 봉사예요.", also: ["무료 진료"],
     matches: ({ title, summary }) => /의료\s*봉사(?!회)|의료\s*부스|(?:무료|나눔)\s*진료|진료소/.test(`${title} ${summary ?? ""}`),
   },
   {
@@ -77,7 +79,7 @@ export const VOLUNTEER_TYPES: readonly VolunteerType[] = [
   },
   {
     slug: "online", label: "비대면", heading: "비대면 보건 봉사활동",
-    rule: "집에서 할 수 있는 봉사예요.",
+    rule: "집에서 할 수 있는 봉사예요.", also: ["재택", "온라인"],
     matches: isOnline,
   },
 ];
