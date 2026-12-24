@@ -24,5 +24,7 @@ export function getJobDeadlineLabel(receiptCloseDt: string): string {
 }
 
 export function getJobTitle(job: JobPosting): string {
-    return job.wantedTitle || job.jobsNm || "제목 미정 채용 공고";
+    // Some hospitals cut long titles in their own lists: "경력 간호사 채...", "3교...".
+    const title = job.wantedTitle?.trim().replace(/채용?\s*(?:\.{2,}|…)$/, "채용").replace(/\s*(?:\.{3,}|…)$/, "…");
+    return title || job.jobsNm || "제목 미정 채용 공고";
 }

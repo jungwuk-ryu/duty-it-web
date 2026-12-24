@@ -18,12 +18,17 @@ import { getIsoDateTime } from "./seo-date";
 import { getBreadcrumbList, SITE_ORIGIN } from "./seo";
 import { isHttpUrl } from "./url";
 
+/** Of a title in the description: the wards come early, and what follows them is cut in results anyway. */
+const LONGEST_SUBJECT = 45;
+
 /** A posting's brief, read once for a page's metadata and its body. */
 export const getJobBrief = cache((job: JobPosting) => readJobBrief(job));
 
 export function getJobCanonicalUrl(id: number): string {
   return `${SITE_ORIGIN}/jobs/${id}`;
 }
+
+const squash = (text: string) => text.replace(/[^\p{L}\p{N}]/gu, "");
 
 /** The occupation without Work24's code: "간호사(304000)". */
 export function getJobOccupation(job: Pick<JobPosting, "jobsNm">): string {
@@ -37,13 +42,20 @@ export function getJobOccupation(job: Pick<JobPosting, "jobsNm">): string {
 export function getJobPageTitle(job: JobPosting): string {
   const title = getJobTitle(job).replace(/\s+/g, " ").trim();
   const employer = plainName(job.company.corpNm);
-  const squash = (text: string) => text.replace(/[^\p{L}\p{N}]/gu, "");
   const isNamed = employer.split(/\s+/).some((word) => squash(word).length > 2 && squash(title).includes(squash(word)));
   const subject = !employer || isNamed ? title : `${employer} ${title}`;
   const place = job.workRegion ? getJobLocationSummary(job.workRegion) : "";
   // An address that names no region is no place to search by.
   const where = place && place.length <= 12 ? `${place} 간호사 채용` : "간호사 채용";
   return subject.length > 48 ? `${subject} | 듀잇` : `${subject} | ${where} | 듀잇`;
+}
+
+/** The title without the employer in front of it, however spaced or bracketed: "[목동병원] 간호사 모집" → "간호사 모집". */
+function titleAfterEmployer(title: string, employer: string): string {
+  const [, name = "", afterName = ""] = /^[[(<【]([^\])>】]*)[\])>】]\s*(.+)$/.exec(title) ?? [];
+  if (name.split(" ").some((word) => squash(word).length > 2 && squash(employer).includes(squash(word)))) return afterName;
+  const spelled = [...squash(employer)].join("[^\\p{L}\\p{N}]*");
+  return spelled && title.replace(new RegExp(`^[^\\p{L}\\p{N}]*${spelled}(?![\\p{L}\\p{N}])[^\\p{L}\\p{N}[(<【]*`, "u"), "") || title;
 }
 
 /** The answers a search result has room for, in the order nurses ask them. */
@@ -64,11 +76,14 @@ export function getJobMetadataDescription(job: JobPosting, brief: JobBrief = get
     : brief.closing.kind === "onHire" ? "채용되면 마감됩니다."
     : brief.closing.kind === "ongoing" ? "상시 채용입니다."
     : "마감일은 원문에서 확인하세요.";
+  // A hospital hires for several wards at once, and only the title tells those postings apart.
+  const title = titleAfterEmployer(getJobTitle(job).replace(/\s+/g, " ").trim(), employer);
+  const subject = title.length > LONGEST_SUBJECT ? `${title.slice(0, LONGEST_SUBJECT - 1).trimEnd()}…` : title.replace(/[.!\s]+$/, "");
   return [
     `${who}${getJobOccupation(job) || "간호"} 채용.`,
     facts.length > 0 ? `${facts.join(" · ")}.` : null,
     until,
-    "근무 시간, 지원 자격, 복지, 전형 순서와 준비할 서류를 정리했습니다.",
+    `‘${subject}’${subject.endsWith("공고") ? "" : " 공고"}의 근무 시간, 지원 자격, 복지, 전형 순서와 준비할 서류를 정리했습니다.`,
   ].filter(Boolean).join(" ").replace(/\s+/g, " ");
 }
 

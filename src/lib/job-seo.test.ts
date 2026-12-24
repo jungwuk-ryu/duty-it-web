@@ -103,6 +103,27 @@ test("descriptions answer pay, hours, career and contract first, and say when it
   assert.match(getJobMetadataDescription({ ...job, isActive: false }), /접수가 마감된 공고입니다/);
 });
 
+test("descriptions tell the wards of one hospital apart", () => {
+  const named = (wantedTitle: string, corpNm = "테스트병원") => /‘(.*)’(?: 공고)?의 근무/.exec(getJobMetadataDescription({ ...job, wantedTitle, company: { ...job.company, corpNm } }))?.[1];
+  assert.equal(named("[테스트병원] 중환자실 간호사 모집"), "중환자실 간호사 모집");
+  assert.equal(named("테스트병원 응급실 간호사"), "응급실 간호사");
+  assert.equal(named("테스트병원 간호사 모집합니다!!"), "간호사 모집합니다");
+  assert.equal(named("테스트병원 간호사 채용공고"), "간호사 채용공고");
+  assert.doesNotMatch(getJobMetadataDescription({ ...job, wantedTitle: "간호사 채용공고" }), /공고’ 공고/);
+  assert.equal(named("[목동병원] 외래 간호사 모집", "이화여자대학교 목동병원"), "외래 간호사 모집");
+  assert.equal(named("한림대학교성심병원 간호부 [정규직]", "한림대학교 성심병원"), "간호부 [정규직]");
+  // What only begins like the name, or is all there is, stays.
+  assert.equal(named("효심원요양원 간호사 모집", "효심원"), "효심원요양원 간호사 모집");
+  assert.equal(named("테스트병원에서 간호사를 모십니다"), "테스트병원에서 간호사를 모십니다");
+  assert.equal(named("[본원] 간호사 모집"), "[본원] 간호사 모집");
+  assert.equal(named("테스트병원"), "테스트병원");
+  assert.equal(named("병동 간호사 모집", ""), "병동 간호사 모집");
+  // The hospital's own list cuts long titles.
+  assert.equal(named("[테스트병원]병동 경력 간호사 채..."), "병동 경력 간호사 채용");
+  assert.equal(named("[테스트병원]병동 및 간호팀 3교..."), "병동 및 간호팀 3교…");
+  assert.equal(named("간호사 모집 ".repeat(30))?.length, 45);
+});
+
 test("breadcrumbs lead through the region, unless there are several", () => {
   const names = (workRegion: string) => getJobBreadcrumbStructuredData({ ...job, workRegion }).itemListElement.map((item) => item.name);
   assert.deepEqual(names(job.workRegion), ["듀잇", "간호 채용", "울산", "병동 간호사 채용"]);
