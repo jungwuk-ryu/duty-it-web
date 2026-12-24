@@ -40,6 +40,14 @@ test("words that only look like an answer are passed over", () => {
   assert.equal(check({ jobCont: "위에 제시된 채용조건(수습기간/급여 등)은 변경될 수 있음\n수습 3개월 후 정규직 전환" }).said["수습 기간"], "수습 3개월 후 정규직 전환");
 });
 
+test("a heading is quoted only where nothing under it says as much", () => {
+  const graduates = "[간호직(2027년 졸업예정간호사)]";
+  assert.equal(check({ certificate: `${graduates}\n- 2027년 2월 졸업 예정인 자` }).said["졸업예정자"], "2027년 2월 졸업 예정인 자");
+  assert.equal(check({ certificate: `${graduates}\n- 공인어학성적 보유자` }).said["졸업예정자"], graduates);
+  assert.equal(check({ certificate: "- 임용예정일 기준 정년(만 60세)에 도달하지 않은 자\n- 병역필 또는 면제자(임용일 이전 전역예정자 가능)" }).said["입사 시기"], undefined);
+  assert.equal(check({ certificate: "- 임용예정일(27. 2. 1.)부터 근무 가능한 자" }).said["입사 시기"], "임용예정일(27. 2. 1.)부터 근무 가능한 자");
+});
+
 test("a start date and a waiting list are told apart", () => {
   const { said } = check({ jobCont: "임용일자: 2027. 3. 1.\n신규간호사 타병원 웨이팅 제외" });
   assert.equal(said["입사 시기"], "임용일자: 2027. 3. 1");

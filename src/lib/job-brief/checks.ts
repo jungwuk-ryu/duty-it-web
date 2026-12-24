@@ -37,8 +37,10 @@ const MENTIONS = {
 type Topic = keyof typeof MENTIONS;
 
 // "위에 제시된 채용조건(수습기간/급여 등)은 회사 사정에 따라 변경될 수 있으므로" ends
-// many postings and says nothing of this job.
-const BOILERPLATE = /제시된\s*채용\s*조건/;
+// many postings and says nothing of this job, nor does "임용예정일 기준 정년에 도달하지
+// 않은 자" of when it starts.
+const BOILERPLATE = /제시된\s*채용\s*조건|(?:임용|입사)\s*(?:예정)?일\s*(?:기준|이전)/;
+const HEADING = /^\[[^\]]*\]$/;
 
 // The posting's words for what `toAsk` and `inDoubt` name, as one would ask it.
 const TO_ASK: Record<string, string> = {
@@ -102,11 +104,10 @@ export function checkPosting(job: CheckedFields, brief: JobBrief): JobChecks {
 }
 
 function findQuote(text: string, words: RegExp): string | null {
-  for (const match of text.matchAll(new RegExp(words, "g"))) {
-    const quote = quoteText(text, match);
-    if (quote && !BOILERPLATE.test(quote)) return quote;
-  }
-  return null;
+  const quotes = Array.from(text.matchAll(new RegExp(words, "g")), (match) => quoteText(text, match))
+    .filter((quote) => quote !== "" && !BOILERPLATE.test(quote));
+  // What stands under "[간호직(2027년 졸업예정간호사)]" says more.
+  return quotes.find((quote) => !HEADING.test(quote)) ?? quotes[0] ?? null;
 }
 
 // Where a posting says more comes first, and the lists that Work24 ticks come last.

@@ -54,6 +54,7 @@ test("a public institution's headcount is everyone's", () => {
   assert.ok(mixesOccupations(read({ sourceType: "ALIO", wantedTitle: "제5차 공개채용", certificate: "- 전산직(정규6급)\n○ 정보처리기사" }).job));
   assert.ok(!mixesOccupations(read({ sourceType: "ALIO", wantedTitle: "간호직 정규직 채용 공고", certificate: "간호사 면허" }).job));
   assert.ok(!mixesOccupations(read({ wantedTitle: "간호사, 간호조무사 모집" }).job));
+  assert.ok(!mixesOccupations(read({ sourceType: "ALIO", wantedTitle: "간호사 채용 공고", certificate: "사회복지사업법에 따른 사회복지시설 경력" }).job));
   const { job, brief } = read();
   assert.equal(getEmployerAbout(job, brief), "병원·의원 · 직원 1,520명");
 });

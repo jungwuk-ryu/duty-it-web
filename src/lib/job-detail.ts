@@ -74,7 +74,7 @@ export function isFirstSeenDate(job: Pick<JobPosting, "sourceType" | "postedAt" 
 }
 
 // Beside nurses, a public institution's one posting often hires many others.
-const OTHER_OCCUPATIONS = /(?:행정|사무|보건|기술|운영|연구|전산|업무|원무|약무|시설|기능|영양|의무|의사)직|전문의|약사|사회복지사|치료사|방사선사|임상병리사|응급구조사|간호조무|요양보호사|조리|미화/;
+const OTHER_OCCUPATIONS = /(?:행정|사무|보건|기술|운영|연구|전산|업무|원무|약무|시설|기능|영양|의무|의사)직|전문의|약사|사회복지사(?!업)|치료사|방사선사|임상병리사|응급구조사|간호조무|요양보호사|조리|미화/;
 
 /** Whether what the posting requires may be of another occupation it hires for. */
 export function mixesOccupations(job: Pick<JobPosting, "sourceType" | "wantedTitle" | "certificate">): boolean {
