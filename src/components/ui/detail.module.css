@@ -15,6 +15,7 @@
 .marks { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
 .marks li { padding: 4px 10px; border-radius: 8px; background: var(--duit-muted); font-size: 13px; line-height: 1.5; }
 .employer a { color: inherit; text-decoration: none; }
+.employer p > span a { display: inline-block; min-width: 24px; margin-bottom: -6px; padding-bottom: 6px; }
 .employer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .deadline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; margin: 14px 0 0; font-size: 16px; line-height: 1.6; }
 .deadline > * + *::before { margin-inline: 8px; color: var(--duit-subtle-foreground); font-weight: 400; content: "·"; }
