@@ -12,7 +12,7 @@ import { VolunteerGrid } from "@/src/components/volunteers/VolunteerCard";
 import { VolunteerGuide } from "@/src/components/volunteers/VolunteerGuide";
 import { countFound } from "@/src/lib/api/search-counts";
 import { loadShareImage } from "@/src/lib/api/share-card";
-import { getVolunteerMarket } from "@/src/lib/api/volunteer-market";
+import { getVolunteerMarket, getVolunteerMarketSoon } from "@/src/lib/api/volunteer-market";
 import { fetchVolunteers, VolunteersFetchError } from "@/src/lib/api/volunteers";
 import { JOB_REGIONS } from "@/src/lib/job-regions";
 import { LANDING_PAGE_SIZE, paginate } from "@/src/lib/landing";
@@ -41,10 +41,12 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function VolunteersPage({ searchParams }: Props) {
   const params = await searchParams;
   const [filters, position] = [getVolunteerFilters(params), getVolunteersPosition(params)];
-  const market = await getVolunteerMarket();
+  const isKept = isKeptCategory(filters);
+  // Of the others the API has the list, and what the site keeps only points the way.
+  const market = isKept ? await getVolunteerMarket() : await getVolunteerMarketSoon();
   const now = new Date();
-  const open = openPrograms(market, now);
-  const list = isKeptCategory(filters) ? findKept(open, filters, position) : await fetchOthers(filters, position);
+  const open = market ? openPrograms(market, now) : [];
+  const list = isKept ? findKept(open, filters, position) : await fetchOthers(filters, position);
   if (!list) redirect(getVolunteersHref(filters));
 
   const { programs, total } = list;
@@ -54,7 +56,7 @@ export default async function VolunteersPage({ searchParams }: Props) {
 
   return (
     <div className={styles.page}>
-      {!isFiltered && (
+      {market && !isFiltered && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(getVolunteerListStructuredData({
           path: getVolunteersHref(filters, position), name: VOLUNTEERS_PAGE_HEADING, description: VOLUNTEERS_PAGE_DESCRIPTION, programs, breadcrumbs,
           total, readAt: market.readAt,
@@ -63,7 +65,7 @@ export default async function VolunteersPage({ searchParams }: Props) {
       <Breadcrumbs items={breadcrumbs} />
       <header className={styles.header}>
         <h1>{VOLUNTEERS_PAGE_HEADING}</h1>
-        {isFront && <p className={styles.answer}>{describeVolunteers("병원·보건", summarizeVolunteers(open, now), market.readAt).join(" ")}</p>}
+        {market && isFront && <p className={styles.answer}>{describeVolunteers("병원·보건", summarizeVolunteers(open, now), market.readAt).join(" ")}</p>}
       </header>
 
       <VolunteerFiltersForm key={getVolunteersHref(filters)} filters={{ ...filters, region: filters.region?.slug ?? "" }} />
@@ -83,7 +85,7 @@ export default async function VolunteersPage({ searchParams }: Props) {
         {isFiltered && list.narrow}
         {programs.length > 0 ? <VolunteerGrid programs={programs} now={now} /> : (
           <>
-            {isKeptCategory(filters) && (
+            {isKept && (
               <SingleWords keyword={filters.keyword} search={(keyword) => ({
                 href: getVolunteersHref({ ...filters, keyword }), count: findPrograms(open, { ...filters, keyword }).length,
               })} />
