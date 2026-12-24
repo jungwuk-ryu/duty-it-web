@@ -143,5 +143,7 @@ test("a posting that may be long over comes last and is not suggested", () => {
 test("a posting that says it has no dormitory is not counted", () => {
   assert.ok(offersDormitory(posting({ jobCont: "기숙사 제공" })));
   assert.ok(offersDormitory(posting({ etcWelfare: "기숙사" })));
-  for (const jobCont of ["기숙사X", "기숙사 없음", "기숙사 미제공", "월급 300만원"]) assert.ok(!offersDormitory(posting({ jobCont })), jobCont);
+  // What is denied beside it is another thing.
+  for (const jobCont of ["기숙사 제공, 나이 제한 없음", "기숙사(1인 1실, 인근 거주자 제외)"]) assert.ok(offersDormitory(posting({ jobCont })), jobCont);
+  for (const jobCont of ["기숙사X", "기숙사 없음", "기숙사 : 미제공", "기숙사는 제공하지 않아요", "관사 무상 이용 (기숙사X)", "월급 300만원"]) assert.ok(!offersDormitory(posting({ jobCont })), jobCont);
 });

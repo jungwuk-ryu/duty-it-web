@@ -455,8 +455,10 @@ const OWN = String.raw`(?:\s*-?\s*${KEEP}|\s*(?:근무\s*)?간호)`;
 
 const KEEPS = new RegExp(`${KEEP}|nk`, "i");
 const THREE_IN_ROW = new RegExp(`${D}${AND}${E}${AND}${N}(?!${OWN})(?![a-z])`, "i");
-const THREE = new RegExp(String.raw`3\s*교대|${THREE_IN_ROW.source}`, "i");
-const TWO = /(?<![\d조])2\s*교대/i;
+// "교대 없음", "3교대 근무는 아니며", "교대X"
+const NOT_DENIED = String.raw`(?!\s*(?:제|근무)?\s*(?:[은는이가]\s*)?(?:없|아[니님닌]|안\s?[하함]|[x×✕]))`;
+const THREE = new RegExp(String.raw`3\s*교대${NOT_DENIED}|${THREE_IN_ROW.source}`, "i");
+const TWO = new RegExp(String.raw`(?<![\d조])2\s*교대${NOT_DENIED}`, "i");
 const DAY_EVENING = new RegExp(`(?:(?<![a-z])d${AND}e(?![a-z])|데이${AND}이브닝?|${D}${AND}${E}(?![a-z]))`, "i");
 const EVENING_NIGHT = new RegExp(String.raw`${E}\s*(?:[/,&·]|및)\s*${N}(?!${OWN})(?!\s*수당)(?![a-z])`, "i");
 const DAY_NIGHT = /주간?\s*(?:[,·/]|또는|및)\s*야간/i;
@@ -464,7 +466,7 @@ const NIGHT_ONLY = new RegExp(`${N}${OWN}|(?<![a-z])nk(?![a-z가-힣])`, "i");
 const DAY_ONLY = new RegExp(`${D}${OWN}`, "i");
 // The 이브닝 of "데이/이브닝 전담" belongs to the pair.
 const EVENING_ONLY = new RegExp(String.raw`(?<!(?:(?<![a-z])d|데이)\s?[/,&·-]?\s?)${E}${OWN}`, "i");
-const ROTATING = /교대(?!\s*가능)/i;
+const ROTATING = new RegExp(String.raw`교대(?!\s*가능)${NOT_DENIED}`, "i");
 const DAYTIME = /주간\s*(?:근무|전담)/i;
 const AT_NIGHT = /(?:야간|나이트)(?!\s*(?:근무)?\s*(?:없|x))/i;
 const REGULAR = /상근|통상\s*근무|(?<!반)일근|주근제|상주(?=\s*(?:근무|직|:))/i;

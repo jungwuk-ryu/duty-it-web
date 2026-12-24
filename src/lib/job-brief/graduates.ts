@@ -23,8 +23,9 @@ export function takesGraduating(job: Fields, now = new Date()): boolean {
   return named.length === 0 || Math.max(...named) >= nextClass(now);
 }
 
+/** "2027년", "27학년도", but not "경력 10년 이상". */
 function yearsIn(text: string): number[] {
-  return Array.from(text.matchAll(/(?<!\d)(?:20)?(\d\d)\s*(?:년|학년)/g), (match) => 2000 + Number(match[1]));
+  return Array.from(text.matchAll(/(?<!\d|경력\s?)(?:20)?(\d\d)\s*(?:년|학년)(?!\s*(?:이상|이하|미만|차|간))/g), (match) => 2000 + Number(match[1]));
 }
 
 /** The year of those about to graduate: schools do so in February. */

@@ -1,7 +1,6 @@
 import "server-only";
 
 import { takesNewcomers } from "./job-brief/requirements";
-import { quoteText } from "./job-brief/text";
 import { getShiftKinds, isPartTime, type JobSort, type MarketJob, type ShiftKind } from "./job-market";
 import { daysUntil } from "./korean-day";
 
@@ -32,17 +31,18 @@ const unitText = ({ job, brief }: MarketJob) => `${job.wantedTitle} ${brief.duti
 const inUnit = (words: RegExp) => (job: MarketJob) => words.test(unitText(job));
 const onShift = (kind: ShiftKind) => ({ brief }: MarketJob) => getShiftKinds(brief).includes(kind);
 
-const DORMITORY = /기숙사|숙소|사택|관사/g;
-const SAYS_NO = /[xX×✕]|없|불가|미\s?제공|미\s?운영|제외|아님/;
+const DORMITORY = /기숙사|숙소|사택|관사/;
+// "기숙사X", "기숙사 : 미제공", but not "기숙사 제공, 나이 제한 없음" or "기숙사(1인 1실, 인근 거주자 제외)"
+const NO_DORMITORY = new RegExp(
+  String.raw`(?:${DORMITORY.source})\s*(?:시설|제공|운영|지원|이용)?\s*(?:[은는이가:(]\s*)?`
+  + String.raw`(?:[x×✕]|없|불가|제공하지\s*않|아님|안\s?[하함됨]|미\s?(?:제공|운영|지원|보유))`,
+  "i",
+);
 
 /** Whether a posting offers a place to live. Several say that they do not. */
 export function offersDormitory({ job, brief }: Pick<MarketJob, "job" | "brief">): boolean {
-  if (brief.welfare.perks.some((perk) => /기숙사|숙소|사택|관사/.test(perk) && !SAYS_NO.test(perk))) return true;
-  const text = [job.wantedTitle, job.jobCont, job.etcWelfare, job.etcHopeCont, job.etcPfCond].join("\n");
-  return Array.from(text.matchAll(DORMITORY)).some((match) => {
-    const quote = quoteText(text, match);
-    return quote != null && !SAYS_NO.test(quote);
-  });
+  const text = [...brief.welfare.perks, job.wantedTitle, job.jobCont, job.etcWelfare, job.etcHopeCont, job.etcPfCond].join("\n");
+  return DORMITORY.test(text) && !NO_DORMITORY.test(text);
 }
 
 export const JOB_TYPES: readonly JobType[] = [

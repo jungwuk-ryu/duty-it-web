@@ -14,6 +14,7 @@ test("those about to graduate are taken where a posting says so", () => {
     { submitDoc: "졸업예정증명서(또는 재학증명서), 성적증명서" },
     { wantedTitle: "[간호국]27년 신규 간호사 채용", certificate: "간호학과 졸업예정자" },
     { sourceType: "ALIO", wantedTitle: "2027-01(2027년 졸업예정간호사) 채용 공고" },
+    { certificate: "간호사 면허 취득 예정자 또는 경력 10년 이상" },
   ]) assert.ok(takes(fields), JSON.stringify(fields));
 });
 

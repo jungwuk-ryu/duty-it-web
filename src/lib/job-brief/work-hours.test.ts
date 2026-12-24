@@ -103,6 +103,12 @@ test("shifts do not come from hours that contradict the title", () => {
   assert.equal(hours.isUnclear, true);
 });
 
+test("shifts that a posting says it does not have are not its own", () => {
+  for (const title of ["교대 없음", "3교대 없는 간호사", "2교대 아님", "교대근무X"]) assert.deepEqual(parseWorkHours("", { title })?.patterns ?? [], [], title);
+  assert.equal(hoursSummary(parse("", { title: "3교대 없는 상근 간호사" })), "상근");
+  assert.equal(hoursSummary(parse("", { title: "3교대 경력 유무 상관없이 지원" })), "3교대");
+});
+
 test("shifts stay words when the posting gives no hours", () => {
   assert.equal(hoursSummary(parse("", { title: "병동 간호사(3교대) 모집" })), "3교대");
   const hours = parse("3교대 근무 가능자");
