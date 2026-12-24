@@ -9,10 +9,11 @@ import { objectParticle } from "./job-brief/particle";
 import { byDeadline, byNewest, getShiftKind, type MarketJob, type Spread } from "./job-market";
 import { rosterTimes, type RosterEvent } from "./roster";
 import type { Event } from "./schemas/event";
-import { WEEKDAYS, type VolunteerProgram, type Weekday } from "./schemas/volunteer";
+import type { VolunteerProgram } from "./schemas/volunteer";
 import { getKoreanDate } from "./seo-date";
 import { byRecruitmentEnd } from "./volunteer-market";
 import { suitsNurses } from "./volunteer-types";
+import { WEEKDAYS, type Weekday } from "./weekdays";
 
 // What the home page picks for whom. Everything on it comes from what is open today.
 

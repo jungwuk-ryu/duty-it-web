@@ -9,7 +9,7 @@ import type { HomeRoster } from "@/src/lib/home";
 import { clockTime } from "@/src/lib/job-brief/shift";
 import { addDays, dayWithWeekday, daysBetween, isWeekend, nearDayText, weekdayLetter } from "@/src/lib/korean-day";
 import { DUTY_LABELS, eventsThatFit, fillOfficeWeeks, fitRoster, groupByDay, type Duty, type Roster, type RosterDay, type RosterEvent } from "@/src/lib/roster";
-import { WEEKDAYS } from "@/src/lib/schemas/volunteer";
+import { WEEKDAYS } from "@/src/lib/weekdays";
 import { useRoster } from "@/src/lib/use-roster";
 import styles from "./roster-card.module.css";
 

@@ -1,6 +1,7 @@
 import { findJobRegion, type JobRegion } from "./job-regions";
-import { WEEKDAYS, type TimeSlot, type VolunteerCategory, type VolunteerEligibility, type Weekday } from "./schemas/volunteer";
+import type { VolunteerCategory, VolunteerEligibility } from "./schemas/volunteer";
 import { TIME_SLOT_LABELS, VOLUNTEER_CATEGORY_LABELS, WEEKDAY_LABELS, weekdaysText } from "./volunteers";
+import { WEEKDAYS, type TimeSlot, type Weekday } from "./weekdays";
 
 type Option<Value> = { value: Value; label: string };
 /** A filter as it stands in an address, with what it means to the API. */

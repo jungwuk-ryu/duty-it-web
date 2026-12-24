@@ -2,6 +2,7 @@ import { decode } from "html-entities";
 import { z } from "zod";
 import { JOB_WORK_REGIONS } from "../job-query";
 import { hideMobileNumbers, phoneText } from "../phone";
+import { TIME_SLOTS, WEEKDAYS } from "../weekdays";
 import { PageInfoSchema } from "./page-info";
 
 export const VOLUNTEER_CATEGORIES = ["NURSING", "MEDICAL_SITE", "HEALTH_CAMPAIGN", "CARE", "OTHER"] as const;
@@ -9,16 +10,12 @@ export const VOLUNTEER_STATUSES = ["UPCOMING", "OPEN", "CLOSED"] as const;
 export const VOLUNTEER_SOURCES = ["DUIT", "V1365", "VMS"] as const;
 export const VOLUNTEER_TAGS = ["LICENSE_REQUIRED", "STUDENT_ONLY", "NURSE_PREFERRED", "STUDENT_WELCOME", "PATIENT_CONTACT", "ONLINE"] as const;
 export const VOLUNTEER_ELIGIBILITIES = ["ALL", "NURSING_STUDENT", "NURSE"] as const;
-export const WEEKDAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] as const;
-export const TIME_SLOTS = ["MORNING", "AFTERNOON", "EVENING"] as const;
 
 export type VolunteerCategory = (typeof VOLUNTEER_CATEGORIES)[number];
 export type VolunteerStatus = (typeof VOLUNTEER_STATUSES)[number];
 export type VolunteerSource = (typeof VOLUNTEER_SOURCES)[number];
 export type VolunteerTag = (typeof VOLUNTEER_TAGS)[number];
 export type VolunteerEligibility = (typeof VOLUNTEER_ELIGIBILITIES)[number];
-export type Weekday = (typeof WEEKDAYS)[number];
-export type TimeSlot = (typeof TIME_SLOTS)[number];
 
 // A value the page does not know yet, or a malformed one, must not break it: lists drop
 // it, and the rest reads as missing.

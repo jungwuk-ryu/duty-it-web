@@ -1,6 +1,7 @@
 import { JOB_REGIONS, WORK_REGION_LABELS, type JobRegion } from "./job-regions";
 import { dayText, daysUntil } from "./korean-day";
-import { WEEKDAYS, TIME_SLOTS, type TimeSlot, type VolunteerCategory, type VolunteerProgram, type VolunteerSource, type VolunteerStatus, type VolunteerTag, type Weekday } from "./schemas/volunteer";
+import type { VolunteerCategory, VolunteerProgram, VolunteerSource, VolunteerStatus, VolunteerTag } from "./schemas/volunteer";
+import { TIME_SLOTS, WEEKDAYS, type TimeSlot, type Weekday } from "./weekdays";
 
 // How a volunteer program reads. The rules follow the DuIt app
 // (lib/app/core/utils/volunteer_text.dart), so that it reads the same in both.

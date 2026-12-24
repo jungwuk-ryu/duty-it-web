@@ -3,12 +3,13 @@ import "server-only";
 import type { CalendarEntry } from "./calendar";
 import { quoteText } from "./job-brief/text";
 import { SITE_ORIGIN } from "./seo";
-import { TIME_SLOTS, WEEKDAYS, type TimeSlot, type VolunteerDetail, type VolunteerSession, type Weekday } from "./schemas/volunteer";
+import type { VolunteerDetail, VolunteerSession } from "./schemas/volunteer";
 import { isHttpUrl } from "./url";
 import {
   ageText, eligibilityText, isOnline, recruitment, scheduleText, timeText, VOLUNTEER_PORTALS, volunteerHref,
   WEEKDAY_LABELS, weekdaysText,
 } from "./volunteers";
+import { TIME_SLOTS, WEEKDAYS, type TimeSlot, type Weekday } from "./weekdays";
 
 export type AiSection = { heading: string; items: string[] };
 

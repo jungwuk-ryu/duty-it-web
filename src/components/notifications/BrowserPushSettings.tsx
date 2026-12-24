@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BellRing, LoaderCircle } from "lucide-react";
 import { browserPushAvailability, disableBrowserPush, enableBrowserPush, synchronizeBrowserPush, type BrowserPushStatus } from "@/src/lib/notifications/push";
-import { PUSH_CHANGE_EVENT, PUSH_STORAGE_KEY } from "@/src/lib/web-push";
+import { PUSH_CHANGE_EVENT, PUSH_STORAGE_KEY } from "@/src/lib/web-push-events";
 import { Button } from "../ui/button";
 
 const descriptions: Record<BrowserPushStatus | "checking", string> = {

@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { WEEKDAYS, type Weekday } from "@/src/lib/schemas/volunteer";
+import { WEEKDAYS, type Weekday } from "@/src/lib/weekdays";
 import type { VolunteerWeek } from "@/src/lib/volunteer-detail";
 import { TIME_SLOT_LABELS, WEEKDAY_LABELS } from "@/src/lib/volunteers";
 import styles from "./week.module.css";

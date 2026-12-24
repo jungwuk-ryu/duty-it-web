@@ -1,4 +1,4 @@
-import { BookmarkKindSchema, BookmarkToggleSchema, type BookmarkKind } from "./bookmarks";
+import type { BookmarkKind } from "./bookmarks";
 
 type Entry = { saved?: boolean; pending: boolean; error: string | null };
 type Entries = Record<string, Entry>;
@@ -7,7 +7,15 @@ type Cached = Record<string, { saved: boolean; at: number }>;
 const EMPTY: Entries = {};
 const MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 const keyOf = (kind: BookmarkKind, id: number) => `${kind}:${id}`;
-const KEY = new RegExp(`^(?:${BookmarkKindSchema.options.join("|")}):[1-9]\\d*$`);
+const KINDS: Record<BookmarkKind, true> = { events: true, jobs: true, volunteers: true };
+const KEY = new RegExp(`^(?:${Object.keys(KINDS).join("|")}):[1-9]\\d*$`);
+
+/** What BookmarkToggleSchema accepts, checked by hand: this module is on every page, and zod need not be. */
+function readSaved(response: unknown): boolean {
+    const saved = (response as { isBookmarked?: unknown } | null)?.isBookmarked;
+    if (typeof saved !== "boolean") throw new Error("Unexpected bookmark response.");
+    return saved;
+}
 
 // Display hints only: no credentials, and never used to authorize a request.
 function readCache(storage: Storage | undefined, key: string): Cached {
@@ -58,7 +66,7 @@ export function createBookmarkStore({ userId, storage, request, changed }: {
         checked.add(key);
         const read = (async () => {
             try {
-                const { isBookmarked: saved } = BookmarkToggleSchema.parse(await request(kind, id, false));
+                const saved = readSaved(await request(kind, id, false));
                 update(key, { saved, pending: writes.has(key), error: null });
                 remember(key, saved);
             } catch {
@@ -80,7 +88,7 @@ export function createBookmarkStore({ userId, storage, request, changed }: {
         try {
             await ready;
             if (recheckOnly || entries[key]?.error || entries[key]?.saved === undefined) return;
-            const { isBookmarked: saved } = BookmarkToggleSchema.parse(await request(kind, id, true));
+            const saved = readSaved(await request(kind, id, true));
             update(key, { saved, pending: true, error: null });
             remember(key, saved);
             changed(kind, id, saved);

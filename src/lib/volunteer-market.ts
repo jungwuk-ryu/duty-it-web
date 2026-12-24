@@ -1,8 +1,9 @@
 import "server-only";
 
-import { WEEKDAYS, type VolunteerProgram } from "./schemas/volunteer";
+import type { VolunteerProgram } from "./schemas/volunteer";
 import { suitsNurses } from "./volunteer-types";
 import { isOnline, recordingPortals, recruitment } from "./volunteers";
+import { WEEKDAYS } from "./weekdays";
 
 /** Every program near nursing work that is open or about to be, read at one time. */
 export type VolunteerMarket = { programs: VolunteerProgram[]; readAt: Date };

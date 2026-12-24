@@ -8,7 +8,7 @@ import { Bell, Check, LoaderCircle, X } from "lucide-react";
 import { getCurrentUserId, responseJson, SessionRequestError, sessionFetch, useAuth } from "@/src/lib/auth/client";
 import { EventTypeOptionsSchema, SubscriptionSchema, SubscriptionsSchema } from "@/src/lib/notifications";
 import { browserPushAvailability, enableBrowserPush, readBrowserPushRecord } from "@/src/lib/notifications/push";
-import { PUSH_CHANGE_EVENT, PUSH_STORAGE_KEY } from "@/src/lib/web-push";
+import { PUSH_CHANGE_EVENT, PUSH_STORAGE_KEY } from "@/src/lib/web-push-events";
 import {
     EVENT_PUSH_PROMPT_DELAY, EVENT_PUSH_PROMPT_KEY, EVENT_PUSH_PROMPT_SESSION_KEY, EVENT_PUSH_PROMPT_SNOOZE,
     isEventPushPage, newEventSubscriptionInputs, parseEventPushPromptRecord, type EventPushPromptRecord,
