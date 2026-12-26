@@ -86,3 +86,27 @@ test("an address keeps what was asked for", () => {
   for (const nothing of [{}, { q: " ", region: "ATLANTIS", type: "a b", sort: "newest" }]) assert.equal(getJobsHref(getJobFilters(nothing)), "/jobs");
   assert.equal(getJobFilters({ searchKeyword: "병원" }).searchKeyword, "병원");
 });
+
+test("named off-site hospital jobs use the stated city across search, cards and detail", () => {
+  const office = "서울특별시 종로구 본원로 1";
+  const hospital = { sourceType: "HOSPITAL", workRegion: office, nearLine: "서울역", regionCd: "11",
+    company: { id: 1, corpNm: "강북삼성병원", corpAddr: office } };
+  const site = (name: string) => ({ wantedTitle: name + " 간호사 모집", jobCont: "근무지: " + name + "\n간호 업무" });
+  const jobs = [
+    posting(1, { ...hospital, ...site("수원종합건진센터") }),
+    posting(2, { ...hospital, ...site("평택지역 부속의원") }),
+    posting(3, { ...hospital, ...site("건진전략팀 기업정신건강의학센터(평택지역)") }),
+    posting(4, { ...hospital, ...site("예방건진센터") }),
+    posting(5, { ...hospital, ...site("수원종합건진센터"), jobCont: "근무지: 출장건진(서울/경기/충청 등)" }),
+    posting(6, { ...hospital, ...site("평택지역 부속의원"), sourceType: "WORK24" }),
+    posting(7, { ...hospital, ...site("수원종합건진센터"), workRegion: "경기도 수원시 팔달구 근무로 2" }),
+  ];
+  assert.deepEqual(find(jobs, { region: "GYEONGGI" }), [7, 3, 2, 1]);
+  assert.deepEqual(find(jobs, { region: "SEOUL" }), [6, 5, 4]);
+  assert.equal(jobs[0].job.company.corpAddr, office);
+  assert.equal(jobs[0].job.regionCd, "41");
+  assert.equal(jobs[1].job.nearLine, "");
+  assert.equal(jobs[2].brief.address, "경기도 평택시");
+  assert.equal(jobs[0].brief.address, "경기도 수원시");
+  assert.equal(jobs[6].brief.address, "경기도 수원시 팔달구 근무로 2");
+});

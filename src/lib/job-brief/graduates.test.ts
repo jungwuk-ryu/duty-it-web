@@ -35,3 +35,12 @@ test("a class graduates in February", () => {
   assert.ok(takes(fields, new Date("2027-02-20T03:00:00Z")));
   assert.ok(!takes(fields, new Date("2027-03-02T03:00:00Z")));
 });
+
+test("a generic document checklist cannot establish graduate eligibility for qualified staff", () => {
+  const submitDoc = "최종학력증명서 또는 졸업예정증명서, 경력증명서(해당자)";
+  assert.equal(takes({ submitDoc, enterTpNm: "경력" }), false);
+  assert.equal(takes({ submitDoc, certificate: "간호사 면허증 소지자, 의료기관 체외순환 업무 경력자" }), false);
+  assert.equal(takes({ submitDoc: "졸업 예정 증명서", certificate: "간호사 면허 소지자" }), false);
+  assert.equal(takes({ submitDoc, certificate: "간호사 면허 소지자 또는 취득 예정자" }), true);
+  assert.equal(takes({ submitDoc, certificate: "2027년 졸업예정자 및 간호사 면허 소지자" }), true);
+});

@@ -75,6 +75,18 @@ export const JobPostingSchema = z.object({
     expiresAt: OptionalTextSchema,
     createdAt: OptionalTextSchema,
     updatedAt: OptionalTextSchema,
+}).transform((job) => {
+    // Hospital imports use the registered office by default. Only replace that
+    // fallback when the title and the dedicated worksite line both name the branch.
+    if (job.sourceType !== "HOSPITAL" || job.company.corpNm !== "강북삼성병원"
+        || !/^(?:\(?\d{5}\)?\s*)?서울(?:특별시)?\s+종로구(?:\s|$)/.test(job.workRegion)) return job;
+    const site = /^근무지\s*:\s*([^\r\n]+)/.exec(job.jobCont)?.[1].trim().replace(/\s+/g, "");
+    const title = job.wantedTitle.replace(/\s+/g, "");
+    if (!site || /출장|순환|복수|서울|전국/.test(site) || (title.includes("수원") && title.includes("평택"))) return job;
+    const city = site === "수원종합건진센터" && title.includes(site) ? "수원시"
+        : (site === "평택지역부속의원" || site.endsWith("기업정신건강의학센터(평택지역)")) && title.includes("평택지역") ? "평택시"
+        : null;
+    return city ? { ...job, workRegion: "경기도 " + city, regionCd: "41", nearLine: "" } : job;
 });
 
 export const JobPostingPageSchema = z.object({
