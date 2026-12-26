@@ -20,23 +20,15 @@ type Counted = { region: JobRegion; count: number };
 export function RegionMap({ jobs, programs }: { jobs: readonly MarketJob[]; programs: readonly VolunteerProgram[] }) {
   const jobCounts = JOB_REGIONS.map((region): Counted => ({ region, count: jobs.filter(({ regions }) => regions.includes(region.slug)).length }));
   const programCounts = JOB_REGIONS.map((region): Counted => ({ region, count: programs.filter((program) => getVolunteerRegion(program)?.slug === region.slug).length }));
-  const [first, second] = [...jobCounts].sort((a, b) => b.count - a.count);
-  const [most] = [...programCounts].sort((a, b) => b.count - a.count);
-  if (first.count === 0 && most.count === 0) return null;
+  if ([...jobCounts, ...programCounts].every(({ count }) => count === 0)) return null;
   return (
     <section id="regions" aria-labelledby="regions-title" className={`${styles.section} ${styles.map}`}>
       <div>
-        <header className={styles.heading}>
-          <h2 id="regions-title"><span>지역</span><span className="sr-only">: </span>우리 동네에서 찾기</h2>
-          <p>
-            {first.count > 0 && `채용 공고는 ${first.region.label}(${first.count}건)와 ${second.region.label}(${second.count}건)에 가장 많아요. `}
-            {most.count > 0 && `봉사활동은 ${most.region.label}에 ${most.count}개로 가장 많아요.`}
-          </p>
-        </header>
+        <header className={styles.heading}><h2 id="regions-title">지역별 채용·봉사</h2></header>
         <fieldset className={styles.toggle}>
           <legend className="sr-only">지도에서 볼 정보</legend>
-          <label><input type="radio" name="region-map" value="jobs" defaultChecked /><span>채용 공고</span></label>
-          <label><input type="radio" name="region-map" value="volunteers" /><span>봉사활동</span></label>
+          <label><input type="radio" name="region-map" value="jobs" defaultChecked /><span>채용</span></label>
+          <label><input type="radio" name="region-map" value="volunteers" /><span>봉사</span></label>
         </fieldset>
       </div>
       <Tiles of="jobs" name="지역별 간호 채용 공고" counts={jobCounts} href={jobRegionHref} />

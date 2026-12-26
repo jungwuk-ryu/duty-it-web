@@ -9,35 +9,31 @@ import { ChipNav } from "@/src/components/ui/Landing";
 import { VolunteerGrid } from "@/src/components/volunteers/VolunteerCard";
 import { compactEventTypeName, eventTypeHref } from "@/src/lib/event-types";
 import { EXAM_SOURCE, examDaysAhead } from "@/src/lib/exam-days";
-import { binPay, closingFirst, eventsForNurses, eventsForStudents, fullDay, isWithoutNights, latestTold, onePerSource, programsForStudents } from "@/src/lib/home";
+import { binPay, closingFirst, eventsForNurses, eventsForStudents, isWithoutNights, latestTold, onePerSource, programsForStudents } from "@/src/lib/home";
 import { JOB_STATS_PATH } from "@/src/lib/job-stats";
 import { inManwon, isPartTime, SHIFT_KIND_LABELS, summarizeJobs, type MarketJob, type ShiftKind, type Spread } from "@/src/lib/job-market";
 import { findJobType, JOB_TYPES, jobTypeHref } from "@/src/lib/job-types";
-import { dayText } from "@/src/lib/korean-day";
+import { daysUntil, dayWithWeekday, nearDayText } from "@/src/lib/korean-day";
 import type { Event } from "@/src/lib/schemas/event";
 import type { VolunteerProgram } from "@/src/lib/schemas/volunteer";
 import { getKoreanDate } from "@/src/lib/seo-date";
-import { summarizeVolunteers } from "@/src/lib/volunteer-market";
 import { VOLUNTEER_TYPES, volunteerTypeHref } from "@/src/lib/volunteer-types";
 import styles from "./home.module.css";
 
-function HomeSection({ id, who, title, children, answer }: { id: string; who: string; title: string; answer: ReactNode; children: ReactNode }) {
+function HomeSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={styles.section}>
-      <header className={styles.heading}>
-        <h2 id={`${id}-title`}><span>{who}</span><span className="sr-only">: </span>{title}</h2>
-        <p>{answer}</p>
-      </header>
+      <header className={styles.heading}><h2 id={`${id}-title`}>{title}</h2></header>
       {children}
     </section>
   );
 }
 
-function PartHeading({ title, href, more }: { title: string; href: string; more: string }) {
+function PartHeading({ title, href, more }: { title: string; href: string; /** Where the link has other things than the part. */ more?: string }) {
   return (
     <div className={styles.part}>
       <h3>{title}</h3>
-      <Link href={href} prefetch={false}>{more}<ArrowRight size={16} aria-hidden /></Link>
+      <Link href={href} prefetch={false}>{more ?? <>모두 보기<span className="sr-only">: {title}</span></>}<ArrowRight size={16} aria-hidden /></Link>
     </div>
   );
 }
@@ -62,26 +58,20 @@ function eventTypeChips(events: readonly Event[]) {
 
 export function StudentSection({ events, programs, now }: { events: readonly Event[]; programs: readonly VolunteerProgram[]; now: Date }) {
   const suited = eventsForStudents(events, now);
-  const nearest = suited.find(({ recruitmentEndAt }) => recruitmentEndAt != null)?.recruitmentEndAt;
-  const { total, weekends } = summarizeVolunteers(programs, now);
   const activities = onePerSource(suited, ({ host }) => host.id, 4);
   const volunteering = programsForStudents(programs, 3);
   if (activities.length === 0 && volunteering.length === 0) return null;
   return (
-    <HomeSection id="student" who="간호대학생" title="지금 신청할 수 있는 대외활동과 봉사" answer={[
-      suited.length > 0 && `학생이 신청할 수 있는 서포터즈, 공모전, 봉사, 교육이 ${suited.length}개 있어요.`,
-      nearest && `가장 가까운 마감은 ${dayText(getKoreanDate(nearest)!, now)}이에요.`,
-      total > 0 && `병원과 보건소, 복지시설에서 하는 봉사는 ${total.toLocaleString("ko-KR")}개이고, 그중 ${weekends}개는 주말에 할 수 있어요.`,
-    ].filter(Boolean).join(" ")}>
+    <HomeSection id="student" title="간호대학생 대외활동·봉사">
       {activities.length > 0 && <>
-        <PartHeading title="마감이 가까운 대외활동" href="/events" more="대외활동 전체 보기" />
+        <PartHeading title="마감이 가까운 대외활동" href="/events" />
         <EventGrid events={activities} now={now} />
-        <ChipNav label="유형" name="유형별 대외활동" options={eventTypeChips(suited)} />
+        <ChipNav name="유형별 대외활동" options={eventTypeChips(suited)} />
       </>}
       {volunteering.length > 0 && <>
-        <PartHeading title="간호를 배우며 할 수 있는 봉사" href="/volunteers" more="봉사 전체 보기" />
+        <PartHeading title="병원·보건 봉사" href="/volunteers" />
         <div className={styles.few}><VolunteerGrid programs={volunteering} now={now} heading="h4" /></div>
-        <ChipNav label="봉사" name="종류별 봉사활동" options={VOLUNTEER_TYPES.map((type) => ({ label: type.label, href: volunteerTypeHref(type), count: programs.filter(type.matches).length })).filter(({ count }) => count > 0)} />
+        <ChipNav name="종류별 봉사활동" options={VOLUNTEER_TYPES.map((type) => ({ label: type.label, href: volunteerTypeHref(type), count: programs.filter(type.matches).length })).filter(({ count }) => count > 0)} />
       </>}
     </HomeSection>
   );
@@ -96,27 +86,38 @@ const typeChips = (jobs: readonly MarketJob[], slugs: readonly string[]) => slug
 export function NewcomerSection({ jobs, now }: { jobs: readonly MarketJob[]; now: Date }) {
   const graduating = jobs.filter(findJobType("graduating")!.matches);
   const newcomers = jobs.filter(findJobType("newcomers")!.matches);
-  const [exam, result] = examDaysAhead(getKoreanDate(now)!);
   const { pay } = summarizeJobs(newcomers);
   const told = latestTold(newcomers.filter(({ brief }) => brief.facility === "HOSPITAL" && !brief.takesGraduating && !isPartTime(brief)), 3);
   if (newcomers.length === 0) return null;
   return (
-    <HomeSection id="newcomer" who="예비간호사" title="첫 병원을 고를 때 볼 공고" answer={<>
-      {exam && <>{exam.name}{exam.name.endsWith("시험") ? "은" : "는"} {fullDay(exam.day)}{result && <>, 합격자 발표는 {fullDay(result.day)}</>}이에요. </>}
-      {graduating.length > 0 && `졸업예정자도 지원할 수 있다고 적은 공고는 ${graduating.length}건, `}신규 간호사가 지원할 수 있는 공고는 {newcomers.length.toLocaleString("ko-KR")}건이에요.
-      {exam && <small>시험 일정 출처: <a href={EXAM_SOURCE.url} target="_blank" rel="noopener noreferrer">{EXAM_SOURCE.name}<span className="sr-only"> (새 탭)</span></a></small>}
-    </>}>
+    <HomeSection id="newcomer" title="예비간호사 채용">
+      <ExamDays now={now} />
       {graduating.length > 0 && <>
-        <PartHeading title="졸업예정자를 뽑는 병원" href={jobTypeHref({ slug: "graduating" })} more="졸업예정자 공고 전체 보기" />
+        <PartHeading title="졸업예정자 지원 가능" href={jobTypeHref({ slug: "graduating" })} />
         <div className={styles.few}><JobGrid jobs={closingFirst(graduating, 3)} now={now} heading="h4" /></div>
       </>}
       {told.length > 0 && <>
-        <PartHeading title="급여와 근무 시간을 적은 신규 공고" href={jobTypeHref({ slug: "newcomers" })} more="신규 공고 전체 보기" />
+        <PartHeading title="신규 간호사 새 공고" href={jobTypeHref({ slug: "newcomers" })} />
         <div className={styles.few}><JobGrid jobs={told} now={now} heading="h4" /></div>
       </>}
       {pay && <PayHistogram pay={pay} />}
-      <ChipNav label="조건" name="조건별 신규 간호사 채용" options={typeChips(jobs, ["newcomers", "graduating", "closing-soon", "three-shifts", "dormitory", "public", "care-hospitals"])} />
+      <ChipNav name="조건별 신규 간호사 채용" options={typeChips(jobs, ["newcomers", "graduating", "closing-soon", "three-shifts", "dormitory", "public", "care-hospitals"])} />
     </HomeSection>
+  );
+}
+
+/** The licence exam and its result, while they are to come, and who announced them. */
+function ExamDays({ now }: { now: Date }) {
+  const days = examDaysAhead(getKoreanDate(now)!);
+  if (days.length === 0) return null;
+  const left = daysUntil(days[0].day, now);
+  return (
+    <p className={styles.exam}>
+      {days.map(({ day, name }, index) => (
+        <span key={day}>{index === 0 ? name : name.replace(/^.*국가시험 /, "")} <strong>{dayWithWeekday(day, now, nearDayText)}</strong>{index === 0 && ` ${left > 0 ? `D-${left}` : "오늘"}`}</span>
+      ))}
+      <a href={EXAM_SOURCE.url} target="_blank" rel="noopener noreferrer">{EXAM_SOURCE.name}<span className="sr-only"> (새 탭)</span></a>
+    </p>
   );
 }
 
@@ -126,8 +127,10 @@ function PayHistogram({ pay }: { pay: Spread }) {
   return (
     <figure className={styles.pay}>
       <figcaption>
-        <h3>신규 간호사 공고의 월급은 {inManwon(pay.low).replace("만원", "")}~{inManwon(pay.high)}에 절반이 모여 있어요</h3>
-        <p>한가운데 값은 {inManwon(pay.middle)}이에요. 월급이나 연봉을 적은 {pay.values.length}건의 시작 금액으로 셌고, 수당과 상여금은 공고마다 넣는 방식이 달라요. <Link href={JOB_STATS_PATH} prefetch={false}>지역과 근무 형태별로 비교하기</Link></p>
+        <h3>신규 간호사 월급</h3>
+        <p><strong>{inManwon(pay.middle)}</strong> 가운데 값</p>
+        <p>절반이 {inManwon(pay.low).replace("만원", "")}~{inManwon(pay.high)} · {pay.values.length}건 기준</p>
+        <Link href={JOB_STATS_PATH} prefetch={false}>채용 통계<ArrowRight size={16} aria-hidden /></Link>
       </figcaption>
       <ul>
         {bins.map(({ from, count, isMiddle }, index) => (
@@ -139,7 +142,7 @@ function PayHistogram({ pay }: { pay: Spread }) {
           </li>
         ))}
       </ul>
-      <p className={styles.axis} aria-hidden>월급 시작 금액(만원)별 공고 수</p>
+      <p className={styles.axis} aria-hidden>시작 금액(만원)별 공고 수</p>
     </figure>
   );
 }
@@ -147,7 +150,7 @@ function PayHistogram({ pay }: { pay: Spread }) {
 const SHIFT_PAGES: Partial<Record<ShiftKind, string>> = { daytime: "daytime", dayEvening: "day-evening", three: "three-shifts", night: "night" };
 
 export function NurseSection({ events, jobs, now }: { events: readonly Event[]; jobs: readonly MarketJob[]; now: Date }) {
-  const { shifts, shiftKnown } = summarizeJobs(jobs);
+  const { shifts } = summarizeJobs(jobs);
   const calm = jobs.filter(isWithoutNights);
   const kinds = (Object.keys(SHIFT_PAGES) as ShiftKind[]).map((kind) => ({ kind, count: shifts.find(({ key }) => key === kind)?.count ?? 0 }));
   const most = Math.max(...kinds.map(({ count }) => count));
@@ -155,14 +158,11 @@ export function NurseSection({ events, jobs, now }: { events: readonly Event[]; 
   const units = JOB_TYPES.filter(({ group }) => group === "unit").map(({ slug }) => slug);
   if (jobs.length === 0 && learning.length === 0) return null;
   return (
-    <HomeSection id="nurse" who="간호사" title="나이트 없는 자리부터 보수교육까지" answer={[
-      calm.length > 0 && `근무 형태를 적은 공고 ${shiftKnown.toLocaleString("ko-KR")}건 가운데 ${calm.length.toLocaleString("ko-KR")}건은 밤 근무가 없어요.`,
-      learning.length > 0 && `앞으로 열리는 보수교육과 학술대회, 교육은 ${learning.length}개예요.`,
-    ].filter(Boolean).join(" ")}>
+    <HomeSection id="nurse" title="간호사 채용·교육">
       {jobs.length > 0 && <>
         <div className={styles.work}>
           <div>
-            <h3>근무 형태로 찾기</h3>
+            <h3>근무 형태별 공고</h3>
             <ul className={styles.shifts}>
               {kinds.filter(({ count }) => count > 0).map(({ kind, count }) => (
                 <li key={kind}>
@@ -176,19 +176,19 @@ export function NurseSection({ events, jobs, now }: { events: readonly Event[]; 
             </ul>
           </div>
           <div>
-            <h3>부서로 찾기</h3>
+            <h3>부서별 공고</h3>
             <ul className={styles.units}>
               {typeChips(jobs, units).sort((a, b) => b.count - a.count).map(({ label, href, count }) => <li key={href}><Link href={href} prefetch={false}>{label} <span>{count}</span></Link></li>)}
             </ul>
           </div>
         </div>
-        <PartHeading title="나이트 없이 일하는 새 공고" href={jobTypeHref({ slug: "daytime" })} more="상근 공고 전체 보기" />
+        <PartHeading title="나이트 없는 새 공고" href={jobTypeHref({ slug: "daytime" })} more="상근 공고 보기" />
         <div className={styles.few}><JobGrid jobs={latestTold(calm, 3)} now={now} heading="h4" /></div>
       </>}
       {learning.length > 0 && <>
-        <PartHeading title="근무표를 짤 때 챙길 교육과 학술대회" href="/events" more="행사 전체 보기" />
+        <PartHeading title="교육·학술대회" href="/events" />
         <EventGrid events={onePerSource(learning, ({ host }) => host.id, 4)} now={now} />
-        <ChipNav label="유형" name="유형별 교육과 학술대회" options={eventTypeChips(learning)} />
+        <ChipNav name="유형별 교육과 학술대회" options={eventTypeChips(learning)} />
       </>}
     </HomeSection>
   );

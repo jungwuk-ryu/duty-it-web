@@ -4,8 +4,7 @@ import { eventLength, getEventBadge, getEventStanding, momentOf } from "./event-
 import { compactEventTypeName } from "./event-types";
 import { examDaysAhead, type ExamDay } from "./exam-days";
 import { clockTime } from "./job-brief/shift";
-import { addDays, daysUntil, mondayOf, weekdayLetter } from "./korean-day";
-import { objectParticle } from "./job-brief/particle";
+import { addDays, daysUntil, mondayOf } from "./korean-day";
 import { worksNights } from "./job-brief/work-hours";
 import { byDeadline, byNewest, getShiftKinds, type MarketJob, type Spread } from "./job-market";
 import { rosterTimes, type RosterEvent } from "./roster";
@@ -126,25 +125,6 @@ export function programsForStudents(programs: readonly VolunteerProgram[], limit
     && !program.tags.includes("LICENSE_REQUIRED"));
   const ordered = [...suited.filter(({ category }) => category === "NURSING"), ...byRecruitmentEnd(suited.filter(({ category, weekdays }) => category !== "NURSING" && weekdays.includes("SATURDAY")))];
   return onePerSource(ordered, ({ organization }) => organization.id, limit);
-}
-
-const count = (value: number) => value.toLocaleString("ko-KR");
-
-/** `1월 22일 (금)` in a sentence: `2027년 1월 22일 금요일`. */
-export function fullDay(day: string): string {
-  const [year, month, date] = day.split("-").map(Number);
-  return `${year}년 ${month}월 ${date}일 ${weekdayLetter(day)}요일`;
-}
-
-/** What is open today, in a sentence that holds on its own. Null for what could not be read. */
-export function describeHome({ jobs, events, programs }: { jobs: number | null; events: number | null; programs: number | null }, now: Date): string {
-  const facts = [
-    jobs && `채용 공고 ${count(jobs)}건`, events && `대외활동·행사 ${count(events)}개`, programs && `봉사활동 ${count(programs)}개`,
-  ].filter(Boolean) as string[];
-  if (facts.length === 0) return "간호 채용 공고와 대외활동, 봉사활동을 한곳에서 찾아보세요.";
-  const [, month, day] = getKoreanDate(now)!.split("-").map(Number);
-  const last = facts.at(-1)!;
-  return `${month}월 ${day}일 기준으로 지금 지원하거나 신청할 수 있는 ${facts.join(", ")}${objectParticle(last)} 모았어요.`;
 }
 
 export type PayBin = { from: number; count: number; isMiddle: boolean };

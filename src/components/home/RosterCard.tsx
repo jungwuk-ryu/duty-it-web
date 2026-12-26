@@ -86,7 +86,7 @@ export function RosterCard({ roster }: { roster: HomeRoster }) {
   return (
     <section id="roster" aria-labelledby="roster-title" className={styles.card}>
       <header className={styles.header}>
-        <h2 id="roster-title">쉬는 날에 맞춰 찾아보세요</h2>
+        <h2 id="roster-title">행사 달력</h2>
         <div className={styles.pager}>
           <span aria-live="polite">{nearDayText(start, now)} – {nearDayText(addDays(start, WEEKS_SHOWN * 7 - 1), now)}</span>
           <button type="button" onClick={() => turnTo(page - 1)} disabled={page === 0} aria-label={`이전 ${WEEKS_SHOWN}주`}><ChevronLeft size={18} aria-hidden /></button>
@@ -124,19 +124,19 @@ export function RosterCard({ roster }: { roster: HomeRoster }) {
       <div className={styles.panel}>
         {shown === "edit" ? (
           <div className={styles.edit}>
-            <p aria-live="polite"><strong>{say(day)}</strong> 근무를 골라 주세요. 고르면 다음 날로 넘어가요.</p>
+            <p aria-live="polite"><strong>{say(day)}</strong> 근무</p>
             <DutyKeys value={own[day]} label={`${say(day)} 근무`} onPick={put} />
             <div className={styles.shortcuts}>
               <button type="button" onClick={() => save({ ...fillOfficeWeeks(today, daysBetween(today, last) + 1), ...own })}>평일 근무·수업으로 채우기</button>
               {own[day] && <button type="button" onClick={() => put(null)}>이날 지우기</button>}
               {hasOwn && <button type="button" onClick={() => save({})}>모두 지우기</button>}
             </div>
-            <p className={styles.small}>근무표는 이 브라우저에만 저장하고, 듀잇으로 보내지 않아요.</p>
+            <p className={styles.small}>이 브라우저에만 저장돼요.</p>
           </div>
         ) : shown === "fits" ? (
           fits.length > 0
             ? <Rows key="fits" rows={fits.map(({ event, fit }) => ({ event, lead: nearDayText(event.days[0], now), note: [event.time, fit.text].filter(Boolean).join(" · "), tone: "fits" }))} />
-            : <p className={styles.nothing}>넣은 근무에 맞는 행사가 아직 없어요. 다음 주 근무도 넣어 보세요.</p>
+            : <p className={styles.nothing}>내 근무에 맞는 행사가 없어요.</p>
         ) : (
           <DayPanel key={day} rows={getDayRows(day, days.get(day), own)} exam={exams.find((exam) => exam.day === day)?.name}
             jobs={jobsClosing[day] ?? 0} volunteering={{ day, count: volunteersOn[WEEKDAYS[(new Date(day).getUTCDay() + 6) % 7]] }} />
@@ -151,7 +151,7 @@ function getDayRows(day: string, { on, ongoing, closing }: RosterDay = { on: [],
     ...on.map((event): Row => {
       const fit = event.isOpen === false ? null : fitRoster(event, own);
       return {
-        event, lead: event.start != null ? clockTime(event.start) : event.time?.replace(" 동안", "") ?? "하루",
+        event, lead: event.start != null ? clockTime(event.start) : event.time?.replace(" 동안", "간") ?? "하루",
         note: [event.type, event.badge.text, fit?.text].filter(Boolean).join(" · "), tone: fit?.fits ? "fits" : undefined,
       };
     }),
@@ -187,12 +187,12 @@ function DayPanel({ rows, exam, jobs, volunteering }: { rows: Row[]; exam?: stri
   const letter = weekdayLetter(volunteering.day);
   return (
     <>
-      {exam && <p className={styles.exam}>{exam}{exam.endsWith("시험") ? "을 보는 날이에요." : "가 있는 날이에요."}</p>}
-      {rows.length > 0 ? <Rows rows={rows} /> : <p className={styles.nothing}>이날 열리거나 신청이 끝나는 행사는 없어요.</p>}
+      {exam && <p className={styles.exam}>{exam}</p>}
+      {rows.length > 0 ? <Rows rows={rows} /> : <p className={styles.nothing}>행사가 없는 날이에요.</p>}
       {(jobs > 0 || volunteering.count > 0) && (
         <p className={styles.also}>
-          {volunteering.count > 0 && <Link href={`/volunteers?day=${WEEKDAYS[(new Date(volunteering.day).getUTCDay() + 6) % 7].slice(0, 3).toLowerCase()}`} prefetch={false}>{letter}요일에 할 수 있는 봉사 <b>{volunteering.count}</b></Link>}
-          {jobs > 0 && <Link href="/jobs/types/closing-soon" prefetch={false}>접수가 끝나는 채용 <b>{jobs}</b></Link>}
+          {volunteering.count > 0 && <Link href={`/volunteers?day=${WEEKDAYS[(new Date(volunteering.day).getUTCDay() + 6) % 7].slice(0, 3).toLowerCase()}`} prefetch={false}>{letter}요일 봉사 <b>{volunteering.count}</b></Link>}
+          {jobs > 0 && <Link href="/jobs/types/closing-soon" prefetch={false}>채용 마감 <b>{jobs}</b></Link>}
         </p>
       )}
     </>

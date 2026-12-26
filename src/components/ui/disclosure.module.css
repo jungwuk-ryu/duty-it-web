@@ -1,0 +1,10 @@
+.disclosure { border-top: 1px solid var(--duit-border); }
+.disclosure:last-child { border-bottom: 1px solid var(--duit-border); }
+.disclosure summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 14px 0; font-size: 16px; font-weight: 700; line-height: 1.6; cursor: pointer; list-style: none; }
+.disclosure summary::-webkit-details-marker { display: none; }
+.disclosure summary:hover svg { color: var(--duit-foreground); }
+.disclosure summary:focus-visible { outline: 2px solid var(--duit-brand); outline-offset: 2px; border-radius: 8px; }
+.disclosure summary svg { flex-shrink: 0; color: var(--duit-muted-foreground); }
+.disclosure[open] > summary svg { transform: rotate(180deg); }
+/* Whoever comes by a link sees the question, too, below the site's header. */
+.content { max-width: 760px; padding: 0 0 20px; color: var(--duit-muted-foreground); font-size: 15px; line-height: 1.75; scroll-margin-top: 160px; }

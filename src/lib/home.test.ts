@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { examDaysAhead } from "./exam-days";
 import {
-  binPay, closingFirst, describeHome, eventsForNurses, eventsForStudents, fullDay, getHomeRoster, isWithoutNights, latestTold, onePerSource,
+  binPay, closingFirst, eventsForNurses, eventsForStudents, getHomeRoster, isWithoutNights, latestTold, onePerSource,
   programsForStudents, ROSTER_WEEKS, toRosterEvent,
 } from "./home";
 import { readJobBrief } from "./job-brief/brief";
@@ -114,13 +114,6 @@ test("volunteering picked for students is near nursing and open to them", () => 
     program({ recruitEndDate: "2026-12-31" }, 50), program({ eventId: 7 }),
   ];
   assert.deepEqual(programsForStudents([...others, first, second, nursing], 5).map(({ id }) => id), [nursing.id, second.id, first.id]);
-});
-
-test("the first sentence counts what could be read", () => {
-  assert.equal(describeHome({ jobs: 1916, events: 123, programs: 427 }, now), "12월 24일 기준으로 지금 지원하거나 신청할 수 있는 채용 공고 1,916건, 대외활동·행사 123개, 봉사활동 427개를 모았어요.");
-  assert.equal(describeHome({ jobs: 916, events: 0, programs: null }, now), "12월 24일 기준으로 지금 지원하거나 신청할 수 있는 채용 공고 916건을 모았어요.");
-  assert.equal(describeHome({ jobs: null, events: null, programs: null }, now), "간호 채용 공고와 대외활동, 봉사활동을 한곳에서 찾아보세요.");
-  assert.equal(fullDay("2027-01-22"), "2027년 1월 22일 금요일");
 });
 
 test("pay is counted in steps, and no posting is lost at the ends", () => {
