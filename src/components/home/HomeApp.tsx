@@ -15,8 +15,7 @@ export function HomeApp({ event }: { event: Event | null }) {
   return (
     <section id="download" aria-labelledby="download-title" className={`${styles.section} ${styles.app}`}>
       <div>
-        <h2 id="download-title">저장해 둔 행사는 <br />앱이 하루 전에 알려 드려요</h2>
-        <p>북마크한 행사의 신청 마감과 시작을 하루 전에 알림으로 보내요. 관심 있는 유형과 키워드, 주최를 정해 두면 새 행사도 알려 드려요.</p>
+        <h2 id="download-title">저장한 행사는 <br />앱이 하루 전에 알려 드려요</h2>
         <div className={styles.stores}>
           <AppStoreButton href={appStore.url} target="_blank" rel="noopener noreferrer" aria-label={`${appStore.label} (새 탭)`} />
           <PlayStoreButton href={playStore.url} target="_blank" rel="noopener noreferrer" aria-label={`${playStore.label} (새 탭)`} />
@@ -25,7 +24,7 @@ export function HomeApp({ event }: { event: Event | null }) {
       {event && deadline && (
         // The words are the app's own.
         <figure className={styles.notice}>
-          <figcaption>마감 하루 전에 이렇게 알려 드려요</figcaption>
+          <figcaption>알림 예시</figcaption>
           <div>
             <Image src="/app-icon-transparent.png" alt="" width={40} height={40} />
             <p><strong>내일 북마크한 행사의 모집이 마감됩니다.</strong><span>⏰[{event.title}]의 모집이 내일 {hour}시에 마감됩니다. 잊진 않으셨죠?🫨</span></p>

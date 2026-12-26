@@ -9,7 +9,7 @@ import { findJobRegion, JOB_REGIONS } from "@/src/lib/job-regions";
 import { getLandingMetadata, LEAST_LISTED, paginate, type LandingSearchParams } from "@/src/lib/landing";
 import { serializeJsonLd, type Breadcrumb } from "@/src/lib/seo";
 import {
-  describeVolunteers, filterPrograms, getVolunteersDescription, readVolunteerLandingQuery, sortPrograms, volunteerLandingHref,
+  filterPrograms, getVolunteersDescription, readVolunteerLandingQuery, sortPrograms, volunteerLandingHref,
 } from "@/src/lib/volunteer-landing";
 import { listOrganizers, openPrograms, summarizeVolunteers } from "@/src/lib/volunteer-market";
 import { getVolunteerListStructuredData } from "@/src/lib/volunteer-seo";
@@ -60,23 +60,23 @@ export default async function VolunteerRegionPage({ params, searchParams }: Prop
       })) }} />
       <VolunteersLanding path={path} breadcrumbs={breadcrumbs} query={query} total={found.length} page={page} now={now}
         heading={`${place} ${query.type?.heading ?? "병원·보건 봉사활동"}`}
-        sentences={describeVolunteers(`${place} ${query.type?.label ?? "병원·보건"}`, found === programs ? summary : summarizeVolunteers(found, now), market.readAt)}
+        readAt={market.readAt}
         filters={[{
           label: "종류",
           options: [
-            { label: "전체", count: inDistrict.length, href: volunteerLandingHref(path, { ...query, type: null, page: 1 }), isCurrent: query.type == null },
+            { label: "종류 전체", count: inDistrict.length, href: volunteerLandingHref(path, { ...query, type: null, page: 1 }), isCurrent: query.type == null },
             ...VOLUNTEER_TYPES.map((type) => ({ label: type.label, count: inDistrict.filter(type.matches).length, href: volunteerLandingHref(path, { ...query, type, page: 1 }), isCurrent: query.type === type }))
               .filter(({ count, isCurrent }) => count > 0 || isCurrent),
           ],
         }, {
           label: "시·군·구",
           options: [
-            { label: "전체", count: ofType.length, href: volunteerLandingHref(path, { ...query, district: null, page: 1 }), isCurrent: query.district == null },
+            { label: `${region.label} 전체`, count: ofType.length, href: volunteerLandingHref(path, { ...query, district: null, page: 1 }), isCurrent: query.district == null },
             ...summary.districts.map(({ key }) => ({ label: key, count: ofType.filter(({ sigungu }) => sigungu === key).length, href: volunteerLandingHref(path, { ...query, district: key, page: 1 }), isCurrent: query.district === key }))
               .filter(({ count, isCurrent }) => count > 0 || isCurrent),
           ],
         }]}>
-        <LinkCounts id="region-organizers" title={`${region.label}에서 봉사를 여러 개 모집하는 곳`}
+        <LinkCounts id="region-organizers" title={`${region.label}에서 봉사 모집이 많은 곳`}
           links={listOrganizers(programs).slice(0, 20).map(({ id, name: label, count }) => ({ label, count, href: organizationHref(id) }))} />
         <LinkCounts id="other-regions" title="다른 지역 봉사활동"
           links={JOB_REGIONS.filter((other) => other !== region).map((other) => ({ label: other.label, href: volunteerRegionHref(other), count: all.filter((program) => getVolunteerRegion(program) === other).length })).filter(({ count }) => count > 0)} />

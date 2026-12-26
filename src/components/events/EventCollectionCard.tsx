@@ -59,14 +59,16 @@ export default function EventCollectionCard({ event, position, summary, priority
         <dl className={styles.schedule}>
           <div>
             <CalendarDays size={17} aria-hidden />
-            <dt>행사 일시</dt>
-            <dd>{eventWhen(event, now) ?? "행사 날짜가 따로 없어요"}</dd>
+            <dt>일시</dt>
+            <dd>{eventWhen(event, now) ?? "날짜 미등록"}</dd>
           </div>
-          <div>
-            <Clock3 size={17} aria-hidden />
-            <dt>신청</dt>
-            <dd>{standing.detail ?? standing.label}</dd>
-          </div>
+          {standing.detail && (
+            <div>
+              <Clock3 size={17} aria-hidden />
+              <dt>신청</dt>
+              <dd>{standing.detail}</dd>
+            </div>
+          )}
         </dl>
         {summary && <div className={styles.summary}>
           <span className={styles.summaryLabel}><Sparkles size={13} aria-hidden />AI 요약</span>

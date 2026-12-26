@@ -24,7 +24,7 @@ export default function EventAppLink({ eventId, platform: expected }: { eventId:
   return <section className={styles.appLink} aria-label="듀잇 앱으로 열기">
     <div className={styles.appLinkCopy}>
       <Smartphone size={20} aria-hidden />
-      <div><p>듀잇 앱에서 이어서 보기</p><span>앱에서 이 행사를 바로 확인하세요.</span></div>
+      <p>듀잇 앱에서 보기</p>
     </div>
     <div className={styles.appLinkActions}>
       <Button asChild size="sm" className="rounded-lg font-bold"><a href={appUrl}>앱으로 열기</a></Button>

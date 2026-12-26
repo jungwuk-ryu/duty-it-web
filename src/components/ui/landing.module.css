@@ -2,10 +2,12 @@
 .page a:focus-visible { outline: 2px solid var(--duit-brand); outline-offset: 2px; }
 .header { max-width: 760px; padding: 20px 0 32px; }
 .header h1 { margin: 0; font-size: clamp(27px, 3.4vw, 40px); font-weight: 700; line-height: 1.32; letter-spacing: -.04em; text-wrap: balance; }
-.intro { margin: 12px 0 0; color: var(--duit-muted-foreground); font-size: 16px; line-height: 1.75; }
-.answer { margin: 12px 0 0; font-size: 16px; line-height: 1.85; }
-
-.more { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+.intro { margin: 10px 0 0; color: var(--duit-muted-foreground); font-size: 16px; line-height: 1.75; }
+/* A figure or two under the title, and where to go for more */
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin: 10px 0 0; color: var(--duit-muted-foreground); font-size: 16px; line-height: 1.75; }
+.status strong { color: var(--duit-foreground); }
+.status a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--duit-foreground); font-weight: 700; text-decoration: none; }
+.status a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 .panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 28px 40px; padding: 26px 28px; border: 1px solid var(--duit-border); border-radius: 20px; background: var(--duit-background); }
 .panel h2 { margin: 0 0 14px; color: var(--duit-muted-foreground); font-size: 14px; font-weight: 400; line-height: 1.5; }
@@ -20,15 +22,17 @@
 .track i { display: block; height: 100%; border-radius: inherit; background: var(--duit-muted-foreground); }
 
 .list { margin-top: 48px; }
+.header + .list { margin-top: 0; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-bottom: 14px; }
 .toolbar h2 { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.5; letter-spacing: -.03em; }
 .toolbar h2 span { color: var(--duit-muted-foreground); font-weight: 400; white-space: nowrap; }
+.listTitle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.listTitle time { color: var(--duit-muted-foreground); font-size: 13px; white-space: nowrap; }
 .sorts { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 -10px 0 0; padding: 0; list-style: none; }
 .sorts a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 10px; color: var(--duit-muted-foreground); font-size: 14px; text-decoration: none; white-space: nowrap; }
 .sorts a:hover { color: var(--duit-foreground); }
 .sorts a[aria-current] { color: var(--duit-foreground); font-weight: 700; }
-.filters { display: flex; align-items: baseline; gap: 14px; margin-bottom: 10px; }
-.filters > span { flex-shrink: 0; width: 56px; color: var(--duit-muted-foreground); font-size: 13px; }
+.filters { margin-bottom: 10px; }
 .filters ul, .links ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .filters a, .links a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid var(--duit-input); border-radius: 12px; background: var(--duit-background); font-size: 14px; text-decoration: none; }
 .filters a:hover, .links a:hover { border-color: var(--duit-foreground); }
@@ -36,7 +40,8 @@
 .filters a[aria-current] { border-color: var(--duit-inverse); background: var(--duit-inverse); color: var(--duit-inverse-foreground); font-weight: 700; }
 .filters a[aria-current] span { color: inherit; opacity: .75; }
 .filters + :not(.filters) { margin-top: 20px; }
-.chipRow { flex: 1; min-width: 0; }
+/* Further apart than the rows that one group wraps to. */
+.filters + .filters { margin-top: 20px; }
 .chipRow ul[data-open="false"] { max-height: 90px; overflow: hidden; }
 .chipRow button { display: inline-flex; align-items: center; gap: 3px; min-height: 36px; margin-top: 2px; padding: 0 8px; margin-left: -8px; border-radius: 10px; color: var(--duit-muted-foreground); font-size: 13px; font-weight: 700; cursor: pointer; }
 .chipRow button:hover { color: var(--duit-foreground); }
@@ -65,14 +70,16 @@
   .page { width: calc(100% - 40px); padding: 14px 0 64px; }
   .header { padding: 14px 0 24px; }
   .panel { padding: 22px 20px; }
+  /* What compares the postings waits for a wider screen: here one looks for the list. */
+  .wideOnly { display: none; }
   .list { margin-top: 36px; }
   .sorts { gap: 0; margin: 0 0 0 -8px; }
   .sorts a { padding: 0 8px; }
   /* A row to swipe through, so that the postings start on the first screens. */
-  .filters { display: block; margin-inline: -20px; }
-  .filters > span { display: block; width: auto; padding: 0 20px 6px; }
+  .filters { margin-inline: -20px; }
   .filters ul { flex-wrap: nowrap; overflow-x: auto; padding: 2px 20px 4px; scrollbar-width: none; }
   .filters li { flex-shrink: 0; }
+  .filters + .filters { margin-top: 0; }
   .chipRow button { display: none; }
 }
 
@@ -80,3 +87,4 @@
 .facts dt { color: var(--duit-muted-foreground); font-size: 13px; }
 .facts dd { margin: 0; }
 .facts a { display: inline-flex; align-items: center; gap: 5px; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 640px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; } }

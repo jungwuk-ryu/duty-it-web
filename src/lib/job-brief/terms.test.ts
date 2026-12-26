@@ -3,11 +3,11 @@ import { test } from "node:test";
 import { streetAddress, tidyAddress } from "./address";
 import { endsWithinYear, parseContract } from "./contract";
 import { parseDuties, type JobLine } from "./duties";
-import { byParticle, isA, objectParticle } from "./particle";
+import { objectParticle, subjectParticle, topicParticle } from "./particle";
 import { getWorkplaces } from "./places";
 import { parseStation } from "./station";
 import { cleanText, quoteText, textBlock, textItems } from "./text";
-import { hasWelfare, parseWelfare, welfareHeadline } from "./welfare";
+import { hasWelfare, parseWelfare } from "./welfare";
 
 // Ported from the DuIt app's tests of the same rules, so both read a posting alike.
 test("a contract is said in everyday words", () => {
@@ -76,13 +76,12 @@ test("a contract is in doubt where the text says otherwise", () => {
   }
 });
 
-test("welfare leads with a dormitory and a bus", () => {
+test("welfare is listed once, whether it was ticked or typed", () => {
   const welfare = parseWelfare({
     insurance: "국민연금 고용보험 산재보험 의료보험",
     retirement: "퇴직연금",
     others: "통근버스,기숙사,기타(직원 식당 및 카페(무상), 4대보험 가입, 기숙사 제공)",
   });
-  assert.equal(welfareHeadline(welfare), "기숙사와 통근버스가 있어요");
   assert.deepEqual(welfare.perks, ["통근버스", "기숙사", "직원 식당 및 카페(무상)"]);
   assert.equal(welfare.insurance, "4대 보험");
   assert.equal(welfare.retirement, "퇴직연금");
@@ -93,7 +92,6 @@ test("welfare names partial insurance, keeps long text and is empty for nothing"
   const partial = parseWelfare({ insurance: "고용보험 산재보험", retirement: "해당없음" });
   assert.equal(partial.insurance, "고용보험·산재보험");
   assert.equal(partial.retirement, null);
-  assert.equal(welfareHeadline(partial), "고용보험·산재보험이 있어요");
 
   const alsoTyped = "명절수당은 1년 이상 근무하면 기본급의 25%, 그 전에는 10%";
   const long = parseWelfare({ others: "교육비 지원", alsoTyped });
@@ -145,12 +143,10 @@ test("a quote is the line, without its bullet, or the clause of a long one", () 
 test("endings follow the last sound of the word", () => {
   assert.equal(objectParticle("행사"), "를");
   assert.equal(objectParticle("일정"), "을");
-  assert.equal(isA("3교대"), "예요");
-  assert.equal(isA("나이트 전담"), "이에요");
-  assert.equal(byParticle("3교대"), "로");
-  assert.equal(byParticle("이브닝"), "으로");
-  // ㄹ is the one final consonant that takes 로.
-  assert.equal(byParticle("지하철"), "로");
+  assert.equal(topicParticle("봉사"), "는");
+  assert.equal(topicParticle("대외활동"), "은");
+  assert.equal(subjectParticle("봉사"), "가");
+  assert.equal(subjectParticle("대외활동"), "이");
 });
 
 test("an address leaves out what a form left in it", () => {

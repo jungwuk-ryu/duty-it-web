@@ -15,17 +15,6 @@ export function subjectParticle(noun: string): string {
   return finalConsonant(noun) === 0 ? "가" : "이";
 }
 
-/** 이에요 after a final consonant, 예요 after a vowel. */
-export function isA(noun: string): string {
-  return finalConsonant(noun) === 0 ? "예요" : "이에요";
-}
-
-/** 으로 after a final consonant, 로 after a vowel or ㄹ. */
-export function byParticle(noun: string): string {
-  const final = finalConsonant(noun);
-  return final === 0 || final === 8 ? "로" : "으로";
-}
-
 /** Which final consonant `noun` ends in, 0 for none; null when it does not end in Korean. */
 function finalConsonant(noun: string): number | null {
   if (!noun) return null;

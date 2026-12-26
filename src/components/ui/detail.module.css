@@ -59,16 +59,16 @@
 
 /* The posting by topic */
 .sheet { margin-top: 20px; padding: 0 32px; border: 1px solid var(--duit-border); border-radius: 20px; background: var(--duit-background); }
-.section { padding: 36px 0; scroll-margin-top: 96px; }
+.section { padding: 32px 0; scroll-margin-top: 96px; }
 .section + .section { border-top: 1px solid var(--duit-border); }
-.section .sectionHeading { margin: 0; font-size: inherit; }
-.kicker { display: block; color: var(--duit-muted-foreground); font-size: 13px; font-weight: 400; line-height: 1.5; }
-.headline { display: block; margin-top: 4px; font-size: 21px; font-weight: 700; line-height: 1.45; letter-spacing: -.03em; }
+.section .sectionHeading { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.45; letter-spacing: -.03em; }
 .section h3 { margin: 0 0 12px; font-size: 14px; font-weight: 700; line-height: 1.5; }
 .section > .caution { margin-top: 12px; font-size: 14px; }
 .block { margin-top: 26px; }
+.sectionHeading + :is(.block, .box, .rows, .chips, .positions, .address) { margin-top: 16px; }
+.section .sectionHeading + .contact { margin-top: 16px; padding-top: 0; border-top: 0; }
 .text { margin: 0; font-size: 15px; line-height: 1.85; white-space: pre-line; }
-.sectionHeading + .text, .sectionHeading + div > .text, .sectionHeading + div:not(.box, .block, .contact, .questions) { margin-top: 16px; }
+.sectionHeading + .text, .sectionHeading + div > .text, .sectionHeading + div:not(.box, .block, .contact) { margin-top: 16px; }
 .box { margin-top: 20px; padding: 22px; border-radius: 16px; background: var(--duit-canvas); --duit-track: color-mix(in srgb, var(--duit-foreground) 8%, transparent); --duit-track-cut: var(--duit-canvas); }
 .box + p, .box + div { margin-top: 18px; }
 .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 14px 20px; margin: 0; }
@@ -102,7 +102,6 @@
 .others[open] summary svg { transform: rotate(180deg); }
 .others .text { margin-top: 6px; color: var(--duit-muted-foreground); font-size: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.section .sectionHeading + .chips { margin-top: 18px; }
 .chips li { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 10px; background: var(--duit-muted); font-size: 14px; line-height: 1.5; }
 .chips svg { flex-shrink: 0; color: var(--duit-muted-foreground); }
 .chips + div { margin-top: 16px; }
@@ -130,6 +129,7 @@
 .documents button[aria-checked="true"] { border-color: transparent; background: var(--duit-muted); }
 .documents button[aria-checked="true"] .tick { border-color: var(--duit-positive); background: var(--duit-positive); }
 .hint { margin: 10px 0 0; color: var(--duit-muted-foreground); font-size: 13px; line-height: 1.6; }
+.hint:empty { margin: 0; }
 .hint + div { margin-top: 14px; }
 
 .mentions { display: grid; gap: 14px; margin: 0; }
@@ -179,6 +179,8 @@
 .sectionNav a:hover { color: var(--duit-foreground); }
 .sectionNav a[aria-current] { border-color: var(--duit-foreground); color: var(--duit-foreground); font-weight: 700; }
 .bar { display: none; }
+/* What the card says too, for where there is none. */
+@media screen and (min-width: 1024px) { .main .inCard { display: none; } }
 
 /* Where the posting comes from */
 .credits { display: grid; gap: 28px; margin-top: 32px; color: var(--duit-muted-foreground); font-size: 13px; line-height: 1.75; }
@@ -212,8 +214,8 @@
   .payTile, .hoursTile, .wideTile { padding: 18px 16px; }
   .glance[data-bare="true"] .payTile, .glance[data-bare="true"] .hoursTile { grid-column: span 1; padding: 16px; }
   .sheet { margin: 24px -20px 0; padding: 0 20px; border-width: 1px 0; border-radius: 0; }
-  .section { padding: 32px 0; scroll-margin-top: 80px; }
-  .headline { font-size: 20px; }
+  .section { padding: 28px 0; scroll-margin-top: 80px; }
+  .section .sectionHeading { font-size: 19px; }
   .box, .questions, .positions > li { padding: 18px; }
   .rows > div { grid-template-columns: 76px minmax(0, 1fr); gap: 12px; }
   .mentions > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }

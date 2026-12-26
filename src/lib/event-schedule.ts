@@ -62,17 +62,23 @@ export function eventWhenShort(event: Pick<Event, "startAt" | "endAt">, now = ne
   return days > SHORT ? `${nearDayText(start.day, now)}부터 ${roughLength(days)}` : fewDays(start.day, end!.day, now, nearDayText);
 }
 
-/** How long it takes, and how much of that falls on a weekend: `3시간`, `3일 동안 · 평일 1일, 주말 2일`, `약 10개월 동안`. */
+/** How long it takes: `3시간`, `3일 동안`, `약 10개월 동안`. */
 export function eventLength(event: Pick<Event, "startAt" | "endAt">): string | null {
   const span = spanOf(event);
   if (!span) return null;
   const { start, end, days } = span;
   if (days === 1) return start.minute != null && end?.minute != null ? durationText(end.minute - start.minute) : null;
-  if (days <= SHORT) {
-    const weekend = eventDays(event).filter(isWeekend).length;
-    return `${days}일 동안 · ${[days > weekend && `평일 ${days - weekend}일`, weekend > 0 && `주말 ${weekend}일`].filter(Boolean).join(", ")}`;
-  }
-  return `${roughLength(days)} 동안`;
+  return `${days > SHORT ? roughLength(days) : `${days}일`} 동안`;
+}
+
+/** The same, and how much of it falls on a weekend: `평일 2일 동안`, `3일 동안 · 평일 1일, 주말 2일`. */
+export function eventLengthByWeekday(event: Pick<Event, "startAt" | "endAt">): string | null {
+  const length = eventLength(event);
+  const days = eventDays(event);
+  if (days.length < 2) return length;
+  const weekend = days.filter(isWeekend).length;
+  if (weekend === 0 || weekend === days.length) return `${weekend === 0 ? "평일" : "주말"} ${length}`;
+  return `${length} · 평일 ${days.length - weekend}일, 주말 ${weekend}일`;
 }
 
 function roughLength(days: number): string {
@@ -129,13 +135,13 @@ export function getEventStanding({ eventStatus, recruitmentStartAt, recruitmentE
     const days = daysUntil(deadline.day, now);
     const isOver = deadline.minute == null ? days < 0 : recruitmentEndAt! <= now;
     return isOver
-      ? { label: "신청 마감", detail: `${dayWithWeekday(deadline.day, now)}에 마감했어요`, isOpen: false, isCounting: false }
+      ? { label: "신청 마감", detail: `${dayWithWeekday(deadline.day, now)}까지`, isOpen: false, isCounting: false }
       : { label: days === 0 ? "오늘 마감" : `D-${days}`, detail: until, isOpen: true, isCounting: true };
   }
   const isRecruiting = eventStatus === "RECRUITING";
   return {
     label: isRecruiting ? "모집 중" : eventStatus === "ACTIVE" ? "진행 중" : "신청 기간 확인 필요",
-    detail: isRecruiting ? "마감일은 주최 페이지에서 확인해 주세요" : "신청할 수 있는지 주최 페이지에서 확인해 주세요",
+    detail: isRecruiting ? "마감일 미등록" : null,
     isOpen: isRecruiting ? true : null,
     isCounting: false,
   };
@@ -160,7 +166,7 @@ export function getEventDate(event: EventDates, now = new Date()): { month: stri
   if (!day) return null;
   const [month, date] = nearDayText(day, now).split(/ (?=\d+일$)/);
   const note = !span ? "신청 마감"
-    : span.days > 1 ? eventLength(event)!.split(" · ")[0]
+    : span.days > 1 ? eventLength(event)
       : `${weekdayLetter(day)}요일${span.start.minute == null ? "" : ` ${clockTime(span.start.minute)}`}`;
   return { month, day: date.replace("일", ""), note };
 }
@@ -243,27 +249,10 @@ export function fitAroundShifts(event: Pick<Event, "startAt" | "endAt">): { star
   return { start, end, fits };
 }
 
-/** What to do about work that day: the roster of a month is made in the month before. */
+/** What to do about work that day, for as long as it helps: the roster of a month is made in the month before. */
 export function rosterAdvice(event: Pick<Event, "startAt" | "endAt">, now = new Date()): string | null {
   const span = spanOf(event);
-  const today = getKoreanDate(now)!;
-  if (!span || span.days > SHORT || span.start.day <= today) return null;
-  const { day } = span.start;
-  const days = span.days === 1 ? "이날" : "행사 날";
-  return day.slice(0, 7) === today.slice(0, 7)
-    ? `이번 달 근무표에서 ${days} 근무를 확인해 보세요.`
-    : `교대근무라면 ${Number(day.slice(5, 7))}월 근무표가 나오기 전에 ${days} 오프를 신청해 두세요.`;
-}
-
-/** `평일 1일, 주말 2일을 비워야 해요`, for an event of a few days. */
-export function daysOffHeadline(event: Pick<Event, "startAt" | "endAt">): string | null {
-  const days = eventDays(event);
-  return days.length > 1 ? `모두 참여하려면 ${eventLength(event)!.split(" · ")[1]}을 비워야 해요` : null;
-}
-
-/** `데이·이브닝 근무와 겹쳐요` */
-export function fitHeadline(fits: readonly ShiftFit[]): string {
-  const clashing = fits.filter(({ overlaps }) => overlaps).map(({ name }) => name);
-  if (clashing.length > 0) return `${clashing.join("·")} 근무와 겹쳐요`;
-  return fits.some(({ overlaps }) => overlaps == null) ? "끝나는 시각을 확인해 보세요" : "어느 근무와도 겹치지 않아요";
+  if (!span || span.days > SHORT) return null;
+  const month = span.start.day.slice(0, 7);
+  return month > getKoreanDate(now)!.slice(0, 7) ? `${Number(month.slice(5))}월 근무표가 나오기 전에 오프를 신청해 두세요.` : null;
 }

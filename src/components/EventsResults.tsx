@@ -11,7 +11,6 @@ import {
     getEventPageRequestFromUrlSearchParams,
     getEventsHref,
     getEventsSearchParams,
-    getSortLabel,
     isEventListView,
     type EventFilters,
     type EventPageRequest,
@@ -24,7 +23,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { EVENTS_BREADCRUMBS, EVENTS_PAGE_HEADING, getEventsListMetadata } from "@/src/lib/list-seo";
+import { EVENTS_BREADCRUMBS, getEventsListMetadata } from "@/src/lib/list-seo";
 import { getRobotsContent } from "@/src/lib/seo";
 
 type Option<T extends string> = { value: T; label: string };
@@ -273,11 +272,10 @@ export default function EventsResults({
         });
     };
 
-    const statusLabel = statusOptions.find((option) => option.value === request.statusGroup)?.label ?? "예정/진행";
     const hostName = request.hostId == null
         ? null
         : [...(events?.content.flatMap(({ hosts }) => hosts) ?? []), ...hostOptions].find(({ id }) => id === request.hostId)?.name ?? "선택한 주최";
-    const heading = request.searchKeyword ? `‘${request.searchKeyword}’ 행사 검색` : hostName ? `${hostName}의 행사` : `${EVENTS_PAGE_HEADING}·행사 목록`;
+    const heading = request.searchKeyword ? `‘${request.searchKeyword}’ 행사 검색` : hostName ? `${hostName}의 행사` : "대외활동·행사 목록";
     const nextCursor = events?.pageInfo.hasNext ? events.pageInfo.nextCursor : null;
     const canGoPrevious = previousRequests.length > 0 || request.cursor != null;
     const previousRequest = previousRequests.at(-1) ?? { ...request, cursor: null };
@@ -314,7 +312,7 @@ export default function EventsResults({
                 ) : error != null ? (
                 <div className="rounded-lg border border-destructive/20 bg-background px-6 py-14 text-center" role="alert">
                     <h2 className="text-xl font-bold text-foreground">행사 정보를 불러오지 못했어요</h2>
-                    <p className="mt-2 text-muted-foreground">잠시 후 다시 시도해주세요.</p>
+                    <p className="mt-2 text-muted-foreground">잠시 후 다시 시도해 주세요.</p>
                     <div className="mt-5 flex flex-wrap justify-center gap-2">
                         <button
                             className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary/90"
@@ -336,16 +334,11 @@ export default function EventsResults({
                 </div>
                 ) : events != null ? (
                 <>
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                        <p className="text-sm text-muted-foreground">
-                            {getSortLabel(request.field)} · {statusLabel}{hostName != null ? ` · 주최: ${hostName}` : ""} · {events.pageInfo.pageSize}개 표시
-                        </p>
-                        {request.cursor != null && (
-                            <Link className="text-sm font-semibold text-brand underline" href={getEventsHref(request, null)} onClick={handleFirstPage}>
-                                첫 페이지로
-                            </Link>
-                        )}
-                    </div>
+                    {request.cursor != null && (
+                        <Link className="mb-4 inline-block text-sm font-semibold text-brand underline" href={getEventsHref(request, null)} onClick={handleFirstPage}>
+                            첫 페이지로
+                        </Link>
+                    )}
 
                     {events.content.length > 0 ? (
                         <ul className={eventStyles.grid}>
@@ -358,7 +351,7 @@ export default function EventsResults({
                     ) : (
                         <div className="rounded-lg border border-dashed border-input bg-background px-6 py-14 text-center">
                             <h2 className="text-xl font-bold text-foreground">조건에 맞는 행사가 없어요</h2>
-                            <p className="mt-2 text-muted-foreground">검색어를 줄이거나 행사 유형을 다시 선택해보세요.</p>
+                            <p className="mt-2 text-muted-foreground">검색어나 유형을 바꿔 보세요.</p>
                             <Link
                                 className="mt-5 inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-white"
                                 href="/events?view=list"

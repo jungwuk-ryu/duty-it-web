@@ -73,23 +73,17 @@ export default function NotificationInbox({ unread }: { unread: boolean }) {
         finally { mutation.current = false; setPending(null); }
     }
     return <section aria-label="알림 목록" aria-busy={loading}>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">최신 소식부터 보여드려요.</p>
-            <div className="flex gap-2">
-                <Button variant="ghost" size="sm" disabled={loading || pending !== null} onClick={() => reload()}><RefreshCw size={15} aria-hidden />새로고침</Button>
-                <Button variant="outline" size="sm" disabled={loading || pending !== null || (unreadCount === 0 && !items.some((row) => !row.isRead))} onClick={() => void markRead()}>
-                    <CheckCheck size={16} aria-hidden />모두 읽음
-                </Button>
-            </div>
+        <div className="mb-4 flex justify-end gap-2">
+            <Button variant="ghost" size="sm" disabled={loading || pending !== null} onClick={() => reload()}><RefreshCw size={15} aria-hidden />새로고침</Button>
+            <Button variant="outline" size="sm" disabled={loading || pending !== null || (unreadCount === 0 && !items.some((row) => !row.isRead))} onClick={() => void markRead()}>
+                <CheckCheck size={16} aria-hidden />모두 읽음
+            </Button>
         </div>
         {items.length > 0 && <ul className="overflow-hidden rounded-2xl border border-border bg-background">
             {items.map((item) => <li key={item.id} className={cn("flex items-start gap-3 border-b border-border p-5 last:border-b-0 sm:gap-4 sm:p-6", !item.isRead && "bg-brand/[0.04]")}>
                 <span className={cn("mt-1 flex size-9 shrink-0 items-center justify-center rounded-full", item.isRead ? "bg-muted text-muted-foreground" : "bg-brand/10 text-brand")}><Bell size={18} aria-hidden /></span>
                 <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                        <span className={item.isRead ? "text-muted-foreground" : "font-semibold text-brand"}>{item.reason}</span>
-                        {!item.isRead && <span className="font-semibold text-brand">안 읽음</span>}
-                    </div>
+                    <p className={cn("text-xs", item.isRead ? "text-muted-foreground" : "font-semibold text-brand")}>{!item.isRead && <span className="sr-only">안 읽음, </span>}{item.reason}</p>
                     <Link href={item.href} prefetch={false} onClick={() => { if (!item.isRead) void markRead(item); }}
                         className="mt-2 block break-words rounded text-base font-bold leading-7 text-foreground hover:text-brand focus-visible:outline-2 focus-visible:outline-brand">{item.title}</Link>
                     {item.description && <p className="mt-1 break-words text-sm text-muted-foreground">{item.description}</p>}
@@ -106,7 +100,6 @@ export default function NotificationInbox({ unread }: { unread: boolean }) {
         {!loading && !error && items.length === 0 && <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border bg-background px-5 py-14 text-center">
             <Bell size={32} className="text-muted-foreground" aria-hidden />
             <h2 className="text-xl font-bold">{unread ? "새로 확인할 알림이 없어요" : "아직 도착한 알림이 없어요"}</h2>
-            <p className="max-w-sm text-sm leading-6 text-muted-foreground">관심 있는 행사 유형이나 키워드를 구독하면 새 행사가 공개될 때 알려드려요.</p>
             <Button asChild variant="outline"><Link href="/notifications?tab=subscriptions">행사 구독 설정하기</Link></Button>
         </div>}
         {!error && next !== null && <div className="mt-6 flex justify-center"><Button variant="outline" disabled={loading} onClick={() => reload(next)}>알림 더 보기</Button></div>}

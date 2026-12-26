@@ -2,13 +2,13 @@ import Link from "next/link";
 import { BookmarkIconButton } from "@/src/components/ui/bookmark-icon-button";
 import styles from "@/src/components/ui/posting-card.module.css";
 import type { VolunteerProgram } from "@/src/lib/schemas/volunteer";
-import { areaText, getProgramHref, recordingPortals, recruitment, recruitmentLabel, scheduleText } from "@/src/lib/volunteers";
+import { areaText, getProgramHref, recordingPortals, recruitment, recruitmentLabel, timeSlotsText } from "@/src/lib/volunteers";
 import { WeekStrip } from "./Week";
 
 /** A program in a list: what one does there, and on which days, before anything else. */
 export function VolunteerCard({ program, now, heading: Heading = "h3" }: { program: VolunteerProgram; now?: Date; heading?: "h2" | "h3" | "h4" }) {
   const { title, organization, summary, weekdays, timeSlots, eventId } = program;
-  const schedule = scheduleText(weekdays, timeSlots);
+  const slots = timeSlotsText(timeSlots);
   const portals = recordingPortals(program).map(({ short }) => short).join("·");
   return (
     <article className={styles.card}>
@@ -18,10 +18,12 @@ export function VolunteerCard({ program, now, heading: Heading = "h3" }: { progr
         <Heading className={styles.title}>{title}</Heading>
         {summary && <p className={styles.summary}>{summary}</p>}
         <dl className={styles.facts}>
-          <div className={styles.hours}>
-            <dt className="sr-only">활동 요일과 시간</dt>
-            <dd>{schedule ?? <span>활동 요일은 공고에서 확인</span>}{weekdays.length > 0 && <WeekStrip days={weekdays} />}</dd>
-          </div>
+          {(weekdays.length > 0 || slots) && (
+            <div className={styles.week}>
+              <dt className="sr-only">활동 요일과 시간</dt>
+              <dd>{weekdays.length > 0 && <WeekStrip days={weekdays} />}{slots}</dd>
+            </div>
+          )}
           <div className={styles.rest}>
             <dt className="sr-only">지역·봉사 시간 기록</dt>
             <dd>{[areaText(program), portals && `${portals} 봉사`].filter(Boolean).map((fact) => <span key={fact}>{fact}</span>)}</dd>

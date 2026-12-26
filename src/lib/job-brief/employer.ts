@@ -26,24 +26,3 @@ export function nameInitial(name: string): string {
 export function employeeCount({ totPsncnt }: Pick<Company, "totPsncnt">): number | null {
   return totPsncnt != null && totPsncnt >= 1 && totPsncnt <= 12_000 ? totPsncnt : null;
 }
-
-/** The homepage as a link and as people read it, if it is one: "www.x.com" comes too. */
-export function homepage(raw: string): { url: string; label: string } | null {
-  const value = raw.trim();
-  if (!value || /\s/.test(value)) return null;
-  try {
-    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
-    if (!url.hostname.includes(".") || url.username || url.password) return null;
-    return { url: url.toString(), label: `${url.hostname.replace(/^www\./, "")}${url.pathname === "/" ? "" : safeDecode(url.pathname)}` };
-  } catch {
-    return null;
-  }
-}
-
-function safeDecode(path: string): string {
-  try {
-    return decodeURI(path);
-  } catch {
-    return path;
-  }
-}

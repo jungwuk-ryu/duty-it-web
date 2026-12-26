@@ -28,7 +28,7 @@ type Kind = {
     /** Its tab here, and where to find more of it. */
     href: string;
     browse: string;
-    /** What stands on top of the list, and in an empty one. */
+    /** What stands on top of the list, and in place of an empty one. */
     note?: string;
     none: string;
     grid: string;
@@ -45,7 +45,7 @@ const KINDS: Record<BookmarkKind, Kind> = {
     },
     jobs: {
         label: "채용 공고", icon: BriefcaseBusiness, href: "/bookmarks?type=jobs", browse: "/jobs", none: "아직 저장한 채용 공고가 없어요", grid: postingStyles.grid,
-        note: "현재 공개 중인 채용 공고를 보여드려요. 공개가 종료된 공고는 목록에서 제외돼요.",
+        note: "공개가 끝난 공고는 보이지 않아요.",
         read(body) {
             const { content, next } = JobsPageSchema.parse(body);
             return { next, items: content.map((job) => ({ id: job.id, card: <JobCard job={job} heading="h2" /> })) };
@@ -53,7 +53,6 @@ const KINDS: Record<BookmarkKind, Kind> = {
     },
     volunteers: {
         label: "봉사활동", icon: HandHeart, href: "/bookmarks?type=volunteers", browse: "/volunteers", none: "아직 저장한 봉사활동이 없어요", grid: postingStyles.grid,
-        note: "모집이 끝난 봉사도 함께 보여드려요. 같은 봉사가 다시 모집을 열기도 해요.",
         read(body, now) {
             const { content, next } = VolunteersPageSchema.parse(body);
             return { next, items: content.map((program) => ({ id: program.id, card: <VolunteerCard program={program} now={now} heading="h2" /> })) };
@@ -64,11 +63,7 @@ const KINDS: Record<BookmarkKind, Kind> = {
 export default function BookmarksPage({ kind }: { kind: BookmarkKind }) {
     const auth = useAuth();
     return <div className="mx-auto min-h-[65vh] max-w-6xl break-keep px-5 py-10 sm:px-8 sm:py-14">
-        <div className="mb-8 flex items-start gap-3">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand/10 text-brand"><Bookmark size={24} aria-hidden /></span>
-            <div><h1 className="text-3xl font-bold tracking-tight text-foreground">내 북마크</h1>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">관심 있는 행사, 채용 공고, 봉사활동을 저장하고 언제든 다시 찾아보세요.</p></div>
-        </div>
+        <h1 className="mb-6 text-3xl font-bold tracking-tight text-foreground">내 북마크</h1>
         <nav className="mb-8 flex flex-wrap gap-2 border-b border-border pb-4" aria-label="북마크 분류">
             {BookmarkKindSchema.options.map((option) => {
                 const { label, icon: Icon, href } = KINDS[option];
@@ -79,8 +74,7 @@ export default function BookmarksPage({ kind }: { kind: BookmarkKind }) {
             : auth.status === "error" ? <div role="alert" className="flex flex-col items-center gap-4 py-16"><p>{auth.message}</p><Button variant="outline" onClick={() => void checkSession()}>다시 시도</Button></div>
                 : <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-background px-5 py-16 text-center">
                     <Bookmark size={36} className="text-muted-foreground" aria-hidden />
-                    <h2 className="text-xl font-bold">로그인하고 북마크를 모아보세요</h2>
-                    <p className="text-sm text-muted-foreground">저장한 목록은 로그인한 계정에 보관돼요.</p>
+                    <h2 className="text-xl font-bold">로그인하면 북마크를 볼 수 있어요</h2>
                     <Button asChild><Link href={`/login?next=${encodeURIComponent(KINDS[kind].href)}`}>로그인하기</Link></Button>
                 </div>}
     </div>;
@@ -137,14 +131,13 @@ function SavedList({ kind }: { kind: BookmarkKind }) {
     }, [kind, load, reload]);
 
     return <section aria-label={`저장한 ${label}`} aria-busy={loading}>
-        {note && <p className="mb-5 text-sm text-muted-foreground">{note}</p>}
+        {note && items.length > 0 && <p className="mb-5 text-sm text-muted-foreground">{note}</p>}
         {items.length > 0 && <div className={grid}>{items.map(({ id, card }) => <Fragment key={id}>{card}</Fragment>)}</div>}
         {error && <div className="mt-6 flex flex-col items-center gap-3" role="alert"><p className="text-sm text-destructive">{error}</p><Button variant="outline" onClick={() => reload(retryCursor.current)}>다시 시도</Button></div>}
         {loading && <Loading />}
         {!loading && !error && items.length === 0 && <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border bg-background px-5 py-16 text-center">
             <Bookmark size={36} className="text-muted-foreground" aria-hidden />
             <h2 className="text-xl font-bold">{none}</h2>
-            <p className="text-sm text-muted-foreground">마음에 드는 소식의 북마크 버튼을 눌러보세요.</p>
             <Button asChild variant="outline"><Link href={browse}>{label} 둘러보기</Link></Button>
         </div>}
         {!error && next !== null && <div className="mt-8 flex justify-center"><Button variant="outline" disabled={loading} onClick={() => reload(next)}>더 보기</Button></div>}

@@ -1,6 +1,5 @@
 import { readHours, saysMore, stretchesIn, WARD_SHIFTS, type ReadLine } from "./hours-reading";
-import { byParticle, isA } from "./particle";
-import { DAY_MINUTES, isWeekdayShift, isWeekendShift, shiftRange, shiftTime, spokenTime, type JobShift } from "./shift";
+import { DAY_MINUTES, isWeekdayShift, isWeekendShift, shiftRange, shiftTime, type JobShift } from "./shift";
 import { cleanText, quoteText } from "./text";
 
 /** How a job's shifts are arranged. */
@@ -105,11 +104,6 @@ export function weekdayShift({ shifts }: JobWorkHours): JobShift | null {
   return weekdays.length === 1 ? weekdays[0] : null;
 }
 
-/** Whether Saturdays have hours of their own. */
-export function worksSaturdays({ shifts }: JobWorkHours): boolean {
-  return shifts.length > 1 && shifts.some(({ name }) => name === "토요일");
-}
-
 function isOnlyWeek(hours: JobWorkHours): boolean {
   return hours.shifts.length === 0 && hours.patterns.length === 0 && hours.text == null && weekFacts(hours).length > 0;
 }
@@ -126,33 +120,6 @@ export function hoursSummary(hours: JobWorkHours): string | null {
     if (shifts.length > 0) return shifts.every(isWeekdayShift) ? "요일마다 달라요" : `시간대 ${shifts.length}가지`;
   }
   return isOnlyWeek(hours) ? weekFacts(hours).join(" · ") : patternText(hours);
-}
-
-/**
- * The same answer in a sentence: `데이·이브닝·나이트 3교대예요`, `나이트
- * 전담이에요`, `오전 9시부터 오후 6시까지 일해요`.
- */
-export function hoursHeadline(hours: JobWorkHours): string {
-  const { shifts, patterns, isDedicated } = hours;
-  if (isHoursInDoubt(hours)) return "근무 시간은 확인이 필요해요";
-  if (patterns.every(saysLess)) {
-    const shift = weekdayShift(hours);
-    if (shift) {
-      const range = `${spokenTime(shift.start)}부터 ${spokenTime(shift.end)}까지`;
-      return worksSaturdays(hours) ? `${range}, 토요일에도 일해요` : `${range} 일해요`;
-    }
-    if (shifts.length > 0) {
-      return shifts.every(isWeekdayShift) ? "요일마다 근무 시간이 달라요" : `근무 시간대가 ${shifts.length}가지예요`;
-    }
-  }
-  if (isOnlyWeek(hours)) return `${weekFacts(hours).join(", ")} 일해요`;
-  const pattern = patternText(hours);
-  if (pattern == null) return "공고에 이렇게 적혀 있어요";
-  if (patterns.length > 2) return `${pattern}가 있어요`;
-  if (patterns.length === 2 || isDedicated) return `${pattern}${isA(pattern)}`;
-  if (patterns[0] === "three" && shifts.length === 3) return "데이·이브닝·나이트 3교대예요";
-  const label = PATTERN_LABELS[patterns[0]];
-  return `${label}${byParticle(label)} 일해요`;
 }
 
 /** `3교대`, `나이트 전담`, `데이·이브닝 근무`, `3교대 또는 나이트 전담`, `3교대 등 4가지 근무` */

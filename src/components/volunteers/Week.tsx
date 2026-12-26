@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { WEEKDAYS, type Weekday } from "@/src/lib/weekdays";
 import type { VolunteerWeek } from "@/src/lib/volunteer-detail";
-import { TIME_SLOT_LABELS, WEEKDAY_LABELS } from "@/src/lib/volunteers";
+import { TIME_SLOT_LABELS, WEEKDAY_LABELS, weekdaysText } from "@/src/lib/volunteers";
 import styles from "./week.module.css";
 
 /** The week as a timetable, to hold against one's own classes, clinical practice and shifts. */
@@ -26,11 +26,14 @@ export function WeekTable({ week }: { week: VolunteerWeek }) {
   );
 }
 
-/** The days alone, for where there is no room for the timetable. Said in words beside it. */
+/** The days alone, for where there is no room for the timetable. */
 export function WeekStrip({ days }: { days: readonly Weekday[] }) {
   return (
-    <span className={styles.strip} aria-hidden>
-      {WEEKDAYS.map((day) => <span key={day} data-on={days.includes(day)}>{WEEKDAY_LABELS[day]}</span>)}
-    </span>
+    <>
+      <span className={styles.strip} aria-hidden>
+        {WEEKDAYS.map((day) => <span key={day} data-on={days.includes(day)}>{WEEKDAY_LABELS[day]}</span>)}
+      </span>
+      <span className="sr-only">{weekdaysText(days)}</span>
+    </>
   );
 }

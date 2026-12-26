@@ -9,6 +9,6 @@
 .table tr { --slot: var(--duit-shift-day); }
 .table tr[data-slot="EVENING"] { --slot: var(--duit-shift-evening); }
 .table tr[data-slot="EVENING"] td[data-on="true"] > span { color: #fff; }
-.strip { display: flex; gap: 3px; margin: 6px 0 4px; }
+.strip { display: flex; flex: 1; gap: 3px; max-width: 228px; }
 .strip span { display: grid; place-items: center; flex: 1; max-width: 30px; height: 22px; border-radius: 6px; background: var(--duit-muted); color: var(--duit-subtle-foreground); font-size: 11px; line-height: 1; }
 .strip span[data-on="true"] { background: color-mix(in srgb, var(--duit-shift-day) 32%, var(--duit-background)); color: var(--duit-foreground); font-weight: 700; }

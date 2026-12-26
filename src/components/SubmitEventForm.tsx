@@ -126,16 +126,9 @@ export default function SubmitEventForm({ eventTypes }: { eventTypes: readonly E
 
     return (
         <div className="rounded-[2rem] border border-gray-200 bg-white p-5 shadow-[0_24px_80px_rgba(15,23,42,0.12)] sm:p-8 lg:p-10">
-            <div className="flex flex-col gap-6 border-b border-gray-200 pb-7 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex flex-col gap-2">
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">행사 제보하기</h1>
-                    <p className="max-w-xl text-sm leading-6 text-slate-600">
-                        알고 계신 간호 행사를 알려 주세요. 확인을 거쳐 듀잇 행사 목록에 반영합니다.
-                    </p>
-                </div>
-                <span className="w-fit rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-brand">
-                    검토 후 공개
-                </span>
+            <div className="flex flex-col gap-2 border-b border-gray-200 pb-7">
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900">행사 제보하기</h1>
+                <p className="text-sm leading-6 text-slate-600">검토한 뒤 공개해요. 내용이 바뀔 수 있어요.</p>
             </div>
 
             <form className="mt-8 flex flex-col gap-8" noValidate onSubmit={handleSubmit}>
@@ -146,7 +139,7 @@ export default function SubmitEventForm({ eventTypes }: { eventTypes: readonly E
                 )}
 
                 <fieldset className="flex flex-col gap-5">
-                    <legend className="text-base font-bold text-slate-900">기본 정보</legend>
+                    <legend className="mb-5 text-base font-bold text-slate-900">기본 정보</legend>
                     <div className="flex flex-col gap-5">
                         <FormField label="행사 제목" required error={issues.title}>
                             <input
@@ -172,7 +165,6 @@ export default function SubmitEventForm({ eventTypes }: { eventTypes: readonly E
                                 className={inputClassName(issues.uri)}
                                 placeholder="https://example.com/event"
                             />
-                            <p className="text-xs leading-5 text-slate-500">신청 또는 안내 내용을 확인할 수 있는 주소를 입력해 주세요.</p>
                         </FormField>
 
                         <FormField label="행사 유형" required error={issues.eventType}>
@@ -198,10 +190,7 @@ export default function SubmitEventForm({ eventTypes }: { eventTypes: readonly E
                 </fieldset>
 
                 <fieldset className="flex flex-col gap-5 rounded-2xl bg-slate-50 p-4 sm:p-5">
-                    <div className="flex flex-col gap-1">
-                        <legend className="text-base font-bold text-slate-900">일정</legend>
-                        <p className="text-xs leading-5 text-slate-500">행사 시작 일시는 필수이고, 나머지 일정은 알 수 있을 때만 입력해 주세요.</p>
-                    </div>
+                    <div><legend className="text-base font-bold text-slate-900">일정</legend></div>
                     <div className="grid gap-5 sm:grid-cols-2">
                         <FormField label="행사 시작 일시" required error={issues.startAt} controlId="event-start-at">
                             <DateTimePicker
@@ -247,10 +236,7 @@ export default function SubmitEventForm({ eventTypes }: { eventTypes: readonly E
                 </fieldset>
 
                 <fieldset className="flex flex-col gap-5">
-                    <div className="flex flex-col gap-1">
-                        <legend className="text-base font-bold text-slate-900">주최 기관</legend>
-                        <p className="text-xs leading-5 text-slate-500">기관명을 입력해 기존 주최 기관을 선택하거나, 목록에 없으면 새 기관으로 등록할 수 있습니다.</p>
-                    </div>
+                    <div><legend className="text-base font-bold text-slate-900">주최 기관</legend></div>
 
                     <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1" role="radiogroup" aria-label="주최 기관 입력 방식">
                         <label
@@ -341,16 +327,10 @@ export default function SubmitEventForm({ eventTypes }: { eventTypes: readonly E
                                                 </button>
                                             ) : suggestedHostOptions.length === 0 ? (
                                                 <p className="px-3 py-3 text-sm leading-5 text-slate-500">
-                                                    일치하는 주최 기관이 없어요. 입력한 이름으로 새 기관을 등록할 수 있습니다.
+                                                    등록된 기관이 없어요. 입력한 이름으로 새로 등록돼요.
                                                 </p>
                                             ) : (
                                                 <>
-                                                    <p className="px-3 py-2 text-xs font-medium text-slate-500">
-                                                        {values.hostName.trim()
-                                                            ? `“${values.hostName.trim()}”와 일치하는 주최 기관`
-                                                            : "등록된 주최 기관"}
-                                                    </p>
-                                                    <div className="mx-1 h-px bg-gray-100" />
                                                     {suggestedHostOptions.map((host) => {
                                                         const isSelected = selectedExistingHost?.id === host.id;
 
@@ -377,7 +357,7 @@ export default function SubmitEventForm({ eventTypes }: { eventTypes: readonly E
                                                         <>
                                                             <div className="mx-1 h-px bg-gray-100" />
                                                             <p className="px-3 py-2 text-xs leading-5 text-slate-500">
-                                                                상위 {MAX_HOST_SUGGESTIONS}개만 표시합니다. 기관명을 더 입력해 주세요.
+                                                                더 찾으려면 이름을 이어서 입력해 주세요.
                                                             </p>
                                                         </>
                                                     )}
@@ -387,19 +367,14 @@ export default function SubmitEventForm({ eventTypes }: { eventTypes: readonly E
                                     )}
                                 </div>
                                 <p id="host-name-help" className="text-xs leading-5 text-slate-500">
-                                    목록에서 선택하면 해당 기관에 연결됩니다.
+                                    {selectedExistingHost ? "등록된 기관이에요." : "목록에 없으면 새 기관으로 등록돼요."}
                                 </p>
                             </FormField>
-                            {selectedExistingHost ? (
-                                <p className="rounded-xl border border-brand/20 bg-red-50 px-4 py-3 text-sm leading-6 text-slate-700">
-                                    <span className="mr-2 font-semibold text-brand">선택됨</span>
-                                    {selectedExistingHost.name}에 행사 정보를 연결합니다.
-                                </p>
-                            ) : (
+                            {!selectedExistingHost && (
                                 <FileField
                                     id="host-thumbnail"
                                     label="주최 기관 로고"
-                                    description="새 주최 기관이면 로고를 함께 첨부할 수 있어요."
+                                    description="선택 사항"
                                     file={hostThumbnail}
                                     error={issues.hostThumbnail}
                                     onChange={(file) => updateFile("hostThumbnail", file)}
@@ -421,25 +396,19 @@ export default function SubmitEventForm({ eventTypes }: { eventTypes: readonly E
                                 className={inputClassName(issues.hostId)}
                                 placeholder="예: 1"
                             />
-                            <p className="text-xs leading-5 text-slate-500">관리자에게 받은 기관 ID가 있는 경우에만 입력해 주세요.</p>
+                            <p className="text-xs leading-5 text-slate-500">관리자에게 받은 ID가 있을 때만 입력해 주세요.</p>
                         </FormField>
                     )}
                 </fieldset>
 
-                <fieldset className="flex flex-col gap-4 rounded-2xl border border-dashed border-gray-300 p-4 sm:p-5">
-                    <div className="flex flex-col gap-1">
-                        <legend className="text-base font-bold text-slate-900">이미지 첨부</legend>
-                        <p className="text-xs leading-5 text-slate-500">선택 사항 · JPG, JPEG, PNG, GIF, WEBP · 파일당 10MB, 전체 20MB까지</p>
-                    </div>
-                    <FileField
-                        id="event-thumbnail"
-                        label="행사 썸네일"
-                        description="행사 안내 이미지를 첨부하면 목록에서 더 쉽게 확인할 수 있어요."
-                        file={eventThumbnail}
-                        error={issues.eventThumbnail}
-                        onChange={(file) => updateFile("eventThumbnail", file)}
-                    />
-                </fieldset>
+                <FileField
+                    id="event-thumbnail"
+                    label="행사 이미지"
+                    description="선택 사항 · 10MB까지"
+                    file={eventThumbnail}
+                    error={issues.eventThumbnail}
+                    onChange={(file) => updateFile("eventThumbnail", file)}
+                />
 
                 {issues.form && (
                     <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700" role="alert">
@@ -454,8 +423,7 @@ export default function SubmitEventForm({ eventTypes }: { eventTypes: readonly E
                     thumbnailUrl={eventThumbnailPreviewUrl}
                 />
 
-                <div className="flex flex-col gap-3 border-t border-gray-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-xs leading-5 text-slate-500">제보 내용은 검토 후 공개되며, 필요하면 주최 페이지 정보가 우선 반영됩니다.</p>
+                <div className="flex flex-col border-t border-gray-200 pt-6 sm:flex-row sm:justify-end">
                     <Button type="submit" size="lg" className="h-12 shrink-0 rounded-xl px-6" disabled={isSubmitting}>
                         {isSubmitting ? "제보 보내는 중…" : "행사 제보 보내기"}
                     </Button>
@@ -820,10 +788,7 @@ function EventSubmissionPreview({
 
     return (
         <section className="rounded-2xl border border-border bg-canvas p-4 sm:p-5" aria-labelledby="event-preview-title">
-            <div className="flex flex-col gap-1">
-                <h2 id="event-preview-title" className="text-base font-bold text-foreground">행사 카드 미리보기</h2>
-                <p className="text-xs leading-5 text-muted-foreground">입력한 내용이 행사 목록에서 이렇게 보입니다.</p>
-            </div>
+            <h2 id="event-preview-title" className="text-base font-bold text-foreground">미리보기</h2>
 
             <article className="mx-auto mt-4 flex max-w-sm flex-col overflow-hidden rounded-2xl bg-background shadow-[0_8px_22px_rgba(15,23,42,0.10)]">
                 <div className="relative aspect-[4/3] overflow-hidden bg-muted">

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import Breadcrumbs from "@/src/components/ui/Breadcrumbs";
-import { ChipNav, Pagination } from "@/src/components/ui/Landing";
+import { ChipNav, ListTitle, Pagination } from "@/src/components/ui/Landing";
 import styles from "@/src/components/ui/landing.module.css";
 import { SearchScopes, SingleWords } from "@/src/components/ui/SearchScopes";
 import { VolunteerFiltersForm } from "@/src/components/volunteers/VolunteerFiltersForm";
@@ -19,8 +19,7 @@ import { LANDING_PAGE_SIZE, paginate } from "@/src/lib/landing";
 import { getVolunteersListMetadata, VOLUNTEERS_PAGE_DESCRIPTION, VOLUNTEERS_PAGE_HEADING } from "@/src/lib/list-seo";
 import type { VolunteerProgram } from "@/src/lib/schemas/volunteer";
 import { serializeJsonLd, type Breadcrumb } from "@/src/lib/seo";
-import { describeVolunteers } from "@/src/lib/volunteer-landing";
-import { openPrograms, summarizeVolunteers } from "@/src/lib/volunteer-market";
+import { openPrograms } from "@/src/lib/volunteer-market";
 import {
   getVolunteerConditions, getVolunteerFilters, getVolunteersHref, getVolunteersPosition, isKeptCategory, VOLUNTEER_SORTS,
   type VolunteerFilters, type VolunteerSearchParams, type VolunteersPosition, type VolunteerSort,
@@ -65,7 +64,6 @@ export default async function VolunteersPage({ searchParams }: Props) {
       <Breadcrumbs items={breadcrumbs} />
       <header className={styles.header}>
         <h1>{VOLUNTEERS_PAGE_HEADING}</h1>
-        {market && isFront && <p className={styles.answer}>{describeVolunteers("병원·보건", summarizeVolunteers(open, now), market.readAt).join(" ")}</p>}
       </header>
 
       <VolunteerFiltersForm key={getVolunteersHref(filters)} filters={{ ...filters, region: filters.region?.slug ?? "" }} />
@@ -74,7 +72,7 @@ export default async function VolunteersPage({ searchParams }: Props) {
 
       <section aria-labelledby="volunteers-title" className={styles.list}>
         <div className={styles.toolbar}>
-          <h2 id="volunteers-title">{isFiltered ? conditions.join(" · ") : "모집 중인 봉사"}{total != null && <> <span>{total.toLocaleString("ko-KR")}개</span></>}</h2>
+          <ListTitle id="volunteers-title" title={isFiltered ? conditions.join(" · ") : "모집 중인 봉사"} count={total == null ? undefined : `${total.toLocaleString("ko-KR")}개`} readAt={total == null ? undefined : market?.readAt} />
           <ul className={styles.sorts} aria-label="정렬">
             {programs.length > 1 && (Object.entries(VOLUNTEER_SORTS) as [VolunteerSort, string][]).map(([sort, label]) => (
               <li key={sort}><Link href={getVolunteersHref({ ...filters, sort })} prefetch={false} rel="nofollow" scroll={false} aria-current={filters.sort === sort || undefined}>{label}</Link></li>
@@ -91,11 +89,7 @@ export default async function VolunteersPage({ searchParams }: Props) {
               })} />
             )}
             <div className={styles.empty}>
-              <p>
-                조건에 맞는 봉사가 없어요. {filters.days.length + filters.times.length > 0
-                  ? "요일이나 시간대를 적지 않은 봉사도 많으니 조건을 하나씩 빼 보세요."
-                  : "검색어를 줄이거나 조건을 하나씩 빼 보세요."}
-              </p>
+              <p>조건에 맞는 봉사가 없어요.{filters.days.length + filters.times.length > 0 && " 요일이나 시간대를 빼고 찾아보세요."}</p>
               {filters.keyword.length > 1 && !filters.category
                 ? <Link href={getVolunteersHref({ ...filters, type: null, category: "care" })} rel="nofollow">돌봄 봉사에서 찾기<ArrowRight size={16} aria-hidden /></Link>
                 : <Link href="/volunteers">전체 봉사 보기<ArrowRight size={16} aria-hidden /></Link>}
@@ -133,8 +127,8 @@ function findKept(open: readonly VolunteerProgram[], filters: VolunteerFilters, 
   return shown && {
     programs: shown.items, total: found.length, kind: kind?.label,
     narrow: kinds.length > 0 && (
-      <ChipNav label="종류" name="종류로 좁히기" isFilter
-        options={[{ label: "전체", href: getVolunteersHref({ ...filters, type: null }), count: fitting.length, isCurrent: !filters.type }, ...kinds]} />
+      <ChipNav name="종류로 좁히기" isFilter
+        options={[{ label: "종류 전체", href: getVolunteersHref({ ...filters, type: null }), count: fitting.length, isCurrent: !filters.type }, ...kinds]} />
     ),
     onwards: shown.pages > 1 && <Pagination page={page} pages={shown.pages} href={(number) => getVolunteersHref(filters, { page: number })} />,
   };
@@ -164,8 +158,8 @@ function Browse({ open }: { open: readonly VolunteerProgram[] }) {
   const types = VOLUNTEER_TYPES.map((type) => ({ label: type.label, href: volunteerTypeHref(type), count: open.filter(type.matches).length }));
   return (
     <div className={styles.browse}>
-      <ChipNav label="종류" name="종류별 봉사활동" options={types.filter(({ count }) => count > 0)} />
-      <ChipNav label="지역" name="지역별 봉사활동" options={regions.filter(({ count }) => count > 0)} />
+      <ChipNav name="종류별 봉사활동" options={types.filter(({ count }) => count > 0)} />
+      <ChipNav name="지역별 봉사활동" options={regions.filter(({ count }) => count > 0)} />
     </div>
   );
 }

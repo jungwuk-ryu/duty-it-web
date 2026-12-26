@@ -17,13 +17,11 @@
 .cover { flex-shrink: 0; width: 100%; aspect-ratio: 16 / 9; }
 /* Nothing left to apply for */
 a.quiet, a.quiet:hover { background: var(--duit-muted); color: var(--duit-foreground); }
-.reminder { margin: 14px 0 0; color: var(--duit-muted-foreground); font-size: 13px; line-height: 1.65; }
 
 .appLink { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 16px; margin-top: 10px; padding: 16px 18px; border-radius: 16px; background: var(--duit-muted); }
 .appLinkCopy { display: flex; align-items: center; gap: 12px; }
 .appLinkCopy > svg { flex-shrink: 0; color: var(--duit-muted-foreground); }
 .appLinkCopy p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.5; }
-.appLinkCopy span { display: block; color: var(--duit-muted-foreground); font-size: 13px; line-height: 1.5; }
 .appLinkActions { display: flex; align-items: center; gap: 16px; }
 .appInstall { color: var(--duit-muted-foreground); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -40,7 +38,6 @@ a.quiet, a.quiet:hover { background: var(--duit-muted); color: var(--duit-foregr
 .aiNote p { margin: 0; }
 .aiNote a { display: inline-flex; align-items: center; gap: 4px; color: var(--duit-foreground); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .aiNote a svg { margin-top: 0; }
-.intro { margin: 8px 0 18px; color: var(--duit-muted-foreground); font-size: 15px; line-height: 1.7; }
 
 .hosts { display: grid; gap: 18px; margin: 18px 0 0; padding: 0; list-style: none; }
 .hosts li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

@@ -14,16 +14,16 @@ const PER: Record<JobPayPeriod, string> = { year: "연", month: "월", day: "일
 
 /** The answers a card has room for. */
 export function getJobCard(job: JobPosting, brief: JobBrief, now = new Date()): JobCardData {
-  const { closing, pay, payText, hours, requirements: { career }, contract } = brief;
-  const counting = getJobDeadline(brief, now);
+  const { pay, payText, hours, requirements: { career }, contract } = brief;
+  const { lead, isCounting } = getJobDeadline(brief, now);
   return {
     id: job.id,
     title: getJobTitle(job),
     employer: job.company.corpNm || "기관 이름 미등록",
     isBookmarked: job.isBookmarked,
     deadline: {
-      label: closing.isClosed ? "마감" : brief.mayBeOver ? "오래된 공고" : counting.isCounting ? counting.lead! : { onHire: "채용 시 마감", ongoing: "상시 채용", unknown: "마감일 미등록", fixed: "" }[closing.kind],
-      isCounting: counting.isCounting,
+      label: brief.mayBeOver ? "오래된 공고" : lead,
+      isCounting,
     },
     pay: pay ? `${PER[pay.period]} ${payAmount(pay)}` : payText && payText.length <= 20 ? payText : null,
     hours: hours && hoursSummary(hours),

@@ -5,14 +5,14 @@ import { redirect } from "next/navigation";
 import JobFiltersForm from "@/src/components/JobFiltersForm";
 import { JobGrid } from "@/src/components/jobs/JobGrid";
 import Breadcrumbs from "@/src/components/ui/Breadcrumbs";
-import { ChipNav, Pagination } from "@/src/components/ui/Landing";
+import { ChipNav, ListTitle, Pagination } from "@/src/components/ui/Landing";
 import styles from "@/src/components/ui/landing.module.css";
 import { SearchScopes, SingleWords } from "@/src/components/ui/SearchScopes";
 import { getJobMarket } from "@/src/lib/api/job-market";
 import { countFound } from "@/src/lib/api/search-counts";
 import { loadShareImage } from "@/src/lib/api/share-card";
-import { describeJobs, getLandingStructuredData, JOB_SORTS } from "@/src/lib/job-landing";
-import { openJobs, summarizeJobs, type MarketJob } from "@/src/lib/job-market";
+import { getLandingStructuredData, JOB_SORTS } from "@/src/lib/job-landing";
+import { inManwon, openJobs, summarizeJobs, type MarketJob } from "@/src/lib/job-market";
 import {
   getJobFilters, getJobsHref, JOB_CLOSE_TYPES, JOB_EMPLOYMENT_TYPES, JOB_WORK_REGIONS,
   type JobCloseType, type JobEmploymentType, type JobFilters, type JobsSearchParams,
@@ -62,6 +62,8 @@ export default async function JobsPage({ searchParams }: Props) {
     type?.label,
   ].filter(Boolean);
   const isFiltered = conditions.length > 0;
+  const isFront = !isFiltered && page === 1;
+  const pay = isFront ? summarizeJobs(open).pay : null;
 
   return (
     <div className={styles.page}>
@@ -74,10 +76,10 @@ export default async function JobsPage({ searchParams }: Props) {
       <Breadcrumbs items={breadcrumbs} />
       <header className={styles.header}>
         <h1>{JOBS_PAGE_HEADING}</h1>
-        {!isFiltered && page === 1 && (
-          <p className={styles.answer}>
-            {describeJobs("간호사", summarizeJobs(open), market.readAt).join(" ")}
-            {" "}<Link href={JOB_STATS_PATH} prefetch={false} className={styles.more}>통계 자세히 보기</Link>
+        {isFront && (
+          <p className={styles.status}>
+            {pay && <span>월급 가운데 값 <strong>{inManwon(pay.middle)}</strong></span>}
+            <Link href={JOB_STATS_PATH} prefetch={false}>채용 통계<ArrowRight size={16} aria-hidden /></Link>
           </p>
         )}
       </header>
@@ -93,11 +95,11 @@ export default async function JobsPage({ searchParams }: Props) {
         closeTypeOptions={[{ value: "", label: "전체 마감 방식" }, ...JOB_CLOSE_TYPES.map((value) => ({ value, label: CLOSE_TYPE_LABELS[value] }))]}
       />
       {filters.searchKeyword && <div className={styles.browse}><SearchScopes keyword={filters.searchKeyword} current="jobs" counts={await countFound(filters.searchKeyword)} /></div>}
-      {!isFiltered && page === 1 && <Browse open={open} />}
+      {isFront && <Browse open={open} />}
 
       <section aria-labelledby="jobs-title" className={styles.list}>
         <div className={styles.toolbar}>
-          <h2 id="jobs-title">{isFiltered ? conditions.join(" · ") : "모집 중인 공고"} <span>{found.length.toLocaleString("ko-KR")}건</span></h2>
+          <ListTitle id="jobs-title" title={isFiltered ? conditions.join(" · ") : "모집 중인 공고"} count={`${found.length.toLocaleString("ko-KR")}건`} readAt={market.readAt} />
           <ul className={styles.sorts} aria-label="정렬">
             {found.length > 1 && (filters.searchKeyword ? SEARCH_SORTS : SORTS).map(([sort, label]) => (
               <li key={label}><Link href={getJobsHref({ ...filters, sort })} prefetch={false} rel="nofollow" scroll={false} aria-current={filters.sort === sort || undefined}>{label}</Link></li>
@@ -112,7 +114,7 @@ export default async function JobsPage({ searchParams }: Props) {
               href: getJobsHref({ ...filters, searchKeyword }), count: findJobs(open, { ...filters, searchKeyword }).length,
             })} />
             <div className={styles.empty}>
-              <p>조건에 맞는 채용 공고가 없어요. 검색어를 줄이거나 조건을 하나씩 빼 보세요.</p>
+              <p>조건에 맞는 공고가 없어요.</p>
               <Link href="/jobs">전체 채용 공고 보기<ArrowRight size={16} aria-hidden /></Link>
             </div>
             <Browse open={open} />
@@ -130,8 +132,8 @@ function Browse({ open }: { open: readonly MarketJob[] }) {
     items.map((item) => ({ label: label(item), href: href(item), count: open.filter((job) => matches(item, job)).length })).filter(({ count }) => count > 0);
   return (
     <div className={styles.browse}>
-      <ChipNav label="조건" name="근무 조건과 부서로 보기" options={counted(JOB_TYPES, (type) => type.label, jobTypeHref, (type, job) => type.matches(job))} />
-      <ChipNav label="지역" name="지역으로 보기" options={counted(JOB_REGIONS, (region) => region.label, jobRegionHref, (region, job) => job.regions.includes(region.slug))} />
+      <ChipNav name="근무 조건과 부서로 보기" options={counted(JOB_TYPES, (type) => type.label, jobTypeHref, (type, job) => type.matches(job))} />
+      <ChipNav name="지역으로 보기" options={counted(JOB_REGIONS, (region) => region.label, jobRegionHref, (region, job) => job.regions.includes(region.slug))} />
     </div>
   );
 }
@@ -142,5 +144,5 @@ function Kinds({ filters, fitting }: { filters: JobFilters; fitting: readonly Ma
     label, href: getJobsHref({ ...filters, type: slug }), count: fitting.filter(matches).length, isCurrent: filters.type === slug,
   })).filter(({ count, isCurrent }) => isCurrent || (count > 0 && count < fitting.length));
   if (kinds.length === 0) return null;
-  return <ChipNav label="조건" name="조건으로 좁히기" isFilter options={[{ label: "전체", href: getJobsHref({ ...filters, type: null }), count: fitting.length, isCurrent: filters.type == null }, ...kinds]} />;
+  return <ChipNav name="조건으로 좁히기" isFilter options={[{ label: "조건 전체", href: getJobsHref({ ...filters, type: null }), count: fitting.length, isCurrent: filters.type == null }, ...kinds]} />;
 }

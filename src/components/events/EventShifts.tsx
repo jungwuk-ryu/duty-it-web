@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Section } from "@/src/components/ui/DetailParts";
-import { daysOffHeadline, fitAroundShifts, fitHeadline, rosterAdvice } from "@/src/lib/event-schedule";
+import { fitAroundShifts, rosterAdvice, untilStart } from "@/src/lib/event-schedule";
 import { clockTime, DAY_MINUTES, shiftRange, shiftTime, type ShiftTime } from "@/src/lib/job-brief/shift";
 import { rosterTimes } from "@/src/lib/roster";
 import type { Event } from "@/src/lib/schemas/event";
@@ -15,18 +15,20 @@ const HOURS = ["0시", "오전 6시", "낮 12시", "오후 6시", "밤 12시"];
 
 const partOfDay = (minutes: number) => `${(minutes / DAY_MINUTES) * 100}%`;
 
-/** Whether it fits around work: the event held against the shifts of that day, or the days off a longer one takes. */
+/** Whether it fits around work: the event held against the shifts of that day, or one's own for a longer one. */
 export function EventShifts({ event, now, level }: { event: Event; now: Date; level?: 2 | 3 }) {
   const fit = fitAroundShifts(event);
+  const times = rosterTimes(event);
   const advice = rosterAdvice(event, now);
-  const own = <EventRoster times={rosterTimes(event)} today={getKoreanDate(now)!} />;
+  const own = <EventRoster times={times} today={getKoreanDate(now)!} />;
   if (!fit) {
-    const headline = daysOffHeadline(event);
-    return headline && advice ? <Section id="work" label="근무와 비교" headline={headline} level={level}><p className={styles.advice}>{advice}</p>{own}</Section> : null;
+    // The tile at the top tells how many of its days are work days.
+    const until = untilStart(event, now);
+    return times.days.length > 1 && until != null && until !== "오늘" ? <Section id="work" title="근무와 비교" level={level}>{advice && <p className={styles.advice}>{advice}</p>}{own}</Section> : null;
   }
   const { start, end, fits } = fit;
   return (
-    <Section id="work" label="근무와 비교" headline={fitHeadline(fits)} level={level}>
+    <Section id="work" title="근무와 비교" level={level}>
       {advice && fits.some(({ overlaps }) => overlaps !== false) && <p className={styles.advice}>{advice}</p>}
       {/* An event without an end is drawn as the hour it starts in. */}
       <div className={styles.fit} data-open={end == null} style={{ "--from": partOfDay(start), "--span": partOfDay((end ?? start + 60) - start) } as CSSProperties}>
@@ -47,7 +49,7 @@ export function EventShifts({ event, now, level }: { event: Event; now: Date; le
         </ul>
         <div className={styles.clock} aria-hidden>{HOURS.map((hour) => <span key={hour}>{hour}</span>)}</div>
       </div>
-      <p className={styles.basis}>채용 공고에 가장 많이 적힌 근무 시간과 비교했어요. 병원마다 다르니 내 근무 시간으로 한 번 더 확인해 주세요.</p>
+      <p className={styles.basis}>채용 공고에 가장 많이 나온 근무 시간 기준이에요.</p>
       {own}
     </Section>
   );

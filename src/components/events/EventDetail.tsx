@@ -48,7 +48,6 @@ export default function EventDetail({ event, content, now, platform, variant = "
   const isClosed = standing.isOpen === false && event.eventStatus !== "RECRUITMENT_WAITING";
   const isOver = event.eventStatus === "FINISHED";
   const entries = isOver ? [] : getEventCalendarEntries(event, now);
-  const reminders = entries.map(({ name }) => name === "행사" ? "행사 시작" : "모집 마감").join("과 ");
   const { webUrl, universalUrl } = getEventAppLinks(id);
 
   const bookmark = <BookmarkIconButton kind="events" itemId={id} title={title} initialSaved={event.isBookmarked} className={detail.bookmark} />;
@@ -89,11 +88,11 @@ export default function EventDetail({ event, content, now, platform, variant = "
         <WithContent content={content}>{(summary) => <EventSummary content={summary} sourceUrl={uri} level={level} />}</WithContent>
         {!isOver && <EventShifts event={event} now={now} level={level} />}
         {!isOver && <WithContent content={content}>{(summary) => <EventQuestions event={event} content={summary} isClosed={isClosed} level={level} />}</WithContent>}
-        <Section id="host" label="주최" headline={hosts.map(({ name }) => name).join(" · ")} level={level}>
+        <Section id="host" title="주최" level={level}>
           <ul className={styles.hosts}>
             {hosts.map((host) => (
               <li key={host.id}>
-                {hosts.length > 1 && <strong>{host.name}</strong>}
+                <strong>{host.name}</strong>
                 <Link href={getHostEventsHref(host.id)} prefetch={false}>올린 행사 모두 보기<ArrowRight size={16} aria-hidden /></Link>
                 <Link href={`/notifications?tab=subscriptions&hostId=${host.id}`} prefetch={false}><Bell size={16} aria-hidden />새 행사 알림 받기</Link>
               </li>
@@ -103,7 +102,7 @@ export default function EventDetail({ event, content, now, platform, variant = "
       </div>
 
       <footer className={detail.credits}>
-        <p>행사 정보는 주최 측 안내를 바탕으로 해요. 일정이나 조건이 바뀔 수 있으니 신청하기 전에 주최 페이지에서 확인해 주세요.</p>
+        <p>일정과 조건은 바뀔 수 있어요. 신청하기 전에 주최 페이지를 확인해 주세요.</p>
         <p className={styles.views}><EventViews eventId={id} count={event.viewCount} /><Link href={`${REPORT_PATH}?eventId=${id}`} prefetch={false}><Flag size={13} aria-hidden />권리침해 신고</Link></p>
       </footer>
     </>
@@ -133,7 +132,6 @@ export default function EventDetail({ event, content, now, platform, variant = "
             </p>
             {cta}
             <div className={detail.cardTools}>{bookmark}{tools}</div>
-            {reminders && <p className={styles.reminder}>저장해 두면 {reminders}을 듀잇 앱에서 알려드려요.</p>}
           </div>
           {poster && <EventPoster src={poster} title={title} className={styles.beside} sizes="320px" />}
         </aside>
@@ -159,7 +157,7 @@ function Finished({ event }: { event: Event }) {
   return (
     <div className={detail.closed}>
       <CalendarX2 size={20} aria-hidden />
-      <p>끝난 행사예요. 다시 열릴 때가 있어 내용을 남겨 두었어요.</p>
+      <p>끝난 행사예요.</p>
       <Link href={eventTypeHref(event.eventTypeCode)} prefetch={false}>신청할 수 있는 {event.eventTypeName} 보기</Link>
     </div>
   );

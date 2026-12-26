@@ -27,6 +27,11 @@ export function paginate<Item>(items: readonly Item[], page: number): { items: I
   return page > pages ? null : { items: items.slice((page - 1) * LANDING_PAGE_SIZE, page * LANDING_PAGE_SIZE), pages };
 }
 
+/** The first sentence of what a page says it gathers, where the rest are finer points. */
+export function firstSentence(text: string): string {
+  return /^.*?[.!?。](?=\s|$)/u.exec(text.trim())?.[0] ?? text.trim();
+}
+
 /** A later page's title, so that no two are the same. */
 export function numberedTitle(title: string, page: number): string {
   return page > 1 ? title.replace(/ \| 듀잇$/, ` (${page}쪽) | 듀잇`) : title;

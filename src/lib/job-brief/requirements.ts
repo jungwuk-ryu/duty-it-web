@@ -104,21 +104,6 @@ function careerLength(text: string): string | null {
   ].join(" ") || null;
 }
 
-/** Who can apply, in a sentence. */
-export function requirementsHeadline({ career, careerOtherwise, positions }: JobRequirements): string {
-  if (careerOtherwise != null) return "경력 조건은 확인이 필요해요";
-  if (positions.length > 1) return "자리마다 조건이 달라요";
-  switch (career?.kind) {
-    case "anyone": return "경력이 없어도 지원할 수 있어요";
-    case "newcomers": return "신입을 찾고 있어요";
-    case "both": return "신입도 경력도 지원할 수 있어요";
-    case "experienced":
-      if (career.isPreferred) return "경력이 있으면 더 좋아요";
-      return career.length == null ? "경력자를 찾고 있어요" : `경력 ${career.length} 이상이 필요해요`;
-    default: return "이런 분을 찾고 있어요";
-  }
-}
-
 export function hasRequirements(needs: JobRequirements): boolean {
   return needs.required.length > 0
     || needs.positions.length > 0

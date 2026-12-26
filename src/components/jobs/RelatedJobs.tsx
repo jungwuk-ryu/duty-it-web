@@ -20,7 +20,7 @@ export function RelatedJobs({ jobs, target, now }: { jobs: readonly MarketJob[];
   return (
     <div className={styles.related}>
       {same.length > 0 && (
-        <Group id="same-employer" title={`${job.company.corpNm}의 다른 간호 공고`}
+        <Group id="same-employer" title="이 기관의 다른 공고"
           href={same.length > 3 ? jobEmployerHref(job.company.id) : null} more={`${same.length + 1}건 모두 보기`}>
           <JobGrid jobs={same.slice(0, 3)} now={now} />
         </Group>

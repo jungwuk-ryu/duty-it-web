@@ -165,11 +165,10 @@ function EventPushOffer({ userId, container }: { userId: number | null; containe
             {view === "success" ? <Check size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden /> : <Bell size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden />}
             <p className="text-[13px] font-medium leading-6">{view === "success" ? "새 행사 알림을 켰어요" : "새 행사가 올라오면 알려드릴게요"}</p>
         </div>
-        {view === "success" ? <div role="status" className="mt-3 flex items-center justify-between pl-7 text-xs">
-            <span className="text-muted-foreground">구독 조건은 언제든 바꿀 수 있어요</span>
+        {view === "success" ? <div role="status" className="mt-2 flex justify-end text-xs">
             <Link href="/notifications?tab=subscriptions" className="rounded font-medium text-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brand">구독 설정</Link>
-        </div> : <div className="mt-3 flex items-center justify-between gap-3 pl-7">
-            <span className="text-xs text-muted-foreground">{userId ? "새 소식을 이 브라우저로 받아보세요" : "로그인 후 받을 수 있어요"}</span>
+        </div> : <div className="mt-2 flex items-center justify-end gap-3 pl-7">
+            {!userId && <span className="mr-auto text-xs text-muted-foreground">로그인 후 받을 수 있어요</span>}
             <Button size="sm" className="h-8 shrink-0 rounded-lg px-3 text-xs" disabled={pending} aria-busy={pending} onClick={() => void allow()}>
                 {pending && <LoaderCircle size={14} className="animate-spin motion-reduce:animate-none" aria-hidden />}
                 {pending ? "연결 중" : error ? "다시 시도" : "알림 허용"}

@@ -41,6 +41,11 @@ export function nearDayText(day: string, now = new Date()): string {
   return days > 0 && days < 300 ? monthDay(day) : dayText(day, now);
 }
 
+/** `1월`, or `2028년 4월` where that is not the next one to come. */
+export function nearMonthText(month: string, now = new Date()): string {
+  return nearDayText(`${month}-01`, now).replace(/ 1일$/, "");
+}
+
 /** `12월 11일 (목)` */
 export function dayWithWeekday(day: string, now = new Date(), say = dayText): string {
   return `${say(day, now)} (${weekdayLetter(day)})`;

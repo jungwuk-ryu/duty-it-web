@@ -36,9 +36,9 @@ export function Caution({ children }: { children: ReactNode }) {
   return <span className={styles.caution}><Info size={15} aria-hidden /><span>{children}</span></span>;
 }
 
-/** A part of the page: what it is about in small print, the answer in a sentence, and then the rest. */
-export function Section({ id, label, headline, level = 2, children }: {
-  id: string; label: string; headline: string;
+/** A part of the page under one short title. What it says is left to what follows. */
+export function Section({ id, title, level = 2, children }: {
+  id: string; title: string;
   /** 3 where the page is told in a panel over another one. */
   level?: 2 | 3;
   children?: ReactNode;
@@ -46,7 +46,7 @@ export function Section({ id, label, headline, level = 2, children }: {
   const Heading = `h${level}` as const;
   return (
     <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
-      <Heading id={`${id}-title`} className={styles.sectionHeading}><span className={styles.kicker}>{label}</span><span className="sr-only">: </span><span className={styles.headline}>{headline}</span></Heading>
+      <Heading id={`${id}-title`} className={styles.sectionHeading}>{title}</Heading>
       {children}
     </section>
   );
@@ -81,7 +81,7 @@ export function PhoneLine({ label, phone }: { label: string; phone: string }) {
   return (
     <p>
       <Phone size={20} aria-hidden />
-      <span><span className={styles.contactLabel}>{label}{lacksAreaCode(phone) && " · 지역번호가 없어요"}</span><strong>{phone}</strong></span>
+      <span><span className={styles.contactLabel}>{label}{lacksAreaCode(phone) && " · 지역번호 없음"}</span><strong>{phone}</strong></span>
       {number && <a href={`tel:${number}`}>전화하기</a>}
     </p>
   );
@@ -93,7 +93,7 @@ export function MapActions({ address, street }: { address: string; street: strin
     <div className={styles.placeActions}>
       <a href={`https://map.naver.com/p/search/${encodeURIComponent(street)}`} target="_blank" rel="noopener noreferrer"><MapPinned size={17} aria-hidden />네이버 지도<span className="sr-only"> (새 탭)</span></a>
       <a href={`https://map.kakao.com/?q=${encodeURIComponent(street)}`} target="_blank" rel="noopener noreferrer"><MapPinned size={17} aria-hidden />카카오맵<span className="sr-only"> (새 탭)</span></a>
-      <CopyButton text={address} label="주소 복사" copiedLabel="주소를 복사했어요" variant="outline" className="h-11 gap-2 rounded-xl px-4 font-bold shadow-none" />
+      <CopyButton text={address} label="주소 복사" copiedLabel="복사했어요" variant="outline" className="h-11 gap-2 rounded-xl px-4 font-bold shadow-none" />
     </div>
   );
 }

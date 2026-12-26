@@ -20,9 +20,11 @@ type Props = {
     eager?: boolean;
     onHostClick?: (hostId: number) => void;
     priority?: boolean;
+    /** Off where every card is of one type, which the page then says itself. */
+    showsType?: boolean;
 };
 
-export default function EventCard({ event, referenceDate, eager = false, onHostClick, priority = false }: Props) {
+export default function EventCard({ event, referenceDate, eager = false, onHostClick, priority = false, showsType = true }: Props) {
     const now = new Date(referenceDate);
     const badge = getEventBadge(event, now);
     const when = eventWhenShort(event, now);
@@ -37,7 +39,7 @@ export default function EventCard({ event, referenceDate, eager = false, onHostC
                 <BookmarkIconButton kind="events" itemId={event.id} title={event.title} initialSaved={event.isBookmarked} className={styles.bookmark} />
             </div>
             <div className={styles.meta}>
-                <span className="min-w-0 truncate">{compactEventTypeName(event.eventTypeName)}</span>
+                {showsType && <span className="min-w-0 truncate">{compactEventTypeName(event.eventTypeName)}</span>}
                 <span className={styles.badge} data-tone={badge.tone}>{badge.text}</span>
             </div>
             <h3><EventLink eventId={event.id}>{event.title}</EventLink></h3>

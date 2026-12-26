@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Bell, Bookmark, LogOut } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { signOutSession } from "@/src/lib/auth/client";
 import { AccountButton } from "./AccountMenu";
 
@@ -22,10 +22,9 @@ export default function SignedInAccountMenu({ nickname, onNavigate, className }:
         <DropdownMenu>
             <DropdownMenuTrigger asChild><AccountButton nickname={nickname} className={className} disabled={pending} /></DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuLabel>로그인되어 있어요</DropdownMenuLabel>
                 <DropdownMenuGroup>
                     <DropdownMenuItem asChild><Link href="/bookmarks" onClick={onNavigate}><Bookmark size={16} aria-hidden />내 북마크</Link></DropdownMenuItem>
-                    <DropdownMenuItem asChild><Link href="/notifications" onClick={onNavigate}><Bell size={16} aria-hidden />내 알림과 행사 구독</Link></DropdownMenuItem>
+                    <DropdownMenuItem asChild><Link href="/notifications" onClick={onNavigate}><Bell size={16} aria-hidden />내 알림</Link></DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>

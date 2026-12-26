@@ -2,6 +2,7 @@ import { describeEvents, getEventsDescription, openEvents, sortEvents, summarize
 import type { EventTypeInfo } from "./event-types";
 import { compactEventTypeName, eventTypeHeading, eventTypeHref } from "./event-types";
 import { getEventCanonicalUrl } from "./event-seo";
+import { firstSentence } from "./landing";
 import { EVENTS_BREADCRUMBS, EVENTS_PAGE_DESCRIPTION, EVENTS_PAGE_HEADING } from "./list-seo";
 import type { Event } from "./schemas/event";
 import { getBreadcrumbList, SITE_ORIGIN, type Breadcrumb } from "./seo";
@@ -28,7 +29,7 @@ export function getEventTypeBreadcrumbs(type: EventTypeInfo): Breadcrumb[] {
 /** What is open now, then what the type is in DuIt's own words. */
 export function getEventTypeMetadataDescription(type: EventTypeInfo, summary: EventsSummary, readAt: Date): string {
   const [facts, ...invitation] = getEventsDescription(eventTypeHeading(type), summary, readAt).split(/(?= 일정과 )/);
-  const definition = /^.*?[.!?。](?=\s|$)/u.exec(type.description.trim())?.[0] ?? type.description.trim();
+  const definition = firstSentence(type.description);
   if (!definition) return [facts, ...invitation].join("");
   // One an administrator wrote without a final period still ends before the next sentence.
   return `${facts} ${/[.!?。]$/u.test(definition) ? definition : `${definition}.`}${invitation.join("")}`;

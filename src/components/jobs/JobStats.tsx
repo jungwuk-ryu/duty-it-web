@@ -14,10 +14,10 @@ export function JobStatsTables({ tables, scale }: { tables: readonly StatsTable[
           <table className={styles.table}>
             <thead>
               <tr>
-                <th scope="col">{by}</th>
+                <th scope="col"><span className="sr-only">{by}</span></th>
                 <th scope="col">공고</th>
                 {rows[0].newcomers != null && <th scope="col">신규 가능</th>}
-                <th scope="col">월급 시작 금액 <span>가운데 값</span></th>
+                <th scope="col">월급 가운데 값</th>
               </tr>
             </thead>
             <tbody>

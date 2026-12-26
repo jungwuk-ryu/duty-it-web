@@ -38,17 +38,6 @@ export function hasApplication(apply: JobApplication): boolean {
     || apply.documentsText != null;
 }
 
-export function applicationHeadline(apply: JobApplication): string {
-  const { channels } = apply;
-  if (!hasApplication(apply)) return "지원 방법은 원문에서 확인해 보세요";
-  if (channels.includes(WORK24)) return "고용24에서 바로 지원할 수 있어요";
-  if (channels.length === 0) return "이렇게 지원해요";
-  if (channels[0] === HOMEPAGE) return "채용 홈페이지에서 지원해요";
-  if (channels.length === 1 && channels[0] === "방문") return "직접 방문해서 지원해요";
-  const by = ["방문", "우편"].includes(channels.at(-1)!) ? "으로" : "로";
-  return `${channels.join("·")}${by} 지원해요`;
-}
-
 export function parseApplication({ receipt = "", selection = "", documents = "" }): JobApplication {
   const [channels, how] = readReceipt(receipt);
   const [steps, stepsText] = readSelection(selection);
@@ -154,7 +143,13 @@ function readDocuments(raw: string): [documents: string[], text: string | null] 
     text = null;
   }
   // "증빙서류는 최종 합격 후 제출" is a sentence, not a paper.
-  return isPaperList([...papers]) ? [[...papers], text] : [[], textBlock(raw)];
+  return isPaperList([...papers]) ? [mergePapers([...papers]), text] : [[], textBlock(raw)];
+}
+
+/** One paper named twice, of which the name with a note tells more: `경력증명서` and `경력증명서(해당자)`. */
+function mergePapers(papers: string[]): string[] {
+  const noted = new Map(papers.map((paper) => [paper.replace(/\s*\([^()]+\)$/, ""), paper]));
+  return [...new Set(papers.map((paper) => noted.get(paper) ?? paper))];
 }
 
 function isPaperList(items: string[]): boolean {

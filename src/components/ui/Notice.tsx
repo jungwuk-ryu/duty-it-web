@@ -16,7 +16,7 @@ export function Notice({ heading, text, children }: { heading: string; text: str
 
 const LISTS = {
   jobs: { path: "/jobs", button: "채용 찾기", hint: "병원, 지역, 근무 형태" },
-  events: { path: "/events", button: "대외활동·행사 찾기", hint: "행사 이름, 주최" },
+  events: { path: "/events", button: "대외활동 찾기", hint: "행사 이름, 주최" },
   volunteers: { path: "/volunteers", button: "봉사 찾기", hint: "기관, 지역, 하는 일" },
 } as const;
 

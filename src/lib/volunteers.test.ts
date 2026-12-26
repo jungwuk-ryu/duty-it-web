@@ -227,8 +227,8 @@ test("applying goes to the open session, or to the choice between them", () => {
 
 test("a limit on who may join is told in the posting's own words", () => {
   const who = (value: Record<string, unknown>, summary = {}) => getWho(detail(value, summary));
-  assert.deepEqual(who({}), { value: "간호학생·간호사", isQuote: false, notes: [] });
-  assert.deepEqual(who({ ai: { summary: "", details: "", eligibilityEvidence: "이미용 자격증 소지자" }, minAge: 18, gender: "여자" }, { tags: ["LICENSE_REQUIRED"] }), { value: "이미용 자격증 소지자", isQuote: true, notes: ["18세 이상", "여성만"] });
+  assert.deepEqual(who({}), { value: "간호학생·간호사", notes: [] });
+  assert.deepEqual(who({ ai: { summary: "", details: "", eligibilityEvidence: "이미용 자격증 소지자" }, minAge: 18, gender: "여자" }, { tags: ["LICENSE_REQUIRED"] }), { value: "이미용 자격증 소지자", notes: ["18세 이상", "여성만"] });
   // The tag alone does not say which licence.
   assert.equal(who({}, { tags: ["LICENSE_REQUIRED"] }).value, "자격 조건이 있어요");
   assert.equal(who({}, { eligibleFor: [] }).value, "누구나");

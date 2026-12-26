@@ -56,16 +56,12 @@ export default async function VolunteerOrganizationPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(getVolunteerListStructuredData({
         path, name, description, programs: open, total: open.length, breadcrumbs, about: { "@type": "Organization", name: organization.name },
       })) }} />
-      <Landing breadcrumbs={breadcrumbs} heading={name}
-        sentences={[
-          area ? `${area}에 있는 기관이에요.` : "",
-          open.length > 0 ? `지금 ${open.length}개의 봉사를 모집하고 있어요.` : "지금 모집하는 봉사가 없어요.",
-        ].filter(Boolean)}
+      <Landing breadcrumbs={breadcrumbs} heading={name} intro={area}
         list={{
-          title: "모집 중인 봉사", total: open.length, unit: "개", sorts: [], filters: [], grid: <VolunteerGrid programs={open} now={now} />,
+          title: "모집 중인 봉사", total: open.length, unit: "개", readAt: now, sorts: [], filters: [], grid: <VolunteerGrid programs={open} now={now} />,
           empty: region
-            ? { message: "지금 모집하는 봉사가 없어요.", label: `${region.label}의 다른 봉사 보기`, href: volunteerRegionHref(region) }
-            : { message: "지금 모집하는 봉사가 없어요.", label: "전체 봉사 보기", href: "/volunteers" },
+            ? { message: "모집 중인 봉사가 없어요.", label: `${region.label}의 다른 봉사 보기`, href: volunteerRegionHref(region) }
+            : { message: "모집 중인 봉사가 없어요.", label: "전체 봉사 보기", href: "/volunteers" },
           page: 1, pages: 1, pageHref: () => path,
         }}>
         {past.length > 0 && (

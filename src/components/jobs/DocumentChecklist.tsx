@@ -42,10 +42,7 @@ export function DocumentChecklist({ jobId, documents }: { jobId: number; documen
           </li>
         ))}
       </ul>
-      <p className={styles.hint} role="status">
-        {done === 0 ? "준비한 서류를 누르면 이 브라우저에 표시해 둘게요."
-          : done === documents.length ? "서류를 모두 준비했어요." : `${documents.length}개 중 ${done}개를 준비했어요.`}
-      </p>
+      <p className={styles.hint} role="status">{done > 0 && (done === documents.length ? "모두 준비했어요" : `${documents.length}개 중 ${done}개 준비`)}</p>
     </div>
   );
 }

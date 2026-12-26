@@ -14,10 +14,8 @@ export function JobCard({ job, heading: Heading = "h3" }: { job: JobCardData; he
         <p className={styles.employer}>{employer}</p>
         <Heading className={styles.title}>{title}</Heading>
         <dl className={styles.facts}>
-          {pay || hours ? <>
-            <div className={styles.pay}><dt className="sr-only">급여</dt><dd>{pay ?? <span>급여는 원문에서 확인</span>}</dd></div>
-            <div className={styles.hours}><dt className="sr-only">근무</dt><dd>{hours ?? <span>근무 시간은 원문에서 확인</span>}{shifts.length > 0 && <ShiftStrip shifts={shifts} />}</dd></div>
-          </> : <div className={styles.hours}><dt className="sr-only">급여·근무</dt><dd><span>급여와 근무 시간은 원문에서 확인</span></dd></div>}
+          {pay && <div className={styles.pay}><dt className="sr-only">급여</dt><dd>{pay}</dd></div>}
+          {hours && <div className={styles.hours}><dt className="sr-only">근무</dt><dd>{hours}{shifts.length > 0 && <ShiftStrip shifts={shifts} />}</dd></div>}
           <div className={styles.rest}>
             <dt className="sr-only">경력·고용 형태·근무지</dt>
             <dd>{[career, contract, place].filter(Boolean).map((fact) => <span key={fact}>{fact}</span>)}</dd>
