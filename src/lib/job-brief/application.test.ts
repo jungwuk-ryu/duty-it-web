@@ -93,6 +93,8 @@ test("the documents are a list, or stay a sentence when they are one", () => {
   const listed = parseApplication({ documents: "이력서,자사이력서양식,기타(간호사 면허증\r\n자격증 사본(해당자))" });
   assert.deepEqual(listed.documents, ["이력서", "회사 이력서 양식", "간호사 면허증", "자격증 사본(해당자)"]);
   assert.equal(listed.documentsText, null);
+  const twice = parseApplication({ documents: "이력서,자기소개서,경력증명서,기타(경력증명서(해당자에 한함), 자기소개서 (자율양식))" });
+  assert.deepEqual(twice.documents, ["이력서", "자기소개서 (자율양식)", "경력증명서(해당자에 한함)"]);
   const sentence = parseApplication({ documents: "증빙서류는 최종합격자에 한하여 추후 제출" });
   assert.deepEqual(sentence.documents, []);
   assert.equal(sentence.documentsText, "증빙서류는 최종합격자에 한하여 추후 제출");

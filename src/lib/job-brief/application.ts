@@ -154,7 +154,13 @@ function readDocuments(raw: string): [documents: string[], text: string | null] 
     text = null;
   }
   // "증빙서류는 최종 합격 후 제출" is a sentence, not a paper.
-  return isPaperList([...papers]) ? [[...papers], text] : [[], textBlock(raw)];
+  return isPaperList([...papers]) ? [mergePapers([...papers]), text] : [[], textBlock(raw)];
+}
+
+/** One paper named twice, of which the name with a note tells more: `경력증명서` and `경력증명서(해당자)`. */
+function mergePapers(papers: string[]): string[] {
+  const noted = new Map(papers.map((paper) => [paper.replace(/\s*\([^()]+\)$/, ""), paper]));
+  return [...new Set(papers.map((paper) => noted.get(paper) ?? paper))];
 }
 
 function isPaperList(items: string[]): boolean {
