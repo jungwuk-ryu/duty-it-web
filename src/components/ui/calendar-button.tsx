@@ -39,7 +39,7 @@ export function CalendarButton({ entries, label, className, filename }: {
           className="z-[100] w-64 rounded-2xl border border-border bg-background p-2 shadow-lg outline-none">
           <button type="button" className={itemClass} onClick={download}>
             <Download size={17} className="shrink-0 text-muted-foreground" aria-hidden />
-            <span>캘린더 파일 저장<span className="mt-0.5 block text-xs font-normal text-muted-foreground">아이폰·삼성 캘린더에서 열 수 있어요</span></span>
+            <span>아이폰·삼성 캘린더 <span className="font-normal text-muted-foreground">.ics</span></span>
           </button>
           {entries.map((entry) => (
             <a key={entry.uid} className={itemClass} href={getGoogleCalendarUrl(entry)} target="_blank" rel="noopener noreferrer" onClick={() => setIsOpen(false)}>

@@ -33,10 +33,10 @@ export async function RelatedEvents({ target, now }: { target: Event; now: Date 
       {same.length > 0 && (
         <section aria-labelledby="same-host-title">
           <div className={styles.heading}>
-            <h2 id="same-host-title">{host.name}의 다른 행사</h2>
+            <h2 id="same-host-title">같은 주최의 다른 행사</h2>
             <Link href={getHostEventsHref(host.id)} prefetch={false}>모두 보기<span className="sr-only">: {host.name}의 행사</span><ArrowRight size={16} aria-hidden /></Link>
           </div>
-          <Cards events={same} now={now} />
+          <Cards events={same} now={now} showsType />
         </section>
       )}
       {similar.length > 0 && (
@@ -52,10 +52,10 @@ export async function RelatedEvents({ target, now }: { target: Event; now: Date 
   );
 }
 
-function Cards({ events, now }: { events: readonly Event[]; now: Date }) {
+function Cards({ events, now, showsType = false }: { events: readonly Event[]; now: Date; showsType?: boolean }) {
   return (
     <ul className={`${eventStyles.grid} ${eventStyles.relatedGrid}`}>
-      {events.map((event) => <li key={event.id}><EventCard event={event} referenceDate={now.toISOString()} /></li>)}
+      {events.map((event) => <li key={event.id}><EventCard event={event} referenceDate={now.toISOString()} showsType={showsType} /></li>)}
     </ul>
   );
 }

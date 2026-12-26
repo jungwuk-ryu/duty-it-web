@@ -59,7 +59,7 @@ export function comparesShifts({ shiftKnown, shifts }: Pick<JobsSummary, "shiftK
 }
 
 /** `월급이나 연봉을 적은 120건`, and of which postings where some were left out. */
-export function paySample({ pay, payOf }: Pick<JobsSummary, "pay" | "payOf">): string | null {
+function paySample({ pay, payOf }: Pick<JobsSummary, "pay" | "payOf">): string | null {
   return pay && `${payOf ? `${payOf} 가운데 ` : ""}월급이나 연봉을 적은 ${pay.values.length}건`;
 }
 

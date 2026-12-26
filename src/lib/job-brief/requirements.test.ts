@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { careerLabel, hasRequirements, parseCareer, parseRequirements, requirementsHeadline, takesNewcomers, type RequirementFields } from "./requirements";
+import { careerLabel, hasRequirements, parseCareer, parseRequirements, takesNewcomers, type RequirementFields } from "./requirements";
 
 // Ported from the DuIt app's job_requirements_test.dart, so both read a posting alike.
 const label = (raw: string) => {
@@ -79,7 +79,7 @@ test("a career is in doubt where the text says otherwise", () => {
   assert.equal(otherwise("관계없음", "모집분야 : 3교대 간호사(경력 1년이상)"), "모집분야 : 3교대 간호사(경력 1년이상)");
   assert.equal(otherwise("관계없음", "- 임상경험이 풍부한 자"), "임상경험이 풍부한 자");
   assert.equal(otherwise("경력 (최소1년) 필수", "급여: 신규 - 연봉 3,800만원 ~"), "급여: 신규 - 연봉 3,800만원 ~");
-  assert.equal(requirementsHeadline(parseRequirements({ career: "관계없음", duties: "경력 3년 이상" })), "경력 조건은 확인이 필요해요");
+  assert.equal(otherwise("관계없음", "경력 3년 이상"), "경력 3년 이상");
   for (const [field, duties] of [
     ["관계없음", "경력 1년 이상 우대"],
     ["관계없음", "신입 / 경력 1년이상"],
@@ -134,7 +134,7 @@ test("what everyone has to meet comes last and what asks nothing is dropped", ()
 
 test("requirements are told by team, even by one that asks nothing", () => {
   const needs = certificate("외래 전담간호사: 임상경력 3년 이상. 수술실 전담간호사: 경력무관(신규 지원 가능)", { career: "경력, 무관" });
-  assert.equal(requirementsHeadline(needs), "신입도 경력도 지원할 수 있어요");
+  assert.equal(careerLabel(needs.career!), "신입·경력");
   assert.deepEqual(needs.required, ["외래 전담간호사: 임상경력 3년 이상", "수술실 전담간호사: 경력무관(신규 지원 가능)"]);
 });
 
@@ -265,18 +265,6 @@ test("a list of preferences is taken apart, praise and all", () => {
   // Public institutions fill in both fields with the same list.
   assert.deepEqual(parseRequirements({ preference: "취업지원대상자, 장애인", otherPreference: "취업지원대상자, 장애인" }).preferred, ["취업지원대상자", "장애인"]);
   assert.deepEqual(parseRequirements({ otherPreference: "복지시설, 요양시설 등 근무자 우대" }).preferred, ["복지시설, 요양시설 등 근무자"]);
-});
-
-test("who can apply is said in a sentence", () => {
-  for (const [career, headline] of [
-    ["관계없음", "경력이 없어도 지원할 수 있어요"],
-    ["신입, 경력", "신입도 경력도 지원할 수 있어요"],
-    ["경력 (최소1년) 필수", "경력 1년 이상이 필요해요"],
-    ["경력 (최소1년) 우대", "경력이 있으면 더 좋아요"],
-    ["", "이런 분을 찾고 있어요"],
-  ]) {
-    assert.equal(requirementsHeadline(parseRequirements({ career })), headline, career);
-  }
 });
 
 test("requirements are empty when the posting says nothing", () => {

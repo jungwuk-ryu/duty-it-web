@@ -1,5 +1,5 @@
 /* The times to choose from */
-.sessionGroups { display: grid; gap: 14px; margin-top: 20px; }
+.sessionGroups { display: grid; gap: 14px; margin-top: 16px; }
 .sessions { display: grid; margin: 0; padding: 0; border-top: 1px solid var(--duit-border); list-style: none; }
 .sessions li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--duit-border); }
 .sessions li > div { min-width: 0; }
@@ -31,8 +31,6 @@
 .evidence svg { flex-shrink: 0; margin-top: 6px; color: var(--duit-subtle-foreground); }
 .lines { white-space: pre-line; }
 .placeName { display: block; font-size: 16px; }
-.organizationLink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 8px; font-size: 15px; font-weight: 700; text-decoration: none; }
-.organizationLink:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 640px) {
   .sessions li { flex-direction: column; align-items: stretch; gap: 10px; }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  daysOffHeadline, eventHours, eventLength, eventWhen, eventWhenShort, fitAroundShifts, fitHeadline, getEventBadge, getEventDate,
+  eventHours, eventLength, eventLengthByWeekday, eventWhen, eventWhenShort, fitAroundShifts, getEventBadge, getEventDate,
   getEventStanding, getPlanWeeks, rosterAdvice, untilStart,
 } from "./event-schedule";
 import { EventDateTimeSchema } from "./schemas/event";
@@ -22,6 +22,7 @@ test("an event of one day gives its hours", () => {
   const one = event({ start: "2027-01-15T13:00:00", end: "2027-01-15T17:00:00" });
   assert.equal(eventWhen(one, now), "2027년 1월 15일 (금) 13:00 ~ 17:00");
   assert.equal(eventLength(one), "4시간");
+  assert.equal(eventLengthByWeekday(one), "4시간");
   assert.equal(untilStart(one, now), "22일 뒤");
   assert.equal(eventWhenShort(one, now), "1월 15일 (금) 13:00");
 });
@@ -36,9 +37,12 @@ test("midnight and 23:59 stand for no time given", () => {
 test("an event of some days tells how many of them are work days", () => {
   const days = event({ start: "2027-01-29T09:00:00", end: "2027-02-01T17:00:00" });
   assert.equal(eventWhen(days, now), "2027년 1월 29일 (금) ~ 2월 1일 (월)");
-  assert.equal(eventLength(days), "4일 동안 · 평일 2일, 주말 2일");
+  assert.equal(eventLength(days), "4일 동안");
+  assert.equal(eventLengthByWeekday(days), "4일 동안 · 평일 2일, 주말 2일");
+  // Said once where all of them are of one kind.
+  assert.equal(eventLengthByWeekday(event({ start: "2027-01-18T09:00:00", end: "2027-01-19T17:00:00" })), "평일 2일 동안");
+  assert.equal(eventLengthByWeekday(event({ start: "2027-01-16T09:00:00", end: "2027-01-17T17:00:00" })), "주말 2일 동안");
   assert.equal(eventHours(days), "첫날 09:00 시작, 마지막 날 17:00 끝");
-  assert.equal(daysOffHeadline(days), "모두 참여하려면 평일 2일, 주말 2일을 비워야 해요");
   assert.equal(eventWhen(event({ start: "2027-03-31T09:00:00", end: "2027-04-02T17:00:00" }), now), "2027년 3월 31일 (수) ~ 4월 2일 (금)");
 });
 
@@ -47,7 +51,6 @@ test("a long event is told roughly", () => {
   assert.equal(eventWhen(year, now), "2027년 3월 5일 ~ 2028년 2월 29일");
   assert.equal(eventLength(year), "약 1년 동안");
   assert.equal(eventWhenShort(year, now), "3월 5일부터 약 1년");
-  assert.equal(daysOffHeadline(year), null);
 });
 
 test("an event without dates says nothing of them", () => {
@@ -70,7 +73,7 @@ test("an event ahead that takes nobody anymore is not one whose deadline is unkn
   const closed = event({ start, close: "2026-12-20T23:59:00" }, "EVENT_WAITING");
   const unknown = event({ start }, "EVENT_WAITING");
   assert.deepEqual([getEventStanding(closed, now).label, getEventStanding(closed, now).isOpen], ["신청 마감", false]);
-  assert.deepEqual([getEventStanding(unknown, now).label, getEventStanding(unknown, now).isOpen], ["신청 기간 확인 필요", null]);
+  assert.deepEqual(getEventStanding(unknown, now), { label: "신청 기간 확인 필요", detail: null, isOpen: null, isCounting: false });
   assert.deepEqual(getEventBadge(closed, now), { text: "신청 마감", tone: "closed" });
   assert.deepEqual(getEventBadge(unknown, now), { text: "시작 D-13", tone: "open" });
 });
@@ -111,7 +114,6 @@ test("an event is held against the shifts of its day", () => {
   assert.deepEqual(fits.map(({ name, text }) => `${name}: ${text}`), [
     "전날 나이트: 퇴근 5시간 뒤 시작", "데이: 근무와 겹침", "상근: 근무와 겹침", "이브닝: 근무와 겹침", "나이트: 끝나고 5시간 뒤 출근",
   ]);
-  assert.equal(fitHeadline(fits), "데이·상근·이브닝 근무와 겹쳐요");
 });
 
 test("a weekend leaves regular working days out, and touching hours do not clash", () => {
@@ -126,8 +128,8 @@ test("without an end one cannot tell for the shifts that come after", () => {
 });
 
 test("a roster is made in the month before", () => {
-  assert.equal(rosterAdvice(event({ start: "2027-01-15T13:00:00" }), now), "교대근무라면 1월 근무표가 나오기 전에 이날 오프를 신청해 두세요.");
-  assert.equal(rosterAdvice(event({ start: "2026-12-29T13:00:00" }), now), "이번 달 근무표에서 이날 근무를 확인해 보세요.");
-  assert.equal(rosterAdvice(event({ start: "2026-12-24T13:00:00" }), now), null);
+  assert.equal(rosterAdvice(event({ start: "2027-01-15T13:00:00" }), now), "1월 근무표가 나오기 전에 오프를 신청해 두세요.");
+  // This month's is out already.
+  assert.equal(rosterAdvice(event({ start: "2026-12-29T13:00:00" }), now), null);
   assert.equal(rosterAdvice(event({ start: "2027-03-05T00:00:00", end: "2028-02-29T00:00:00" }), now), null);
 });

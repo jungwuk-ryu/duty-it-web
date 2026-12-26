@@ -5,11 +5,11 @@ import { JobsLanding } from "@/src/components/jobs/JobsLanding";
 import { LinkCounts } from "@/src/components/ui/Landing";
 import { getJobMarket } from "@/src/lib/api/job-market";
 import { loadShareImage } from "@/src/lib/api/share-card";
-import { describeJobs, filterLanding, getLandingDescription, getLandingStructuredData, landingHref, readLandingQuery, sortLanding } from "@/src/lib/job-landing";
+import { filterLanding, getLandingDescription, getLandingStructuredData, landingHref, readLandingQuery, sortLanding } from "@/src/lib/job-landing";
 import { openJobs, summarizeJobs } from "@/src/lib/job-market";
 import { JOB_REGIONS } from "@/src/lib/job-regions";
 import { findJobType, JOB_TYPE_GROUPS, JOB_TYPES, jobTypeHref, type JobType } from "@/src/lib/job-types";
-import { getLandingMetadata, LEAST_LISTED, paginate, type LandingSearchParams } from "@/src/lib/landing";
+import { firstSentence, getLandingMetadata, LEAST_LISTED, paginate, type LandingSearchParams } from "@/src/lib/landing";
 import { serializeJsonLd, type Breadcrumb } from "@/src/lib/seo";
 
 type Props = { params: Promise<{ typeSlug: string }>; searchParams: Promise<LandingSearchParams> };
@@ -43,7 +43,6 @@ export default async function JobTypePage({ params, searchParams }: Props) {
   const page = paginate(sortLanding(found, query.sort), query.page);
   if (!page) redirect(landingHref(path, { ...query, page: 1 }));
 
-  const subject = type.heading.replace(/ 채용$/, "");
   const shown = query.region ? summarizeJobs(found, now, type.shift) : summary;
   const breadcrumbs: Breadcrumb[] = [{ name: "듀잇", path: "/" }, { name: "간호 채용", path: "/jobs" }, { name: type.heading, path }];
   const linksTo = (group: JobType["group"]) => JOB_TYPES.filter((other) => other !== type && other.group === group)
@@ -55,13 +54,12 @@ export default async function JobTypePage({ params, searchParams }: Props) {
         path, name: type.heading, description: getLandingDescription(type.heading, summary, market.readAt),
         jobs: page.items, total: shown.total, breadcrumbs, readAt: market.readAt,
       })) }} />
-      <JobsLanding path={path} breadcrumbs={breadcrumbs} heading={query.region ? `${query.region.label} ${type.heading}` : type.heading} intro={type.rule}
-        sentences={describeJobs(query.region ? `${query.region.label} ${subject}` : subject, shown, market.readAt)} summary={shown}
-        query={query} page={page} now={now}
+      <JobsLanding path={path} breadcrumbs={breadcrumbs} heading={query.region ? `${query.region.label} ${type.heading}` : type.heading} intro={firstSentence(type.rule)}
+        summary={shown} readAt={market.readAt} query={query} page={page} now={now}
         filters={[{
           label: "지역",
           options: [
-            { label: "전체", count: jobs.length, href: landingHref(path, { ...query, region: null, page: 1 }), isCurrent: query.region == null },
+            { label: "지역 전체", count: jobs.length, href: landingHref(path, { ...query, region: null, page: 1 }), isCurrent: query.region == null },
             ...JOB_REGIONS.map((region) => ({ label: region.label, count: jobs.filter(({ regions }) => regions.includes(region.slug)).length, href: landingHref(path, { ...query, region, page: 1 }), isCurrent: query.region === region }))
               .filter(({ count, isCurrent }) => count > 0 || isCurrent),
           ],

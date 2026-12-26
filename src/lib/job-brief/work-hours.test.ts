@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { clockTime, isWeekdayShift, shiftText, shiftTime, spokenTime } from "./shift";
-import { hoursHeadline, hoursSummary, isHoursInDoubt, parseWorkHours, weekFacts, worksNights, worksSaturdays, type JobWorkHours } from "./work-hours";
+import { hoursSummary, isHoursInDoubt, parseWorkHours, weekFacts, worksNights, type JobWorkHours } from "./work-hours";
 
 // Ported from the DuIt app's job_work_hours_test.dart, so both read a posting alike.
 const parse = (text: string, { title = "", duties = "" } = {}) => parseWorkHours(text, { title, duties })!;
@@ -29,14 +29,13 @@ test("hours are told apart by weekday", () => {
   const saturday = parse("평일 : 월~금 08:30~17:30 (휴게 1시간 포함)\r\n토 : 08:30~13:00, 주 6일 근무");
   assert.deepEqual(shifts(saturday), ["월–금 08:30 – 17:30", "토요일 08:30 – 13:00"]);
   assert.equal(hoursSummary(saturday), "08:30 – 17:30");
-  assert.equal(worksSaturdays(saturday), true);
   assert.ok(saturday.shifts.every(isWeekdayShift));
   assert.equal(hoursSummary(parse("평일 : 월/화/목/금 08:30 ~ 17:10\r\n수/토 08:30 ~ 13:10, 주 6일 근무")), "요일마다 달라요");
 });
 
 test("hours say more than what they are called, and leave breaks out", () => {
   const hours = parse("주간 상근직. 평일 08:30~17:30, 토요일 08:30~12:30");
-  assert.equal(hoursHeadline(hours), "오전 8시 30분부터 오후 5시 30분까지, 토요일에도 일해요");
+  assert.deepEqual(shifts(hours), ["평일 08:30 – 17:30", "토요일 08:30 – 12:30"]);
   assert.equal(hours.text, null);
   assert.deepEqual(shifts(parse("08:40~17:40, 휴게시간 12:00 ~ 13:00")), ["08:40 – 17:40"]);
 });
@@ -68,25 +67,25 @@ test("shifts stay all there when the title hires other nurses too", () => {
   const ward = "데이 06:30~15:30 이브닝 14:30~23:30 나이트 22:30~07:30";
   const beside = parse(ward, { title: "간호사 채용 2명, E-keep 간호사 1명" });
   assert.equal(beside.shifts.length, 3);
-  assert.equal(hoursHeadline(beside), "3교대 또는 이브닝 전담이에요");
+  assert.equal(hoursSummary(beside), "3교대 또는 이브닝 전담");
   const only = parse(ward, { title: "E-keep 간호사 1명" });
   assert.deepEqual(shifts(only), ["이브닝 14:30 – 23:30"]);
-  assert.equal(hoursHeadline(only), "이브닝 전담이에요");
+  assert.equal(hoursSummary(only), "이브닝 전담");
 });
 
 test("shifts are for others than those on regular hours", () => {
   const hours = parse("상근근무 09:00~18:00, 주간근무 07:00~16:00, 오후근무 13:00~22:00, 심야근무 22:00~익일 07:00");
-  assert.equal(hoursHeadline(hours), "3교대 또는 상근이에요");
+  assert.equal(hoursSummary(hours), "3교대 또는 상근");
   assert.equal(hours.shifts.length, 4);
   assert.equal(hours.text, null);
 });
 
 test("shifts are not all of a posting that has weekday work too", () => {
   const hours = parse("병동 3교대. 수술실 평일 08:00~17:00 및 격주 콜대기, 내시경실 평일 08:30~17:30");
-  assert.equal(hoursHeadline(hours), "3교대 또는 상근이에요");
+  assert.equal(hoursSummary(hours), "3교대 또는 상근");
   assert.ok(hours.text!.startsWith("병동 3교대."));
-  assert.equal(hoursHeadline(parse("3교대 또는 주근제(부서에 따라 변경 가능)")), "3교대 또는 상근이에요");
-  assert.equal(hoursHeadline(parse("", { title: "간호사(병동 3교대/병동 주간근무/나이트 전담) 구인" })), "3교대 등 3가지 근무가 있어요");
+  assert.equal(hoursSummary(parse("3교대 또는 주근제(부서에 따라 변경 가능)")), "3교대 또는 상근");
+  assert.equal(hoursSummary(parse("", { title: "간호사(병동 3교대/병동 주간근무/나이트 전담) 구인" })), "3교대 등 3가지 근무");
 });
 
 test("a code that does not fit the time of day is kept", () => {
@@ -130,7 +129,6 @@ test("the duties tell the shifts the hours leave out", () => {
 test("the duties tell the Saturdays and the turns the hours leave out", () => {
   const saturdays = parse(NINE_TO_SIX, { duties: "[근무시간]\r\n평일: 09:00~18:00\r\n토요일: 09:00~13:00" });
   assert.deepEqual(shifts(saturdays), ["평일 09:00 – 18:00", "토요일 09:00 – 13:00"]);
-  assert.equal(worksSaturdays(saturdays), true);
   const turns = parse(NINE_TO_SIX, { duties: "병동 간호에 관한 사항(3교대 근무)" });
   assert.deepEqual(turns.shifts, []);
   assert.equal(hoursSummary(turns), "3교대");
@@ -153,7 +151,7 @@ test("the duties are left alone where they may be about something else", () => {
 test("the duties can have two sets of hours for one shift", () => {
   const hours = parse(NINE_TO_SIX, { duties: "- 근무시간: D : 07:00~16:00\nD: 09:00~18:00\nE : 13:00~22:00\nN: 21:30~익일08:00" });
   assert.deepEqual(shifts(hours), ["데이 07:00 – 16:00", "데이 09:00 – 18:00", "이브닝 13:00 – 22:00", "나이트 21:30 – 08:00"]);
-  assert.equal(hoursHeadline(hours), "3교대로 일해요");
+  assert.equal(hoursSummary(hours), "3교대");
   assert.equal(hours.otherwise, null);
 });
 
@@ -169,7 +167,6 @@ test("the duties put hours in doubt that are not the same", () => {
     const hours = parse(NINE_TO_SIX, { duties: `병동 간호\n${duties}\n4대보험` });
     assert.equal(hours.otherwise, duties, duties);
     assert.equal(isHoursInDoubt(hours), true, duties);
-    assert.equal(hoursHeadline(hours), "근무 시간은 확인이 필요해요", duties);
     assert.equal(hoursSummary(hours), "09:00 – 18:00", duties);
   }
 });
@@ -196,7 +193,7 @@ test("the duties fill in what the hours leave open without a doubt", () => {
   assert.equal(hours.isUnclear, true);
   assert.equal(hours.otherwise, "나이트 전담 간호사(1명: 오후10시~익일 07:30)");
   assert.equal(isHoursInDoubt(hours), false);
-  assert.equal(hoursHeadline(hours), "3교대 또는 나이트 전담이에요");
+  assert.equal(hoursSummary(hours), "3교대 또는 나이트 전담");
 });
 
 test("the duties neither repeat nor replace hours that could not be drawn", () => {
@@ -257,14 +254,13 @@ test("the employer's words are left out when the answer says the same", () => {
 test("the employer's words answer for part-time work and for nights", () => {
   const partTime = parse("단시간(6H). 휴게시간 포함, 근무시간 4시간 30분. 상근 08:30~17:30");
   assert.equal(hoursSummary(partTime), null);
-  assert.equal(hoursHeadline(partTime), "공고에 이렇게 적혀 있어요");
   assert.ok(partTime.text!.startsWith("단시간(6H)"));
 
   const text = "주간 근무 : 9:00~18:00\n야간 1 : 18:00~07:00\n야간 2 : 20:00~09:00";
-  assert.equal(hoursHeadline(parse(text)), "공고에 이렇게 적혀 있어요");
+  assert.equal(hoursSummary(parse(text)), null);
   assert.equal(parse(text).text, text);
-  assert.equal(hoursHeadline(parse("주간 근무(월~토), 야간 근무 없음")), "주간으로 일해요");
-  assert.equal(hoursHeadline(parse("주간 상근직, CALL 근무")), "상근으로 일해요");
+  assert.equal(hoursSummary(parse("주간 근무(월~토), 야간 근무 없음")), "주간 근무");
+  assert.equal(hoursSummary(parse("주간 상근직, CALL 근무")), "상근");
 });
 
 test("the employer's words tell the days that nothing else does", () => {
@@ -275,18 +271,18 @@ test("the employer's words tell the days that nothing else does", () => {
   assert.equal(parse(text).text, text);
 });
 
-test("the answer is said in a sentence", () => {
-  for (const [text, headline, title] of [
-    ["D 07:00~15:00, E 14:30~22:00, N 21:30~07:00", "데이·이브닝·나이트 3교대예요", ""],
-    ["3교대 근무", "3교대로 일해요", ""],
-    ["22:00~08:00", "나이트 전담이에요", "간호사 모집(N keep)"],
-    ["09:00~18:00", "오전 9시부터 오후 6시까지 일해요", ""],
-    ["월~금 08:30~17:30, 토 08:30~13:00", "오전 8시 30분부터 오후 5시 30분까지, 토요일에도 일해요", ""],
-    ["월/화/목/금 08:30~17:10, 수/토 08:30~13:10", "요일마다 근무 시간이 달라요", ""],
-    ["시간제, 4시간", "공고에 이렇게 적혀 있어요", ""],
-    ["주 5일, 주 40시간", "주 5일, 주 40시간 일해요", ""],
+test("the answer is told in a few words", () => {
+  for (const [text, summary, title] of [
+    ["D 07:00~15:00, E 14:30~22:00, N 21:30~07:00", "3교대", ""],
+    ["3교대 근무", "3교대", ""],
+    ["22:00~08:00", "나이트 전담", "간호사 모집(N keep)"],
+    ["09:00~18:00", "09:00 – 18:00", ""],
+    ["월~금 08:30~17:30, 토 08:30~13:00", "08:30 – 17:30", ""],
+    ["월/화/목/금 08:30~17:10, 수/토 08:30~13:10", "요일마다 달라요", ""],
+    ["시간제, 4시간", null, ""],
+    ["주 5일, 주 40시간", "주 5일 · 주 40시간", ""],
   ] as const) {
-    assert.equal(hoursHeadline(parse(text, { title })), headline, text);
+    assert.equal(hoursSummary(parse(text, { title })), summary, text);
   }
 });
 

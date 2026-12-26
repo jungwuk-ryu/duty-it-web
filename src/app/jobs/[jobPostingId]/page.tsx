@@ -37,7 +37,7 @@ export default async function JobPostingPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jobData ? [breadcrumbs, jobData] : breadcrumbs) }} />
       <JobDetail job={job} brief={brief} now={now}
-        pay={comparison && market && { count: comparison.values.length, node: <PayComparison comparison={comparison} readAt={market.readAt} /> }}>
+        pay={comparison && { count: comparison.values.length, node: <PayComparison comparison={comparison} /> }}>
         <RelatedJobs jobs={jobs} target={target} now={now} />
       </JobDetail>
     </>

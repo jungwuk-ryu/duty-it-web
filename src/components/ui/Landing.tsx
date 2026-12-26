@@ -2,6 +2,7 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Breadcrumb } from "@/src/lib/seo";
+import { getKoreanDate } from "@/src/lib/seo-date";
 import Breadcrumbs from "./Breadcrumbs";
 import { ChipRow } from "./ChipRow";
 import styles from "./landing.module.css";
@@ -10,16 +11,17 @@ type ChipOption = { label: string; href: string; count?: number; isCurrent?: boo
 export type LandingFilter = { label: string; options: ChipOption[] };
 
 /** A page that gathers what is open: what it has in common in numbers, then the list. */
-export function Landing({ breadcrumbs, heading, intro, sentences, before, list, children }: {
+export function Landing({ breadcrumbs, heading, intro, before, list, children }: {
   breadcrumbs: readonly Breadcrumb[];
   heading: string;
-  /** What the page gathers, before the numbers. */
-  intro?: string;
-  sentences: readonly string[];
+  /** What the page gathers, in a line. */
+  intro?: string | null;
   before?: ReactNode;
   list: {
     title: string;
     total: number;
+    /** When it was counted. */
+    readAt: Date;
     /** What one counts them with. */
     unit?: string;
     sorts: { label: string; href: string; isCurrent: boolean }[];
@@ -39,12 +41,11 @@ export function Landing({ breadcrumbs, heading, intro, sentences, before, list, 
       <header className={styles.header}>
         <h1>{heading}</h1>
         {intro && <p className={styles.intro}>{intro}</p>}
-        <p className={styles.answer}>{sentences.join(" ")}</p>
       </header>
       {before}
       <section aria-labelledby="list-title" className={styles.list}>
         <div className={styles.toolbar}>
-          <h2 id="list-title">{list.title} <span>{list.total.toLocaleString("ko-KR")}{list.unit ?? "건"}</span></h2>
+          <ListTitle id="list-title" title={list.title} count={`${list.total.toLocaleString("ko-KR")}${list.unit ?? "건"}`} readAt={list.readAt} />
           {list.total > 1 && (
             <ul className={styles.sorts} aria-label="정렬">
               {list.sorts.map(({ label, href, isCurrent }) => (
@@ -54,7 +55,7 @@ export function Landing({ breadcrumbs, heading, intro, sentences, before, list, 
           )}
         </div>
         {list.filters.filter(({ options }) => options.length > 1).map(({ label, options }) => (
-          <ChipNav key={label} label={label} name={`${label}별로 좁히기`} options={options} isFilter />
+          <ChipNav key={label} name={`${label}별로 좁히기`} options={options} isFilter />
         ))}
         {list.total > 0 ? list.grid : (
           <div className={styles.empty}>
@@ -69,10 +70,20 @@ export function Landing({ breadcrumbs, heading, intro, sentences, before, list, 
   );
 }
 
+/** What a list has, how much of it, and the day that was counted: a figure without its day goes stale. */
+export function ListTitle({ id, title, count, readAt }: { id: string; title: string; count?: string; readAt?: Date }) {
+  const day = readAt && getKoreanDate(readAt);
+  return (
+    <div className={styles.listTitle}>
+      <h2 id={id}>{title}{count && <> <span>{count}</span></>}</h2>
+      {day && <time dateTime={day}>{Number(day.slice(5, 7))}월 {Number(day.slice(8))}일 기준</time>}
+    </div>
+  );
+}
+
 /** Ways to narrow a list down, or in to the pages below it. */
-export function ChipNav({ label, name, options, isFilter = false }: {
-  label?: string;
-  /** What screen readers call it. */
+export function ChipNav({ name, options, isFilter = false }: {
+  /** What screen readers call it. The options speak for themselves on the screen. */
   name: string;
   options: ChipOption[];
   /** The links only rearrange this page, so search engines need not follow them. */
@@ -80,7 +91,6 @@ export function ChipNav({ label, name, options, isFilter = false }: {
 }) {
   return (
     <nav className={styles.filters} aria-label={name}>
-      {label && <span aria-hidden>{label}</span>}
       <ChipRow>
         {options.map(({ label: text, href, count, isCurrent }) => (
           <li key={href}><Link href={href} prefetch={false} rel={isFilter ? "nofollow" : undefined} scroll={!isFilter} aria-current={isCurrent || undefined}>{text}{count != null && <span>{count.toLocaleString("ko-KR")}</span>}</Link></li>

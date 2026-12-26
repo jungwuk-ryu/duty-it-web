@@ -20,10 +20,10 @@ test("a deadline counts down in Korean days and says so in words", () => {
   assert.deepEqual(deadline({}), { lead: "D-7", date: "12월 31일(목)까지", isCounting: true });
   assert.equal(deadline({ receiptCloseDt: "20261224" }).lead, "오늘 마감");
   assert.equal(deadline({ receiptCloseDt: "20261225" }).lead, "내일 마감");
-  assert.deepEqual(deadline({ receiptCloseDt: "채용시까지" }), { lead: "채용되면 바로 마감돼요", date: null, isCounting: false });
-  assert.equal(deadline({ receiptCloseDt: "상시채용" }).lead, "상시 채용이에요");
-  assert.equal(deadline({ receiptCloseDt: "" }).lead, null);
-  assert.deepEqual(deadline({ receiptCloseDt: "20261220" }), { lead: "마감됐어요", date: "12월 20일(일)까지", isCounting: false });
+  assert.deepEqual(deadline({ receiptCloseDt: "채용시까지" }), { lead: "채용 시 마감", date: null, isCounting: false });
+  assert.equal(deadline({ receiptCloseDt: "상시채용" }).lead, "상시 채용");
+  assert.equal(deadline({ receiptCloseDt: "" }).lead, "마감일 미등록");
+  assert.deepEqual(deadline({ receiptCloseDt: "20261220" }), { lead: "마감", date: "12월 20일(일)까지", isCounting: false });
   // A posting is read once and shown for some time, past midnight too.
   assert.equal(getJobDeadline(read({ receiptCloseDt: "20261225" }).brief, new Date("2026-12-24T15:10:00Z")).lead, "오늘 마감");
   // A day of next December would read as this one's.

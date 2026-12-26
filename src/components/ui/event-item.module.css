@@ -10,8 +10,9 @@
 .item:hover .thumbnail { transform: scale(1.04); }
 .bookmark { position: absolute; top: 11px; right: 11px; border-radius: 50%; background: #fffffff2; color: #393431; box-shadow: 0 2px 6px #241e1610; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 15px; font-size: 14px; line-height: 1.4; }
-.meta > span:first-child { font-weight: 700; }
+.meta > span:not(.badge) { font-weight: 700; }
 .badge { padding-left: 9px; border-left: 1px solid var(--event-line); white-space: nowrap; }
+.badge:first-child { padding-left: 0; border-left: 0; }
 .badge[data-tone="counting"] { color: var(--event-accent); font-weight: 700; }
 .badge[data-tone="closed"] { color: var(--event-muted); }
 .item h3 { display: -webkit-box; min-height: 56px; overflow: hidden; margin-top: 11px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 18px; font-weight: 700; line-height: 1.6; letter-spacing: -.05em; overflow-wrap: anywhere; }

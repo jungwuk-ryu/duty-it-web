@@ -16,19 +16,14 @@ import { ShiftStrip } from "./ShiftTimeline";
  * the part of the page that tells the rest.
  */
 export function JobGlance({ job, brief, sections, comparedWith }: { job: JobPosting; brief: JobBrief; sections: ReadonlySet<string>; comparedWith?: number }) {
-  const { hours, contract, requirements, station, workplaces } = brief;
+  const { hours, contract, requirements, station } = brief;
   const { career, careerOtherwise, education } = requirements;
   // Work24 has all of a posting; the others are summaries, so the original may tell more.
   const blank = job.sourceType === "WORK24" ? "공고에 없음" : "원문에서 확인";
   const link = (id: string) => (sections.has(id) ? `#${id}` : undefined);
   const summary = hours && (hoursSummary(hours) ?? hours.text);
   const place = job.workRegion ? getJobLocationSummary(job.workRegion) : null;
-  const careerNote = brief.takesGraduating ? "졸업예정자도 지원할 수 있어요"
-    : requirements.positions.length > 1 ? "자리마다 조건이 달라요"
-    : education != null && !education.endsWith("무관") ? education
-    : career == null || careerOtherwise != null ? education
-    : career.isPreferred ? "필수는 아니에요"
-    : career.kind === "anyone" ? "신입도 지원할 수 있어요" : education;
+  const careerNote = brief.takesGraduating ? "졸업예정자 가능" : requirements.positions.length > 1 ? "자리마다 다름" : education;
 
   const { pay, payText } = brief;
   const tiles = [
@@ -56,7 +51,7 @@ export function JobGlance({ job, brief, sections, comparedWith }: { job: JobPost
       <Tile icon={FileText} label="고용 형태" href={link("terms")} value={contract?.label} blank={blank} note={contract?.notes.join(" · ")}
         caution={contract?.otherwise && saidInText(contract.otherwise)} />
       <Tile className={styles.placeTile} icon={MapPin} label="근무지" href={link("place")} value={place} blank={blank}
-        note={station ? [station.name, station.distance].filter(Boolean).join(" ") : workplaces.length > 1 ? "지역을 골라 지원해요" : null} />
+        note={station && [station.name, station.distance].filter(Boolean).join(" ")} />
       {isBare && first}
     </dl>
   );
@@ -66,7 +61,7 @@ function PayTile({ brief, blank, comparedWith }: { brief: JobBrief; blank: strin
   const { pay, payText, payConverted, payOtherwise } = brief;
   // The employer's own words tell these too.
   const notes = pay != null && pay.text == null
-    ? [pay.bonus && `상여금 ${pay.bonus} 별도`, pay.isNegotiable && "면접 후 달라질 수 있어요", pay.isBeforeTax && "세전"] : [];
+    ? [pay.bonus && `상여금 ${pay.bonus} 별도`, pay.isNegotiable && "면접 후 조정 가능", pay.isBeforeTax && "세전"] : [];
   const lines = pay == null ? [] : [[payConverted, ...notes].filter(Boolean).join(" · "), pay.text ?? payExact(pay)].filter(Boolean);
   return (
     <div className={`${styles.tile} ${styles.payTile}`}>

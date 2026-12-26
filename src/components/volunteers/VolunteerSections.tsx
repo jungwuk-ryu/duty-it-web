@@ -1,5 +1,4 @@
-import { ArrowRight, Quote, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { Quote, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import styles from "@/src/components/ui/detail.module.css";
 import { LongText, MapActions, PhoneLine, Rows, Section } from "@/src/components/ui/DetailParts";
@@ -8,8 +7,8 @@ import { streetAddress } from "@/src/lib/job-brief/address";
 import { textBlock } from "@/src/lib/job-brief/text";
 import { writeQuestions } from "@/src/lib/question-message";
 import type { VolunteerDetail, VolunteerProgram } from "@/src/lib/schemas/volunteer";
-import { getEligibilityQuote, getProgramRecruitment, getVolunteerQuestions, openSessions, readAiDetails, type AiSection } from "@/src/lib/volunteer-detail";
-import { ageText, areaText, eligibilityText, isOnline, organizationHref } from "@/src/lib/volunteers";
+import { getEligibilityQuote, getProgramRecruitment, getVolunteerQuestions, readAiDetails, type AiSection } from "@/src/lib/volunteer-detail";
+import { ageText, eligibilityText, isOnline } from "@/src/lib/volunteers";
 import { VolunteerSessions } from "./VolunteerSessions";
 import own from "./volunteer-detail.module.css";
 
@@ -25,14 +24,14 @@ export function getVolunteerSections(detail: VolunteerDetail, now: Date): Volunt
   const posting = detail.content && textBlock(detail.content);
   const conditions = getConditions(detail);
   const questions = isClosed ? [] : getVolunteerQuestions(detail);
+  const askTitle = questions.length > 0 ? "신청 전에 물어볼 것" : "문의";
   const parts: (VolunteerSection | false)[] = [
-    sessions.length > 1 && { id: "sessions", label: "모집 회차", node: <SessionsSection detail={detail} now={now} /> },
+    sessions.length > 1 && { id: "sessions", label: "모집 회차", node: <Section id="sessions" title="모집 회차"><VolunteerSessions sessions={sessions} title={program.title} now={now} /></Section> },
     work.length > 0 && { id: "work", label: "하는 일", node: <WorkSection parts={work} /> },
     posting != null && { id: "posting", label: "모집 공고", node: <PostingSection text={posting} isCut={detail.contentTruncated} /> },
-    conditions.some(([, value]) => value) && { id: "who", label: "참여 조건", node: <Section id="who" label="참여 조건" headline="신청하기 전에 확인하세요"><Rows rows={conditions} /></Section> },
+    conditions.some(([, value]) => value) && { id: "who", label: "참여 조건", node: <Section id="who" title="참여 조건"><Rows rows={conditions} /></Section> },
     address != null && !isOnline(program) && { id: "place", label: "위치", node: <PlaceSection program={program} address={address} /> },
-    (questions.length > 0 || detail.phone != null) && { id: "ask", label: "신청 전 확인", node: <AskSection detail={detail} questions={questions} /> },
-    { id: "organization", label: "기관 안내", node: <OrganizationSection detail={detail} /> },
+    (questions.length > 0 || detail.phone != null) && { id: "ask", label: askTitle, node: <AskSection title={askTitle} detail={detail} questions={questions} /> },
   ];
   return parts.filter((part) => part !== false);
 }
@@ -52,18 +51,9 @@ function getConditions(detail: VolunteerDetail): [string, ReactNode][] {
   ];
 }
 
-function SessionsSection({ detail, now }: { detail: VolunteerDetail; now: Date }) {
-  const open = openSessions(detail, now).length;
-  return (
-    <Section id="sessions" label="모집 회차" headline={open > 1 ? `신청할 수 있는 회차가 ${open}개예요` : open === 1 ? "지금 한 회차를 모집해요" : "지금 모집하는 회차가 없어요"}>
-      <VolunteerSessions sessions={detail.sessions} title={detail.summary.title} now={now} />
-    </Section>
-  );
-}
-
 function WorkSection({ parts }: { parts: AiSection[] }) {
   return (
-    <Section id="work" label="하는 일" headline="이런 일을 해요">
+    <Section id="work" title="하는 일">
       <div className={`${styles.box} ${own.work}`}>
         {parts.map(({ heading, items }) => (
           <div key={heading}>
@@ -72,7 +62,7 @@ function WorkSection({ parts }: { parts: AiSection[] }) {
             <ul>{items.map((item) => <li key={item}>{item}</li>)}</ul>
           </div>
         ))}
-        <p className={own.disclaimer}><Sparkles size={15} aria-hidden />AI가 모집 공고를 바탕으로 정리한 내용으로, 일부 정보가 정확하지 않을 수 있어요. 신청 전 모집 공고에서 확인해 주세요.</p>
+        <p className={own.disclaimer}><Sparkles size={15} aria-hidden />AI가 정리한 내용이라 틀릴 수 있어요. 모집 공고를 확인해 주세요.</p>
       </div>
     </Section>
   );
@@ -80,42 +70,33 @@ function WorkSection({ parts }: { parts: AiSection[] }) {
 
 function PostingSection({ text, isCut }: { text: string; isCut: boolean }) {
   return (
-    <Section id="posting" label="모집 공고" headline="기관이 올린 글이에요">
+    <Section id="posting" title="모집 공고">
       {/* The organization's text, which may name its staff, is not for search results to quote. */}
       <div data-nosnippet=""><LongText text={text} lines={8} /></div>
-      {isCut && <p className={styles.hint}>글이 길어 앞부분만 보여요. 나머지는 공고 원문에서 확인해 주세요.</p>}
+      {isCut && <p className={styles.hint}>앞부분만 보여요. 나머지는 공고 원문에서 확인해 주세요.</p>}
     </Section>
   );
 }
 
 function PlaceSection({ program, address }: { program: VolunteerProgram; address: string }) {
-  const area = areaText(program);
   const { place } = program;
   return (
-    <Section id="place" label="위치" headline={area ? `${area}에 있어요` : "활동하는 곳이에요"}>
+    <Section id="place" title="위치">
       <address className={styles.address}>{place && place !== address && <strong className={own.placeName}>{place}</strong>}{address}</address>
       <MapActions address={address} street={streetAddress(address)} />
     </Section>
   );
 }
 
-function AskSection({ detail: { summary: { title, organization }, phone }, questions }: { detail: VolunteerDetail; questions: string[] }) {
+function AskSection({ title: heading, detail: { summary: { title, organization }, phone }, questions }: { title: string; detail: VolunteerDetail; questions: string[] }) {
   return (
-    <Section id="ask" label="신청 전 확인" headline={questions.length > 0 ? "공고에 없는 내용은 물어보세요" : "궁금한 점은 기관에 물어보세요"}>
+    <Section id="ask" title={heading}>
       {questions.length > 0 && (
         <div className={styles.block}>
           <QuestionList groups={[{ id: "volunteer", label: "신청 전", questions, message: writeQuestions(`${organization.name} ‘${title}’ 봉사 모집 글을`, questions) }]} />
         </div>
       )}
       {phone && <div className={styles.contact}><PhoneLine label="기관 대표 번호" phone={phone} /></div>}
-    </Section>
-  );
-}
-
-function OrganizationSection({ detail: { summary: { organization } } }: { detail: VolunteerDetail }) {
-  return (
-    <Section id="organization" label="기관 안내" headline={organization.name}>
-      <Link href={organizationHref(organization.id)} prefetch={false} className={own.organizationLink}>이 기관의 봉사 모두 보기<ArrowRight size={16} aria-hidden /></Link>
     </Section>
   );
 }

@@ -156,11 +156,9 @@ function limitIn(text: string | null | undefined): string | null {
  * or a pharmacist's, and nursing students may do as well. So a limit is told in the
  * posting's own words.
  */
-export function getWho({ summary: { eligibleFor, tags }, ai, requirements, minAge, maxAge, gender }: VolunteerDetail): { value: string; isQuote: boolean; notes: string[] } {
-  const quote = limitIn(ai?.eligibilityEvidence) ?? limitIn(requirements);
+export function getWho({ summary: { eligibleFor, tags }, ai, requirements, minAge, maxAge, gender }: VolunteerDetail): { value: string; notes: string[] } {
   return {
-    value: quote ?? (tags.includes("LICENSE_REQUIRED") ? "자격 조건이 있어요" : tags.includes("STUDENT_ONLY") ? "학생만 할 수 있어요" : eligibilityText(eligibleFor) ?? "누구나"),
-    isQuote: quote != null,
+    value: limitIn(ai?.eligibilityEvidence) ?? limitIn(requirements) ?? (tags.includes("LICENSE_REQUIRED") ? "자격 조건이 있어요" : tags.includes("STUDENT_ONLY") ? "학생만 할 수 있어요" : eligibilityText(eligibleFor) ?? "누구나"),
     notes: [ageText(minAge, maxAge), gender && /^[여남]/.test(gender) ? `${gender[0]}성만` : null].filter((note): note is string => Boolean(note)),
   };
 }

@@ -24,8 +24,8 @@ export function koreanDay(date: string, today: string): string {
 }
 
 export type JobDeadline = {
-  /** What stands out: `D-7`, `오늘 마감`, `채용되면 바로 마감돼요`. */
-  lead: string | null;
+  /** What stands out: `D-7`, `오늘 마감`, `채용 시 마감`. */
+  lead: string;
   /** The date after it: `12월 31일(목)까지`. */
   date: string | null;
   /** Whether there is a day to count down to, which alone gets the accent colour. */
@@ -35,11 +35,11 @@ export type JobDeadline = {
 export function getJobDeadline({ closing }: Pick<JobBrief, "closing">, now = new Date()): JobDeadline {
   const today = getKoreanDate(now)!;
   const date = closing.date ? `${koreanDay(closing.date, today)}까지` : null;
-  if (closing.isClosed) return { lead: "마감됐어요", date, isCounting: false };
+  if (closing.isClosed) return { lead: "마감", date, isCounting: false };
   switch (closing.kind) {
-    case "onHire": return { lead: "채용되면 바로 마감돼요", date: null, isCounting: false };
-    case "ongoing": return { lead: "상시 채용이에요", date: null, isCounting: false };
-    case "unknown": return { lead: null, date: null, isCounting: false };
+    case "onHire": return { lead: "채용 시 마감", date: null, isCounting: false };
+    case "ongoing": return { lead: "상시 채용", date: null, isCounting: false };
+    case "unknown": return { lead: "마감일 미등록", date: null, isCounting: false };
     case "fixed": {
       const left = daysUntil(closing.date!, now);
       return { lead: left === 0 ? "오늘 마감" : left === 1 ? "내일 마감" : `D-${left}`, date, isCounting: true };

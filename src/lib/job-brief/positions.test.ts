@@ -4,7 +4,7 @@ import { JobPostingSchema } from "../schemas/job";
 import { readJobBrief } from "./brief";
 import { checkPosting } from "./checks";
 import { forNurses, readPositions } from "./positions";
-import { careerLabel, requirementsHeadline } from "./requirements";
+import { careerLabel } from "./requirements";
 
 const now = new Date("2026-12-24T03:00:00Z");
 const posting = (fields: Record<string, unknown>) => JobPostingSchema.parse({
@@ -82,7 +82,6 @@ test("each job tells what it takes, and those that ask for the same are told tog
     },
   ]);
   assert.equal(needs.others, "4. 치과위생사(외래지원부) - 상근(1명)\nㅁ 치과위생사 면허증 소지자");
-  assert.equal(requirementsHeadline(needs), "자리마다 조건이 달라요");
   assert.equal(careerLabel(needs.career!), "신입·경력");
 });
 

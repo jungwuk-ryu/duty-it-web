@@ -13,7 +13,7 @@ import { employeeCount } from "@/src/lib/job-brief/employer";
 import { FACILITY_LABELS } from "@/src/lib/job-brief/facility";
 import { homepage } from "@/src/lib/job-brief/homepage";
 import { jobEmployerHref, LEAST_EMPLOYER_JOBS, listEmployers } from "@/src/lib/job-employers";
-import { describeJobs, filterLanding, getLandingDescription, getLandingStructuredData, landingHref, readLandingQuery, sortLanding } from "@/src/lib/job-landing";
+import { filterLanding, getLandingDescription, getLandingStructuredData, landingHref, readLandingQuery, sortLanding } from "@/src/lib/job-landing";
 import { getSharedArea, openJobs, summarizeJobs } from "@/src/lib/job-market";
 import { findJobRegion, jobRegionHref } from "@/src/lib/job-regions";
 import { JOB_TYPES, jobTypeHref } from "@/src/lib/job-types";
@@ -80,21 +80,21 @@ export default async function JobEmployerPage({ params, searchParams }: Props) {
         jobs: page.items, total: summary.total, breadcrumbs, readAt: market.readAt,
         about: { "@type": "Organization", name, ...(site ? { url: site.url } : {}), ...(address ? { address } : {}) },
       })) }} />
-      <JobsLanding path={path} breadcrumbs={breadcrumbs} heading={`${name} 간호사 채용`} sentences={describeJobs(`${name} 간호사`, shown, market.readAt)}
-        summary={shown} query={query} page={page} now={now}
+      <JobsLanding path={path} breadcrumbs={breadcrumbs} heading={`${name} 간호사 채용`}
+        summary={shown} readAt={market.readAt} query={query} page={page} now={now}
         before={facts.some(([, value]) => value) && (
           <dl className={styles.facts}>{facts.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         )}
         filters={[{
           label: "조건",
           options: [
-            { label: "전체", count: jobs.length, href: landingHref(path, { ...query, type: null, page: 1 }), isCurrent: query.type == null },
+            { label: "조건 전체", count: jobs.length, href: landingHref(path, { ...query, type: null, page: 1 }), isCurrent: query.type == null },
             ...JOB_TYPES.map((type) => ({ label: type.label, count: jobs.filter(type.matches).length, href: landingHref(path, { ...query, type, page: 1 }), isCurrent: query.type === type }))
               // A filter that keeps everything is none.
               .filter(({ count, isCurrent }) => (count > 0 && count < jobs.length) || isCurrent),
           ],
         }]}>
-        <LinkCounts id="near-employers" title={`${region?.label ?? ""}에서 공고를 여러 건 올린 다른 곳`}
+        <LinkCounts id="near-employers" title={`${region?.label ?? ""}에서 공고가 많은 다른 곳`}
           links={near.slice(0, 16).map((employer) => ({ label: employer.name, href: jobEmployerHref(employer.id), count: employer.jobs.length }))} />
         <LinkCounts id="employer-types" title="조건으로 찾기"
           links={JOB_TYPES.filter((type) => jobs.some(type.matches)).map((type) => ({ label: type.label, href: jobTypeHref(type), count: all.filter(type.matches).length }))} />

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { JobStatsTables } from "@/src/components/jobs/JobStats";
 import statsStyles from "@/src/components/jobs/job-stats.module.css";
 import Breadcrumbs from "@/src/components/ui/Breadcrumbs";
+import { Disclosure } from "@/src/components/ui/Disclosure";
 import styles from "@/src/components/ui/landing.module.css";
 import { getJobMarket } from "@/src/lib/api/job-market";
 import { loadShareImage } from "@/src/lib/api/share-card";
@@ -10,6 +11,7 @@ import { LEAST_LISTED } from "@/src/lib/landing";
 import { inManwon, LEAST_SAMPLE, openJobs, summarizeJobs } from "@/src/lib/job-market";
 import { describeStats, getPayScale, getStatsStructuredData, getStatsTables, JOB_STATS_HEADING, JOB_STATS_PATH } from "@/src/lib/job-stats";
 import { getBreadcrumbList, getPageMetadata, serializeJsonLd, SITE_ORIGIN, type Breadcrumb } from "@/src/lib/seo";
+import { koreanDate } from "@/src/lib/seo-date";
 
 const breadcrumbs: Breadcrumb[] = [{ name: "듀잇", path: "/" }, { name: "간호 채용", path: "/jobs" }, { name: JOB_STATS_HEADING, path: JOB_STATS_PATH }];
 
@@ -32,27 +34,36 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function JobStatsPage() {
   const { jobs, readAt, summary } = await loadStats();
   const tables = getStatsTables(jobs);
-  const sentences = describeStats(jobs, summary, readAt);
+  const { total, pay, careerKnown, newcomers, shiftKnown, nights } = summary;
+  const share = (part: number, whole: number) => whole > 0 ? `${Math.round((part / whole) * 100)}%` : null;
+  const figures = [
+    ["월급 가운데 값", pay && inManwon(pay.middle)],
+    ["신규 지원 가능", share(newcomers, careerKnown)],
+    ["밤 근무 있음", share(nights, shiftKnown)],
+  ].filter(([, value]) => value != null);
   return (
     <div className={styles.page}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(getStatsStructuredData(summary, readAt, sentences.join(" "))) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(getStatsStructuredData(summary, readAt, describeStats(jobs, summary, readAt).join(" "))) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(getBreadcrumbList(breadcrumbs)) }} />
       <Breadcrumbs items={breadcrumbs} />
       <header className={styles.header}>
         <h1>{JOB_STATS_HEADING}</h1>
-        <p className={styles.answer}>{sentences.join(" ")}</p>
+        <p className={styles.intro}>{koreanDate(readAt)} 기준 모집 중인 공고 {total.toLocaleString("ko-KR")}건</p>
       </header>
+      {figures.length > 0 && <dl className={statsStyles.figures}>{figures.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
       <JobStatsTables tables={tables} scale={getPayScale(tables)} />
-      <section aria-labelledby="method-title" className={statsStyles.method}>
-        <h2 id="method-title">이렇게 셌어요</h2>
-        <ul>
-          <li>고용24, 잡알리오, 병원 채용 페이지에서 듀잇이 모은 공고 가운데 지금 모집 중인 것만 셌어요. 우리나라 전체 간호사 채용을 대표하는 수치는 아니에요.</li>
-          <li>월급 시작 금액은 공고에 적힌 월급의 가장 낮은 금액이에요. 연봉은 12로 나눴고, 시급·일급과 시간제 공고, 금액이 서로 다르게 적힌 공고는 뺐어요.</li>
-          <li>가운데 값은 금액을 순서대로 늘어놓았을 때 한가운데 있는 값이고, 옆의 범위는 가운데 절반이 들어가는 구간이에요. 금액을 적은 공고가 {LEAST_SAMPLE}건보다 적으면 적지 않아요.</li>
-          <li>수당과 상여금을 넣었는지는 공고마다 달라서 실제로 받는 금액과 차이가 날 수 있어요. 지원하기 전에 꼭 확인해 주세요.</li>
-          <li>여러 지역이나 여러 근무 형태로 함께 뽑는 공고는 지역과 근무 형태마다 한 번씩 셌어요. 다만 근무 형태별 월급에서는 어느 자리의 금액인지 알 수 없어서 뺐어요.</li>
-        </ul>
-      </section>
+      <div className={statsStyles.method}>
+        <Disclosure title="집계 방법">
+          <ul>
+            <li>고용24·잡알리오·병원 채용 페이지에서 모집 중인 공고만 셌어요. 전체 간호사 채용을 대표하지는 않아요.</li>
+            <li>비율은 그 조건을 적은 공고만 놓고 계산했어요.</li>
+            <li>월급은 공고에 적힌 가장 낮은 금액이에요. 연봉은 12로 나눴고, 시급·일급·시간제 공고와 금액이 엇갈리는 공고는 뺐어요.</li>
+            <li>범위는 가운데 절반이 들어가는 구간이에요. 금액을 적은 공고가 {LEAST_SAMPLE}건보다 적으면 표시하지 않아요.</li>
+            <li>수당·상여금 포함 여부는 공고마다 달라요.</li>
+            <li>여러 지역·근무 형태로 뽑는 공고는 각각 셌고, 근무 형태별 월급에서는 뺐어요.</li>
+          </ul>
+        </Disclosure>
+      </div>
     </div>
   );
 }

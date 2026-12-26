@@ -5,20 +5,18 @@ import styles from "@/src/components/ui/detail.module.css";
 import { Fold } from "@/src/components/ui/fold";
 import { QuestionList } from "@/src/components/ui/QuestionList";
 import { streetAddress } from "@/src/lib/job-brief/address";
-import { applicationHeadline, hasApplication } from "@/src/lib/job-brief/application";
+import { hasApplication } from "@/src/lib/job-brief/application";
 import type { JobBrief } from "@/src/lib/job-brief/brief";
 import type { JobChecks } from "@/src/lib/job-brief/checks";
 import type { JobDuties, JobLine } from "@/src/lib/job-brief/duties";
 import { employeeCount } from "@/src/lib/job-brief/employer";
 import { FACILITY_LABELS } from "@/src/lib/job-brief/facility";
 import { homepage } from "@/src/lib/job-brief/homepage";
-import { byParticle } from "@/src/lib/job-brief/particle";
-import { hasRequirements, requirementsHeadline, type PositionNeeds } from "@/src/lib/job-brief/requirements";
+import { hasRequirements, type PositionNeeds } from "@/src/lib/job-brief/requirements";
 import { saidInText, textBlock } from "@/src/lib/job-brief/text";
-import { hasWelfare, welfareHeadline } from "@/src/lib/job-brief/welfare";
-import { hoursHeadline, type JobWorkHours } from "@/src/lib/job-brief/work-hours";
+import { hasWelfare } from "@/src/lib/job-brief/welfare";
+import { hoursSummary, type JobWorkHours } from "@/src/lib/job-brief/work-hours";
 import { getJobContact, getQuestionMessage, mixesOccupations } from "@/src/lib/job-detail";
-import { getJobLocationSummary } from "@/src/lib/job-list-summary";
 import type { JobPosting } from "@/src/lib/schemas/job";
 import { DocumentChecklist } from "./DocumentChecklist";
 import { ShiftTimeline } from "./ShiftTimeline";
@@ -27,11 +25,13 @@ export type JobSection = { id: string; label: string; node: ReactNode };
 
 /** The parts a posting has something to say in, in reading order. */
 export function getJobSections(job: JobPosting, brief: JobBrief, checks: JobChecks): JobSection[] {
-  const { hours, duties, requirements, welfare, address, workplaces, closing } = brief;
+  const { hours, requirements, welfare, address, workplaces, closing } = brief;
+  const duties = dutiesBesidesTitle(job, brief);
   const contact = getJobContact(job, brief);
   const asks = !closing.isClosed && (checks.questions.newcomers.length > 0 || checks.questions.experienced.length > 0);
+  const askTitle = checks.mentions.length > 0 ? "지원 전 확인" : asks ? "지원 전에 물어볼 것" : "문의";
   const sections: (JobSection | false)[] = [
-    hours != null && { id: "hours", label: "근무 시간", node: <HoursSection hours={hours} /> },
+    hours != null && tellsMoreHours(hours) && { id: "hours", label: "근무 시간", node: <HoursSection hours={hours} /> },
     duties != null && { id: "duties", label: "하는 일", node: <DutiesSection duties={duties} /> },
     hasRequirements(requirements) && { id: "requirements", label: "지원 자격", node: <RequirementsSection job={job} brief={brief} /> },
     hasWelfare(welfare) && { id: "terms", label: "복지·처우", node: <TermsSection brief={brief} /> },
@@ -39,25 +39,29 @@ export function getJobSections(job: JobPosting, brief: JobBrief, checks: JobChec
       // A province alone is told in full by its tile.
       : address.includes(" ") && { id: "place", label: "위치", node: <PlaceSection brief={brief} /> },
     (hasApplication(brief.application) || brief.note != null) && { id: "apply", label: "지원 방법", node: <ApplicationSection job={job} brief={brief} /> },
-    (checks.mentions.length > 0 || asks || contact.phone != null) && { id: "ask", label: "지원 전 확인", node: <AskSection job={job} brief={brief} checks={checks} asks={asks} /> },
+    (checks.mentions.length > 0 || asks || contact.phone != null) && { id: "ask", label: askTitle, node: <AskSection title={askTitle} job={job} brief={brief} checks={checks} asks={asks} /> },
     hasCompany(job) && { id: "company", label: "기관 정보", node: <CompanySection job={job} brief={brief} /> },
   ];
   return sections.filter((section) => section !== false);
 }
 
+/** Whether there is more to the hours than the tile at the top of the page has room for. */
+function tellsMoreHours(hours: JobWorkHours): boolean {
+  const { shifts, text, otherwise, monthlyOffs, monthlyNights } = hours;
+  // Without a summary the tile has the text itself.
+  return shifts.length > 0 || otherwise != null || monthlyOffs != null || monthlyNights != null || (text != null && hoursSummary(hours) != null);
+}
+
 function HoursSection({ hours }: { hours: JobWorkHours }) {
   const { shifts, text, otherwise, isUnclear } = hours;
-  const headline = hoursHeadline(hours);
-  const isOnlyWeek = shifts.length === 0 && hours.patterns.length === 0 && text == null;
   const counts = [
-    // The headline says these when there is no more to tell.
-    !isOnlyWeek && hours.daysPerWeek != null && ["근무일", `주 ${hours.daysPerWeek}일`],
-    !isOnlyWeek && hours.hoursPerWeek != null && ["평균 근무", `주 ${hours.hoursPerWeek}시간`],
+    hours.daysPerWeek != null && ["근무일", `주 ${hours.daysPerWeek}일`],
+    hours.hoursPerWeek != null && ["평균 근무", `주 ${hours.hoursPerWeek}시간`],
     hours.monthlyOffs != null && ["한 달 오프", `${hours.monthlyOffs}개`],
     hours.monthlyNights != null && ["한 달 나이트", `${hours.monthlyNights}개`],
   ].filter((count): count is string[] => count !== false);
   return (
-    <Section id="hours" label="근무 시간" headline={headline}>
+    <Section id="hours" title="근무 시간">
       {otherwise != null && <Caution>{saidInText(otherwise)}</Caution>}
       {(shifts.length > 0 || counts.length > 0) && (
         <div className={styles.box}>
@@ -70,20 +74,25 @@ function HoursSection({ hours }: { hours: JobWorkHours }) {
         </div>
       )}
       {text != null && (isUnclear
-        ? <p className={styles.text}>{otherwise == null ? "공고에는" : "등록된 근무 시간에는"} {text}만 적혀 있어요. 실제 근무 시간은 지원하기 전에 확인해 보세요.</p>
+        ? <p className={styles.text}>{otherwise == null ? "공고에는" : "등록된 근무 시간에는"} {text}만 적혀 있어요.</p>
         : <LongText text={text} lines={6} />)}
     </Section>
   );
 }
 
+/** The duties, and the department where the title does not name it already. */
+function dutiesBesidesTitle({ wantedTitle }: JobPosting, { duties }: JobBrief): JobDuties | null {
+  if (duties == null) return null;
+  const bare = (text: string) => text.replace(/[^가-힣a-zA-Z0-9]/g, "");
+  const department = duties.department && !bare(wantedTitle).includes(bare(duties.department)) ? duties.department : null;
+  return department == null && duties.lines.length === 0 ? null : { ...duties, department };
+}
+
 function DutiesSection({ duties: { department, lines } }: { duties: JobDuties }) {
-  const headline = department == null ? "이런 일을 해요"
-    // "내과전담", "외과 PA"
-    : /(?:전담|PA)$/.test(department) ? `${department}${department.endsWith("PA") ? "로" : byParticle(department)} 일해요`
-    : `${department}에서 일해요`;
   const rows = lines.reduce((sum, line) => sum + rowsOf(line.text), 0);
   return (
-    <Section id="duties" label="하는 일" headline={headline}>
+    <Section id="duties" title="하는 일">
+      <Rows rows={[["부서", department]]} />
       {lines.length > 0 && <Fold lines={12} mayFold={rows > 13} className={styles.duties}>{groupLines(lines)}</Fold>}
     </Section>
   );
@@ -117,30 +126,30 @@ function LineText({ line }: { line: JobLine }) {
 function RequirementsSection({ job, brief: { requirements } }: { job: JobPosting; brief: JobBrief }) {
   const { required, requiredText, preferred, preferredText, careerOtherwise, positions, others } = requirements;
   return (
-    <Section id="requirements" label="지원 자격" headline={requirementsHeadline(requirements)}>
+    <Section id="requirements" title="지원 자격">
       {careerOtherwise != null && <Caution>{saidInText(careerOtherwise)}</Caution>}
-      {others != null ? <Caution>여러 직종을 함께 뽑는 공고라서 간호사가 지원할 수 있는 자리를 먼저 모았어요. 지원하기 전에 원문도 확인해 보세요.</Caution>
-        : positions.length === 0 && mixesOccupations(job) && <Caution>여러 직종을 함께 뽑는 공고예요. 간호직에 해당하는 조건인지 원문에서 확인해 보세요.</Caution>}
+      {others != null ? <Caution>간호사가 지원할 수 있는 자리만 먼저 모았어요. 원문도 확인해 주세요.</Caution>
+        : positions.length === 0 && mixesOccupations(job) && <Caution>다른 직종의 조건이 섞여 있을 수 있어요. 원문을 확인해 주세요.</Caution>}
       {positions.length > 0 && (
         <ul className={styles.positions}>
           {positions.map((position) => (
             <li key={position.names[0]}>
               <h3>{position.names.map((name, index) => <span key={index}>{name}</span>)}</h3>
               <Needs needs={position} />
-              {(position.preferred.length > 0 || position.preferredText != null) && <><h4>있으면 좋아요</h4><Helps needs={position} /></>}
+              {(position.preferred.length > 0 || position.preferredText != null) && <><h4>우대</h4><Helps needs={position} /></>}
             </li>
           ))}
         </ul>
       )}
       {(required.length > 0 || requiredText != null) && (
         <div className={styles.block}>
-          <h3>{positions.length > 0 ? "공통 조건" : "꼭 필요해요"}</h3>
+          <h3>{positions.length > 0 ? "공통 조건" : "필수"}</h3>
           <Needs needs={requirements} />
         </div>
       )}
       {(preferred.length > 0 || preferredText != null) && (
         <div className={styles.block}>
-          <h3>있으면 좋아요</h3>
+          <h3>우대</h3>
           <Helps needs={requirements} />
         </div>
       )}
@@ -197,7 +206,7 @@ function perkIcon(perk: string): LucideIcon | null {
 function TermsSection({ brief: { welfare, contract } }: { brief: JobBrief }) {
   const { perks, insurance, retirement, accessibility, text } = welfare;
   return (
-    <Section id="terms" label="복지·처우" headline={welfareHeadline(welfare)}>
+    <Section id="terms" title="복지·처우">
       {perks.length > 0 && <Chips items={perks} iconOf={perkIcon} />}
       {text != null && <LongText text={text} />}
       <Rows rows={[
@@ -211,10 +220,9 @@ function TermsSection({ brief: { welfare, contract } }: { brief: JobBrief }) {
 }
 
 function PlaceSection({ brief: { address, station } }: { brief: JobBrief }) {
-  const region = getJobLocationSummary(address);
   const street = streetAddress(address);
   return (
-    <Section id="place" label="위치" headline={station?.distance ? `${station.name}에서 ${station.distance} 거리예요` : `${region}에 있어요`}>
+    <Section id="place" title="위치">
       <address className={styles.address}>{address}</address>
       {station != null && (
         <p className={styles.station}><TrainFront size={18} aria-hidden />{station.line} {[station.name, station.exit].filter(Boolean).join(" ")}{station.distance && `에서 ${station.distance}`}</p>
@@ -225,7 +233,7 @@ function PlaceSection({ brief: { address, station } }: { brief: JobBrief }) {
 }
 
 function PlacesSection({ places }: { places: string[] }) {
-  return <Section id="place" label="위치" headline="근무 지역이 여러 곳이에요"><Chips items={places} /></Section>;
+  return <Section id="place" title="위치"><Chips items={places} /></Section>;
 }
 
 const CHANNEL_ICONS: Record<string, LucideIcon> = {
@@ -235,8 +243,8 @@ const CHANNEL_ICONS: Record<string, LucideIcon> = {
 function ApplicationSection({ job, brief: { application, note, closing } }: { job: JobPosting; brief: JobBrief }) {
   const { channels, how, steps, stepsText, documents, documentsText } = application;
   return (
-    <Section id="apply" label="지원 방법" headline={closing.isClosed ? "모집이 끝난 공고예요" : applicationHeadline(application)}>
-      {channels.length > 1 && <Chips items={channels} iconOf={(channel) => CHANNEL_ICONS[channel] ?? null} />}
+    <Section id="apply" title="지원 방법">
+      {channels.length > 0 && <Chips items={channels} iconOf={(channel) => CHANNEL_ICONS[channel] ?? null} />}
       {how != null && <LongText text={how} />}
       {(steps.length > 0 || stepsText != null) && (
         <div className={styles.block}>
@@ -249,27 +257,26 @@ function ApplicationSection({ job, brief: { application, note, closing } }: { jo
       )}
       {(documents.length > 0 || documentsText != null) && (
         <div className={styles.block}>
-          <h3>준비할 서류</h3>
+          <h3>제출 서류</h3>
           {documents.length > 0 && (closing.isClosed ? <Chips items={documents} /> : <DocumentChecklist jobId={job.id} documents={documents} />)}
           {documentsText != null && <LongText text={documentsText} />}
         </div>
       )}
-      {note != null && <div className={styles.block}><h3>기관이 덧붙인 말</h3><LongText text={note} /></div>}
+      {note != null && <div className={styles.block}><h3>기타 안내</h3><LongText text={note} /></div>}
     </Section>
   );
 }
 
-function AskSection({ job, brief, checks: { mentions, questions }, asks }: { job: JobPosting; brief: JobBrief; checks: JobChecks; asks: boolean }) {
+function AskSection({ title, job, brief, checks: { mentions, questions }, asks }: { title: string; job: JobPosting; brief: JobBrief; checks: JobChecks; asks: boolean }) {
   const { phone, owner, fax } = getJobContact(job, brief);
   const groups = [
     { id: "newcomers", label: "신규·예비 간호사", questions: questions.newcomers },
     { id: "experienced", label: "경력 간호사", questions: questions.experienced },
   ].filter((group) => group.questions.length > 0).map((group) => ({ ...group, message: getQuestionMessage(job, group.questions) }));
   return (
-    <Section id="ask" label="지원 전 확인" headline={!asks ? "이런 내용이 적혀 있어요" : mentions.length > 0 ? "읽어 두고, 빠진 건 물어보세요" : "공고에 없는 내용은 물어보세요"}>
+    <Section id="ask" title={title}>
       {mentions.length > 0 && (
         <div className={styles.block}>
-          <h3>공고에 이렇게 적혀 있어요</h3>
           <dl className={styles.mentions}>
             {mentions.map(({ label, quote }) => <div key={label}><dt>{label}</dt><dd><Quote size={13} aria-hidden /><q>{quote}</q></dd></div>)}
           </dl>
@@ -277,7 +284,7 @@ function AskSection({ job, brief, checks: { mentions, questions }, asks }: { job
       )}
       {asks && (
         <div className={styles.block}>
-          <h3>공고에서 찾지 못한 내용이에요</h3>
+          {mentions.length > 0 && <h3>물어볼 것</h3>}
           <QuestionList groups={groups} />
         </div>
       )}
@@ -301,7 +308,7 @@ function CompanySection({ job, brief }: { job: JobPosting; brief: JobBrief }) {
   const employees = employeeCount(company);
   const about = textBlock(company.busiCont);
   return (
-    <Section id="company" label="기관 정보" headline={company.corpNm || "채용 기관"}>
+    <Section id="company" title="기관 정보">
       <Rows rows={[
         ["기관 유형", brief.facility === "OTHER" ? null : FACILITY_LABELS[brief.facility]],
         ["업종", company.indTpCdNm],

@@ -25,7 +25,7 @@ export function toRosterEvent(event: Event, now: Date): RosterEvent {
   const { days, isLong, start, end } = times;
   return {
     id: event.id, title: event.title, type: compactEventTypeName(event.eventTypeName), host: event.host.name, ...times,
-    time: start != null ? (end != null ? `${clockTime(start)} – ${clockTime(end)}` : `${clockTime(start)}부터`) : days.length > 1 || isLong ? eventLength(event)!.split(" · ")[0] : null,
+    time: start != null ? (end != null ? `${clockTime(start)} – ${clockTime(end)}` : `${clockTime(start)}부터`) : days.length > 1 || isLong ? eventLength(event) : null,
     deadline: momentOf(event.recruitmentEndAt)?.day ?? null,
     badge: getEventBadge(event, now), isOpen: getEventStanding(event, now).isOpen,
   };

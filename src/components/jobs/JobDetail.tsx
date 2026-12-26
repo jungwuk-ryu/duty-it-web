@@ -49,7 +49,7 @@ export function JobDetail({ job, brief, now, pay, children }: {
   );
   const cta = apply
     ? <a href={apply.url} target="_blank" rel="noopener noreferrer" className={styles.apply}>{apply.label}<ArrowUpRight size={18} aria-hidden /><span className="sr-only"> (새 탭)</span></a>
-    : <span className={styles.applyClosed}>{isClosed ? "접수가 마감됐어요" : "공고 링크가 없어요"}</span>;
+    : <span className={styles.applyClosed}>{isClosed ? "접수 마감" : "공고 링크가 없어요"}</span>;
 
   return (
     <div className={styles.page}>
@@ -62,12 +62,12 @@ export function JobDetail({ job, brief, now, pay, children }: {
               <p><strong>{employer}</strong>{about && <span>{about}</span>}</p>
             </div>
             <h1>{title}</h1>
-            <p className={styles.deadline}>
-              {deadline.lead ? <strong data-counting={deadline.isCounting}>{deadline.lead}</strong> : <span>마감일이 적혀 있지 않아요</span>}
+            <p className={`${styles.deadline} ${styles.inCard}`}>
+              <strong data-counting={deadline.isCounting}>{deadline.lead}</strong>
               {deadline.date && <span>{deadline.date}</span>}
               {headcount && <span>{headcount}</span>}
             </p>
-            {brief.closingNote && <p className={styles.closingNote}>{brief.closingNote}</p>}
+            {brief.closingNote && <p className={`${styles.closingNote} ${styles.inCard}`}>{brief.closingNote}</p>}
             {isClosed ? <ClosedNotice job={job} /> : tools}
           </header>
 
@@ -80,8 +80,9 @@ export function JobDetail({ job, brief, now, pay, children }: {
         <aside className={styles.side} aria-label="지원과 저장">
           <div className={styles.card}>
             <p className={styles.cardDeadline}>
-              <strong data-counting={deadline.isCounting}>{deadline.lead ?? "마감일이 적혀 있지 않아요"}</strong>
+              <strong data-counting={deadline.isCounting}>{deadline.lead}</strong>
               {(deadline.date || headcount) && <span>{[deadline.date, headcount].filter(Boolean).join(" · ")}</span>}
+              {brief.closingNote && <span>{brief.closingNote}</span>}
             </p>
             {cta}
             <div className={styles.cardTools}>{bookmark}{tools}</div>
@@ -101,7 +102,7 @@ function ClosedNotice({ job }: { job: JobPosting }) {
   return (
     <div className={styles.closed}>
       <CalendarX2 size={20} aria-hidden />
-      <p>접수가 끝난 공고예요. 내용은 참고용으로 남겨 두었어요.</p>
+      <p>접수가 끝난 공고예요.</p>
       <Link href={region ? jobRegionHref(region) : "/jobs"}>{region ? `${region.label} 간호사 채용 보기` : "모집 중인 공고 보기"}</Link>
     </div>
   );
@@ -127,9 +128,9 @@ function Credits({ job }: { job: JobPosting }) {
       <aside className={styles.defaulters} aria-labelledby="defaulter-notice">
         <ShieldAlert size={20} aria-hidden />
         <div>
-          <h2 id="defaulter-notice">지원 전, 체불사업주 명단을 확인해 주세요</h2>
-          <p>이 공고의 사업주가 체불사업주 명단에 포함되어 있는지 확인해 주세요. 직업안정법 제25조(직업정보제공사업자의 준수 사항) 제1호에 따라 고용노동부의 공개 명단을 안내합니다.</p>
-          <a href="https://www.moel.go.kr/info/defaulter/defaulterList.do" target="_blank" rel="noopener noreferrer">체불사업주 명단 확인하기<ExternalLink size={14} aria-hidden /><span className="sr-only"> (새 탭)</span></a>
+          <h2 id="defaulter-notice">체불사업주 명단에 있는 기관인지 확인해 주세요</h2>
+          <p>직업안정법 제25조 제1호에 따른 안내예요.</p>
+          <a href="https://www.moel.go.kr/info/defaulter/defaulterList.do" target="_blank" rel="noopener noreferrer">고용노동부 명단 보기<ExternalLink size={14} aria-hidden /><span className="sr-only"> (새 탭)</span></a>
         </div>
       </aside>
     </footer>

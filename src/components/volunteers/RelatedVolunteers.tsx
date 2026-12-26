@@ -19,7 +19,7 @@ export function RelatedVolunteers({ programs, target, now }: { programs: readonl
       {same.length > 0 && (
         <section aria-labelledby="same-organization-title">
           <div className={styles.heading}>
-            <h2 id="same-organization-title">{organization.name}의 다른 봉사</h2>
+            <h2 id="same-organization-title">이 기관의 다른 봉사</h2>
             {same.length > 3 && <Link href={organizationHref(organization.id)} prefetch={false}>모두 보기<ArrowRight size={16} aria-hidden /></Link>}
           </div>
           <VolunteerGrid programs={same.slice(0, 3)} now={now} />

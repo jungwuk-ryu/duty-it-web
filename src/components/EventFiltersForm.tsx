@@ -6,10 +6,8 @@ import {
     DropdownMenu,
     DropdownMenuCheckboxItem,
     DropdownMenuContent,
-    DropdownMenuLabel,
     DropdownMenuRadioGroup,
     DropdownMenuRadioItem,
-    DropdownMenuSeparator,
     DropdownMenuSub,
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
@@ -64,11 +62,9 @@ export default function EventFiltersForm({
         : hostOptions.find((host) => host.id === hostId) ?? { id: hostId, name: "선택한 주최" };
     const selectedSort = sortOptions.find((option) => option.value === field);
     const selectedStatus = statusOptions.find((option) => option.value === statusGroup);
-    const hasFilters = searchKeyword !== ""
-        || hostId != null
-        || field !== "CREATED_AT"
-        || statusGroup !== "ACTIVE"
-        || types.length > 0;
+    // A filter on its own has a button to take it away.
+    const canReset = searchKeyword !== ""
+        || [hostId != null, field !== "CREATED_AT", statusGroup !== "ACTIVE"].filter(Boolean).length + types.length > 1;
 
     const updateFilters = (nextFilters: Partial<EventFilters>, historyMode: "push" | "replace" = "push") => {
         onFiltersChange?.({
@@ -134,7 +130,7 @@ export default function EventFiltersForm({
                     </FilterChip>
                 ))}
 
-                {hasFilters && (
+                {canReset && (
                     <button
                         className="ml-auto inline-flex h-8 items-center gap-1 rounded-lg px-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
                         onClick={onReset}
@@ -148,7 +144,7 @@ export default function EventFiltersForm({
 
             {hostsLoadError && (
                 <p className="text-xs text-amber-700" role="status">
-                    주최 기관 목록을 불러오지 못했어요. 카드의 주최 링크는 계속 사용할 수 있어요.
+                    주최 기관 목록을 불러오지 못했어요.
                 </p>
             )}
         </section>
@@ -270,8 +266,6 @@ function FilterMenu({
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-52 border-border bg-background p-1.5 text-foreground">
-                <DropdownMenuLabel className="px-2 py-1 text-xs font-medium text-muted-foreground">필터 선택</DropdownMenuLabel>
-                <DropdownMenuSeparator className="bg-muted" />
                 <DropdownMenuSub>
                     <DropdownMenuSubTrigger className="cursor-pointer rounded-md py-2 text-sm font-medium focus:bg-muted data-[state=open]:bg-muted">
                         주최
@@ -341,7 +335,7 @@ function FilterMenu({
 function FilterChip({ children, label, onRemove }: { children: ReactNode; label: string; onRemove: () => void }) {
     return (
         <span className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-lg border border-border bg-canvas py-1 pl-2.5 pr-1 text-sm text-foreground">
-            <span className="shrink-0 text-xs font-medium text-subtle-foreground">{label}</span>
+            <span className="sr-only">{label}</span>
             <span className="truncate font-medium">{children}</span>
             <button
                 className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-subtle-foreground transition hover:bg-background hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"

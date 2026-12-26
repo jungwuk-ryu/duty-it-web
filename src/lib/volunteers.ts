@@ -96,9 +96,14 @@ export function weekdaysText(days: readonly Weekday[]): string | null {
   return WEEKDAYS.filter((day) => days.includes(day)).map((day) => WEEKDAY_LABELS[day]).join("·");
 }
 
-/** `월·수 오전`, `평일 저녁`, `주말`. All parts of the day are as good as none. */
+/** `오전·오후`. All parts of the day are as good as none. */
+export function timeSlotsText(slots: readonly TimeSlot[]): string | null {
+  return slots.length === TIME_SLOTS.length ? null : slots.map((slot) => TIME_SLOT_LABELS[slot]).join("·") || null;
+}
+
+/** `월·수 오전`, `평일 저녁`, `주말` */
 export function scheduleText(days: readonly Weekday[], slots: readonly TimeSlot[]): string | null {
-  return [weekdaysText(days), slots.length === TIME_SLOTS.length ? null : slots.map((slot) => TIME_SLOT_LABELS[slot]).join("·")].filter(Boolean).join(" ") || null;
+  return [weekdaysText(days), timeSlotsText(slots)].filter(Boolean).join(" ") || null;
 }
 
 /** `09:00 ~ 12:00`, or the one end that is known. */

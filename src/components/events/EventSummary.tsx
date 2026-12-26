@@ -14,7 +14,7 @@ export function EventSummary({ content, sourceUrl, level }: { content: EventCont
   if (!content) return null;
   const writtenAt = getIsoDateTime(content.generatedAt);
   return (
-    <Section id="about" label="행사 내용" headline="AI가 주최 측 안내를 정리했어요" level={level}>
+    <Section id="about" title="행사 내용" level={level}>
       <dl className={styles.facts}>
         {readEventFacts(content.body).map((fact) => (
           <div key={fact.text}>
@@ -26,8 +26,7 @@ export function EventSummary({ content, sourceUrl, level }: { content: EventCont
       <div className={styles.aiNote}>
         <CircleAlert size={15} aria-hidden />
         <p>
-          AI가 쓴 글이라 틀리거나 빠진 내용이 있을 수 있어요. 신청하기 전에 주최 페이지에서 확인해 주세요.
-          {writtenAt && <> 정리한 날은 <time dateTime={writtenAt}>{koreanDate(new Date(writtenAt))}</time>이고, 주최 측이 안내를 고친 날과는 달라요.</>}
+          AI가 {writtenAt && <><time dateTime={writtenAt}>{koreanDate(new Date(writtenAt))}</time>에 </>}정리한 내용이라 틀릴 수 있어요.
           {" "}<a href={sourceUrl} target="_blank" rel="noopener noreferrer">주최 측 원문<ExternalLink size={13} aria-hidden /><span className="sr-only"> (새 탭)</span></a>
         </p>
       </div>
@@ -41,8 +40,7 @@ export function EventQuestions({ event, content, isClosed, level }: { event: Eve
     .map((group) => ({ ...group, message: writeQuestions(`‘${event.title}’ 안내를`, group.questions) }));
   if (groups.length === 0) return null;
   return (
-    <Section id="questions" label={isClosed ? "참가 전에 물어볼 것" : "신청 전에 물어볼 것"} headline={content ? "요약에 없는 내용이에요" : "주최 측에 확인해 보세요"} level={level}>
-      <p className={styles.intro}>주최 페이지에도 없으면 그대로 복사해 문의해 보세요.</p>
+    <Section id="questions" title={isClosed ? "참가 전에 물어볼 것" : "신청 전에 물어볼 것"} level={level}>
       <QuestionList groups={groups} />
     </Section>
   );

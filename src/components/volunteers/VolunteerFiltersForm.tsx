@@ -52,7 +52,7 @@ export function VolunteerFiltersForm({ filters }: { filters: Pick<VolunteerFilte
 function Toggles({ legend, name, choices, chosen }: { legend: string; name: string; choices: Record<string, { label: string }>; chosen: readonly string[] }) {
   return (
     <fieldset className={styles.toggles}>
-      <legend>{legend}</legend>
+      <legend className="sr-only">{legend}</legend>
       <div>
         {Object.entries(choices).map(([value, { label }]) => (
           <label key={value}><input type="checkbox" name={name} value={value} defaultChecked={chosen.includes(value)} /><span>{label}</span></label>

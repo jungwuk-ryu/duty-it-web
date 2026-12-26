@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applicationHeadline, parseApplication } from "./application";
+import { hasApplication, parseApplication } from "./application";
 
 // Ported from the DuIt app's job_application_test.dart, so both read a posting alike.
 const receipt = (text: string) => parseApplication({ receipt: text });
@@ -9,18 +9,17 @@ const steps = (text: string) => parseApplication({ selection: text }).steps;
 test("the channel with the least trouble comes first", () => {
   const apply = receipt("방문,우편,팩스,고용24,이메일");
   assert.deepEqual(apply.channels, ["고용24", "이메일", "팩스", "우편", "방문"]);
-  assert.equal(applicationHeadline(apply), "고용24에서 바로 지원할 수 있어요");
   assert.equal(apply.how, null);
 });
 
 test("how to apply is read out of a sentence", () => {
   const online = receipt("본원 채용 홈페이지 온라인 접수");
-  assert.equal(applicationHeadline(online), "채용 홈페이지에서 지원해요");
+  assert.deepEqual(online.channels, ["채용 홈페이지"]);
   assert.equal(online.how, null);
   const mail = receipt("이메일 접수: nurse@example.com");
   assert.deepEqual(mail.channels, ["이메일"]);
   assert.equal(mail.how, "이메일 접수: nurse@example.com");
-  assert.equal(applicationHeadline(receipt("방문 및 우편 접수")), "우편·방문으로 지원해요");
+  assert.deepEqual(receipt("방문 및 우편 접수").channels, ["우편", "방문"]);
 });
 
 test("what is not accepted is left out", () => {
@@ -44,7 +43,7 @@ test("channels go by English names and may be typed where a box was not ticked",
 });
 
 test("an unknown way to apply is for the posting itself to tell", () => {
-  assert.equal(applicationHeadline(parseApplication({})), "지원 방법은 원문에서 확인해 보세요");
+  assert.equal(hasApplication(parseApplication({})), false);
 });
 
 test("what was typed beside the boxes is kept", () => {

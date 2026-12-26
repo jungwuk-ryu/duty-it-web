@@ -13,13 +13,13 @@ import { getEventTypeCatalog } from "@/src/lib/api/event-types";
 import { fetchEvents } from "@/src/lib/api/events";
 import { loadShareImage } from "@/src/lib/api/share-card";
 import {
-  describeEvents, EVENT_SORTS, eventLandingHref, openEvents, readEventLandingQuery, sortEvents, startMonth, summarizeEvents, type EventSort,
+  EVENT_SORTS, eventLandingHref, openEvents, readEventLandingQuery, sortEvents, startMonth, summarizeEvents, type EventSort,
 } from "@/src/lib/event-landing";
 import { getEventsHref } from "@/src/lib/event-query";
 import { getEventTypeBreadcrumbs, getEventTypeMetadataDescription, getEventTypePageStructuredData, getEventTypePageTitle } from "@/src/lib/event-type-seo";
 import { compactEventTypeName, eventTypeHeading, eventTypeHref, parseEventTypeSlug } from "@/src/lib/event-types";
 import { nearMonthText } from "@/src/lib/korean-day";
-import { getLandingMetadata, paginate, type LandingSearchParams } from "@/src/lib/landing";
+import { firstSentence, getLandingMetadata, paginate, type LandingSearchParams } from "@/src/lib/landing";
 import type { Event } from "@/src/lib/schemas/event";
 import { serializeJsonLd } from "@/src/lib/seo";
 
@@ -89,15 +89,15 @@ export default async function EventTypePage({ params, searchParams }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(getEventTypePageStructuredData({
         type, page: page.items, total: open.length, description: getEventTypeMetadataDescription(type, summary, readAt), readAt,
       })) }} />
-      <Landing breadcrumbs={getEventTypeBreadcrumbs(type)} heading={heading} intro={type.description || undefined} sentences={describeEvents(heading, summary, readAt)}
+      <Landing breadcrumbs={getEventTypeBreadcrumbs(type)} heading={heading} intro={firstSentence(type.description)}
         before={
           <div className={explore.actions}>
             <EventTypeSubscribeButton code={type.code} name={compactEventTypeName(type.name)} returnTo={path} />
-            <Link href={listHref} prefetch={false} className={explore.all}>검색어나 주최로 찾기<ArrowRight size={16} aria-hidden /></Link>
+            <Link href={listHref} prefetch={false} className={explore.all}>상세 검색<ArrowRight size={16} aria-hidden /></Link>
           </div>
         }
         list={{
-          title: query.month ? `${nearMonthText(query.month, now)}에 시작하는 ${subject}` : `신청할 수 있는 ${subject}`, total: matching.length, unit: "개",
+          title: query.month ? `${nearMonthText(query.month, now)}에 시작하는 ${subject}` : `신청할 수 있는 ${subject}`, total: matching.length, unit: "개", readAt,
           sorts: (Object.entries(EVENT_SORTS) as [EventSort, string][]).map(([sort, label]) => ({ label, href: eventLandingHref(path, { ...query, sort, page: 1 }), isCurrent: query.sort === sort })),
           filters: [{
             label: "시기",
@@ -106,10 +106,10 @@ export default async function EventTypePage({ params, searchParams }: Props) {
               href: eventLandingHref(path, { ...query, page: 1, month: month === query.month ? null : month }),
             })),
           }],
-          grid: <EventGrid events={page.items} now={now} isFirst />,
+          grid: <EventGrid events={page.items} now={now} isFirst showsType={false} />,
           empty: query.month
             ? { message: "이 달에 시작하는 행사는 없어요.", label: "모든 시기 보기", href: path }
-            : { message: "지금은 신청할 수 있는 행사가 없어요. 새로 올라오면 알림으로 받아 보세요.", label: "다른 대외활동·행사 보기", href: "/events" },
+            : { message: "지금은 신청할 수 있는 행사가 없어요.", label: "다른 대외활동·행사 보기", href: "/events" },
           page: query.page, pages: page.pages, pageHref: (number) => eventLandingHref(path, { ...query, page: number }),
         }}>
         {past.length > 0 && (
@@ -118,8 +118,7 @@ export default async function EventTypePage({ params, searchParams }: Props) {
               <h2 id="past-title">신청이 끝난 {subject}</h2>
               {finished.length > 0 && <Link href={finishedHref} prefetch={false} className={explore.all}>지난 행사 모두 보기<ArrowRight size={16} aria-hidden /></Link>}
             </div>
-            <p className={explore.note}>다음 모집 시기를 짐작해 볼 때 참고하세요.</p>
-            <EventGrid events={past} now={now} />
+            <EventGrid events={past} now={now} showsType={false} />
           </section>
         )}
         <LinkCounts id="others-title" title="다른 유형" links={others.filter(({ count }) => count !== 0).map(({ code, name, count }) => ({ label: compactEventTypeName(name), href: eventTypeHref(code), count }))} />

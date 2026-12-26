@@ -89,10 +89,6 @@ export function getCursor(searchParams: EventSearchParams): string | null {
     return cursor ? cursor.slice(0, 512) : null;
 }
 
-export function getSortLabel(field: EventSortField): string {
-    return SORT_OPTIONS.find((option) => option.value === field)?.label ?? "최신 등록순";
-}
-
 export function getEventsHref(filters: EventFilters, cursor: string | null): string {
     const query = getEventsSearchParams(filters, cursor).toString();
     return query ? `/events?${query}` : "/events?view=list";
