@@ -158,7 +158,7 @@ export default function EventSubscriptionsSettings({ initialHostId, eventTypes }
         void run(async () => { await create({ type: "EVENT_KEYWORD", keyword: trimmed }); setKeyword(""); }, "키워드를 구독했어요.");
     }
     return <section aria-label="새 행사 구독 설정" aria-busy={pending || loading || wantedTypes.size > 0}>
-        <p className="mb-5 text-sm leading-6 text-muted-foreground">듀잇 앱에도 함께 적용돼요.</p>
+        <p className="mb-5 text-sm leading-6 text-muted-foreground">구독은 듀잇 앱에도 적용돼요.</p>
         {loading && <p role="status" className="mb-5 flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle size={16} className="animate-spin motion-reduce:animate-none" aria-hidden />구독을 확인하고 있어요</p>}
         {error && <div role="alert" className="mb-5 flex flex-wrap items-center gap-3"><p className="text-sm text-destructive">{error}</p>
             {listError && <Button variant="outline" size="sm" onClick={() => void run(() => load(controller.current?.signal), "구독 목록을 다시 불러왔어요.")}>구독 다시 확인</Button>}</div>}
