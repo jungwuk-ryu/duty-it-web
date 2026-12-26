@@ -17,11 +17,7 @@ export default function NotificationsPage({ tab, unread, hostId, eventTypes }: {
     const { unreadCount } = useNotifications();
     const returnTo = tab === "subscriptions" ? "/notifications?tab=subscriptions" + (hostId ? "&hostId=" + hostId : "") : "/notifications";
     return <div className="mx-auto min-h-[65vh] max-w-4xl break-keep px-5 py-10 sm:px-8 sm:py-14">
-        <div className="mb-8 flex items-start gap-3">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand/10 text-brand"><Bell size={24} aria-hidden /></span>
-            <div><h1 className="text-3xl font-bold tracking-tight text-foreground">내 알림</h1>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">관심 있는 행사의 새 소식을 모아보세요.</p></div>
-        </div>
+        <h1 className="mb-6 text-3xl font-bold tracking-tight text-foreground">내 알림</h1>
         <nav aria-label="알림 메뉴" className="mb-6 flex flex-wrap gap-2 border-b border-border pb-4">
             <Link href="/notifications" aria-current={tab === "inbox" ? "page" : undefined} className={buttonVariants({ variant: tab === "inbox" ? "default" : "outline" })}>
                 알림함{unreadCount > 0 && <span className="ml-1 text-xs">({unreadCount})</span>}
@@ -41,8 +37,7 @@ export default function NotificationsPage({ tab, unread, hostId, eventTypes }: {
                 <p className="text-sm">{auth.message}</p><Button variant="outline" onClick={() => void checkSession()}>로그인 다시 확인</Button>
             </div> : <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-background px-5 py-16 text-center">
                 <Bell size={36} className="text-muted-foreground" aria-hidden />
-                <h2 className="text-xl font-bold">로그인하고 새 행사 소식을 받아보세요</h2>
-                <p className="max-w-sm text-sm leading-6 text-muted-foreground">관심 있는 유형·키워드·주최자를 구독하고, 도착한 알림을 확인할 수 있어요.</p>
+                <h2 className="text-xl font-bold">로그인하면 알림을 받을 수 있어요</h2>
                 <Button asChild><Link href={"/login?next=" + encodeURIComponent(returnTo)}>로그인하기</Link></Button>
             </div>}
     </div>;

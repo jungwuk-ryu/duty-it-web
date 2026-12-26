@@ -6,14 +6,13 @@ import { browserPushAvailability, disableBrowserPush, enableBrowserPush, synchro
 import { PUSH_CHANGE_EVENT, PUSH_STORAGE_KEY } from "@/src/lib/web-push-events";
 import { Button } from "../ui/button";
 
-const descriptions: Record<BrowserPushStatus | "checking", string> = {
-    checking: "브라우저 알림 설정을 확인하고 있어요.",
-    ready: "새 소식이 도착하면 이 브라우저로 알려드려요.",
-    enabled: "이 브라우저에서 새 소식을 받고 있어요.",
-    denied: "브라우저의 사이트 설정에서 듀잇 알림을 허용해 주세요. 알림함은 계속 이용할 수 있어요.",
-    install: "iPhone·iPad에서는 공유 메뉴에서 ‘홈 화면에 추가’한 뒤, 홈 화면의 듀잇을 열어 알림을 켜 주세요. iOS 16.4 이상이 필요해요.",
-    unsupported: "이 브라우저에서는 푸시 알림을 사용할 수 없어요. 알림함에서 새 소식을 확인해 주세요.",
-    unconfigured: "브라우저 알림을 준비하고 있어요. 지금은 알림함에서 새 소식을 확인할 수 있어요.",
+/** What the button cannot say. */
+const NOTES: Partial<Record<BrowserPushStatus | "checking", string>> = {
+    enabled: "꺼도 다른 기기의 알림과 행사 구독은 유지돼요.",
+    denied: "브라우저의 사이트 설정에서 듀잇 알림을 허용해 주세요.",
+    install: "공유 메뉴에서 ‘홈 화면에 추가’한 뒤, 홈 화면의 듀잇에서 켜 주세요. (iOS 16.4 이상)",
+    unsupported: "이 브라우저에서는 알림을 받을 수 없어요.",
+    unconfigured: "브라우저 알림을 준비하고 있어요.",
 };
 
 export default function BrowserPushSettings({ userId }: { userId: number }) {
@@ -60,11 +59,10 @@ export default function BrowserPushSettings({ userId }: { userId: number }) {
     return <section aria-labelledby="browser-push-title" className="mb-8 rounded-2xl border border-border bg-background p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-                <BellRing size={22} className="mt-1 shrink-0 text-brand" aria-hidden />
+                <BellRing size={22} className="mt-0.5 shrink-0 text-brand" aria-hidden />
                 <div>
-                    <h2 id="browser-push-title" className="font-bold text-foreground">이 브라우저에서 알림 받기</h2>
-                    <p className="mt-1 max-w-xl text-sm leading-6 text-muted-foreground">{descriptions[status]}</p>
-                    {status === "enabled" && <p className="mt-1 text-xs leading-5 text-muted-foreground">여기서 알림을 꺼도 다른 기기의 알림과 행사 구독은 유지돼요.</p>}
+                    <h2 id="browser-push-title" className="font-bold leading-7 text-foreground">이 브라우저에서 알림 받기</h2>
+                    {NOTES[status] && <p className="mt-1 max-w-xl text-sm leading-6 text-muted-foreground">{NOTES[status]}</p>}
                 </div>
             </div>
             <Button variant={status === "enabled" ? "outline" : "default"} disabled={pending || !actionable}

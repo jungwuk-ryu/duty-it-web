@@ -158,7 +158,7 @@ export default function EventSubscriptionsSettings({ initialHostId, eventTypes }
         void run(async () => { await create({ type: "EVENT_KEYWORD", keyword: trimmed }); setKeyword(""); }, "키워드를 구독했어요.");
     }
     return <section aria-label="새 행사 구독 설정" aria-busy={pending || loading || wantedTypes.size > 0}>
-        <p className="mb-6 text-sm leading-6 text-muted-foreground">새 행사가 공개되면 구독 조건에 맞는 소식을 알려드려요. 구독 설정은 듀잇 앱과 함께 적용돼요.</p>
+        <p className="mb-5 text-sm leading-6 text-muted-foreground">듀잇 앱에도 함께 적용돼요.</p>
         {loading && <p role="status" className="mb-5 flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle size={16} className="animate-spin motion-reduce:animate-none" aria-hidden />구독을 확인하고 있어요</p>}
         {error && <div role="alert" className="mb-5 flex flex-wrap items-center gap-3"><p className="text-sm text-destructive">{error}</p>
             {listError && <Button variant="outline" size="sm" onClick={() => void run(() => load(controller.current?.signal), "구독 목록을 다시 불러왔어요.")}>구독 다시 확인</Button>}</div>}
@@ -166,12 +166,12 @@ export default function EventSubscriptionsSettings({ initialHostId, eventTypes }
         <div className="divide-y divide-border rounded-2xl border border-border bg-background">
             <section className="p-5 sm:p-6" aria-labelledby="subscription-types-title">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                    <h2 id="subscription-types-title" className="text-lg font-bold">관심 있는 행사 유형</h2>
+                    <h2 id="subscription-types-title" className="text-lg font-bold">행사 유형</h2>
                     <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm font-medium">
                         <input type="checkbox" checked={allTypes} disabled={typesDisabled || typeChoices.length === 0} className="size-4 accent-[var(--duit-brand)]"
                             onChange={() => setTypes(typeChoices.map((type) => type.code), !allTypes,
                                 allTypes ? "전체 유형 구독을 해제했어요." : "모든 행사 유형을 구독했어요.")} />
-                        모든 행사 유형
+                        전체
                     </label>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -186,8 +186,7 @@ export default function EventSubscriptionsSettings({ initialHostId, eventTypes }
                 </div>
             </section>
             <section className="p-5 sm:p-6" aria-labelledby="subscription-keywords-title">
-                <h2 id="subscription-keywords-title" className="text-lg font-bold">관심 키워드</h2>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">행사 제목에 입력한 키워드가 포함되면 알려드려요.</p>
+                <h2 id="subscription-keywords-title" className="text-lg font-bold">행사 제목 키워드</h2>
                 <form className="mt-4 flex gap-2" onSubmit={addKeyword}>
                     <input aria-label="새 행사 구독 키워드" placeholder="예: 중환자, 간호 연구" value={keyword} maxLength={50} required
                         disabled={disabled || listError} className={inputClass} onChange={(event) => setKeyword(event.target.value)} />
@@ -197,8 +196,7 @@ export default function EventSubscriptionsSettings({ initialHostId, eventTypes }
                     remove={(item) => void run(() => remove(item.id), "키워드 구독을 해제했어요.")} />
             </section>
             <section className="p-5 sm:p-6" aria-labelledby="subscription-hosts-title">
-                <h2 id="subscription-hosts-title" className="text-lg font-bold">관심 주최자</h2>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">선택한 주최자가 새 행사를 공개하면 알려드려요.</p>
+                <h2 id="subscription-hosts-title" className="text-lg font-bold">주최자</h2>
                 <form className="mt-4 flex gap-2" onSubmit={(event) => {
                     event.preventDefault();
                     void run(async () => { await create({ type: "EVENT_HOST", hostId: Number(hostId) }); setHostId(""); }, "주최자를 구독했어요.");
