@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addDays, daysBetween, daysUntil, dayWithWeekday, isWeekend, mondayOf, nearDayText, periodText } from "./korean-day";
+import { addDays, daysBetween, daysUntil, dayWithWeekday, isWeekend, mondayOf, nearDayText, nearMonthText, periodText } from "./korean-day";
 
 const now = new Date("2026-12-24T09:00:00+09:00");
 
@@ -36,4 +36,5 @@ test("a list leaves out the year of a day soon to come, but not of one long past
   assert.equal(nearDayText("2027-01-15", now), "1월 15일");
   assert.equal(nearDayText("2027-10-21", now), "2027년 10월 21일");
   assert.equal(nearDayText("2025-12-30", now), "2025년 12월 30일");
+  assert.deepEqual(["2026-12", "2027-04", "2028-04"].map((month) => nearMonthText(month, now)), ["12월", "4월", "2028년 4월"]);
 });

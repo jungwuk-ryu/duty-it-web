@@ -18,6 +18,7 @@ import {
 import { getEventsHref } from "@/src/lib/event-query";
 import { getEventTypeBreadcrumbs, getEventTypeMetadataDescription, getEventTypePageStructuredData, getEventTypePageTitle } from "@/src/lib/event-type-seo";
 import { compactEventTypeName, eventTypeHeading, eventTypeHref, parseEventTypeSlug } from "@/src/lib/event-types";
+import { nearMonthText } from "@/src/lib/korean-day";
 import { getLandingMetadata, paginate, type LandingSearchParams } from "@/src/lib/landing";
 import type { Event } from "@/src/lib/schemas/event";
 import { serializeJsonLd } from "@/src/lib/seo";
@@ -96,12 +97,12 @@ export default async function EventTypePage({ params, searchParams }: Props) {
           </div>
         }
         list={{
-          title: query.month ? `${Number(query.month.slice(5))}월에 시작하는 ${subject}` : `신청할 수 있는 ${subject}`, total: matching.length, unit: "개",
+          title: query.month ? `${nearMonthText(query.month, now)}에 시작하는 ${subject}` : `신청할 수 있는 ${subject}`, total: matching.length, unit: "개",
           sorts: (Object.entries(EVENT_SORTS) as [EventSort, string][]).map(([sort, label]) => ({ label, href: eventLandingHref(path, { ...query, sort, page: 1 }), isCurrent: query.sort === sort })),
           filters: [{
             label: "시기",
             options: months.map(([month, { length }]) => ({
-              label: `${Number(month.slice(5))}월`, count: length, isCurrent: month === query.month,
+              label: nearMonthText(month, now), count: length, isCurrent: month === query.month,
               href: eventLandingHref(path, { ...query, page: 1, month: month === query.month ? null : month }),
             })),
           }],
