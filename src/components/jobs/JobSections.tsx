@@ -9,8 +9,9 @@ import { applicationHeadline, hasApplication } from "@/src/lib/job-brief/applica
 import type { JobBrief } from "@/src/lib/job-brief/brief";
 import type { JobChecks } from "@/src/lib/job-brief/checks";
 import type { JobDuties, JobLine } from "@/src/lib/job-brief/duties";
-import { homepage, employeeCount } from "@/src/lib/job-brief/employer";
+import { employeeCount } from "@/src/lib/job-brief/employer";
 import { FACILITY_LABELS } from "@/src/lib/job-brief/facility";
+import { homepage } from "@/src/lib/job-brief/homepage";
 import { byParticle } from "@/src/lib/job-brief/particle";
 import { hasRequirements, requirementsHeadline, type PositionNeeds } from "@/src/lib/job-brief/requirements";
 import { saidInText, textBlock } from "@/src/lib/job-brief/text";
