@@ -22,6 +22,8 @@
 | `/volunteers/types/[slug]`, `/volunteers/regions/[slug]`, `/volunteers/organizations/[organizationId]` | 종류·지역·기관별 봉사 모음 |
 | `/volunteers/[programId]` | 활동 요일과 회차, 참여 조건, 1365·VMS 원문 링크 |
 | `/bookmarks` | 로그인한 계정의 행사·채용·봉사 북마크 |
+| `/f/[token]`, `/r/[token]`, `/w/[token]` | 앱에서 보낸 친구·방·병동 초대, 앱으로 이어 가기 |
+| `/d/[token]`, `/o/[token]` | 앱에서 보낸 근무 달력과 쉬는 날, 만날 날 고르기 |
 | `/about` | 서비스 소개, 정보 출처와 이용 문답 |
 | `/submit-event` | 행사 제보 |
 
@@ -117,6 +119,7 @@ Google Indexing API를 실제로 호출하는 운영 명령에는 별도로 `GOO
 - [로그인·북마크 운영 지침](docs/auth-and-bookmarks.md): 세션 비밀, 인증 갱신, 북마크 동작
 - [행사 내용 연동 지침](docs/event-content.md): AI 행사 요약을 읽어 오고 보여 주는 방법
 - [인스타그램 게시물 행사 모음](docs/instagram-collection.md): DM으로 보내는 `/ig/` 모음, 검색 노출 차단, 상세 패널 hero 전환
+- [공유 링크 화면](docs/shared-links.md): 초대·근무·쉬는 날 링크, 검색·분석 차단, 앱으로 이어 가기
 - [새 행사 알림 운영 지침](docs/notifications.md): 행사 구독과 브라우저 푸시
 - [SEO 운영 지침](docs/seo.md): canonical, 사이트맵, 모음 페이지, 사이트 안의 검색, 구조화 데이터, 공유 이미지, 피드, 검색 점검
 - [SEO 점검 기록](docs/seo-audit-2026-09-29.md): 운영 기준선과 로컬 검증 결과

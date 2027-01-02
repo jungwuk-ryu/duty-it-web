@@ -40,6 +40,15 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noimageindex' }],
       },
       {
+        // Links people send each other: whoever has one sees what it shows (docs/shared-links.md).
+        source: '/:kind(f|r|w|d|o)/:token*',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noimageindex' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Cache-Control', value: 'private, no-store' },
+        ],
+      },
+      {
         source: '/.well-known/apple-app-site-association',
         headers: [
           {
