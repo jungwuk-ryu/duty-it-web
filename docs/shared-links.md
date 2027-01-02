@@ -17,8 +17,8 @@
 링크를 가진 사람은 누구나 내용을 볼 수 있으므로 주소가 다른 곳으로 새지 않아야 합니다.
 
 - **검색:** 다섯 주소의 응답에 `X-Robots-Tag: noindex`를 붙이고 사이트맵과 `llms.txt`에 넣지 않습니다. `robots.txt`로 막으면 검색 로봇이 `noindex`를 읽지 못하므로 막지 않습니다.
-- **분석:** 사이트 메뉴, Firebase Analytics, 앱 설치 배너는 `SiteFrame`이 이 화면에서 빼 둡니다. 사이트의 다른 화면으로 가는 링크는 `<Link>` 대신 `<a>`를 씁니다. 페이지를 새로 읽어야 분석 도구가 이 주소를 보지 못합니다.
-- **다른 사이트:** `Referrer-Policy: no-referrer`와 `Cache-Control: private, no-store`를 붙입니다. 화면에서 서버에 다시 물을 때는 token을 주소가 아니라 `POST` 본문에 담습니다.
+- **분석:** 사이트 메뉴, Firebase Analytics, 앱 설치 배너는 `SiteFrame`이 이 화면에서 빼 둡니다. 사이트의 다른 화면으로 가는 링크는 `<Link>` 대신 `<a>`를 씁니다. 페이지를 새로 읽어야 분석 도구가 이 주소를 보지 못합니다. Cloudflare 웹 분석은 코드에 없어도 운영 응답에 스크립트를 끼워 넣으므로 `Cache-Control`의 `no-transform`으로 막습니다.
+- **다른 사이트:** `Referrer-Policy: no-referrer`와 `Cache-Control: private, no-store, no-transform`을 붙입니다. 화면에서 서버에 다시 물을 때는 token을 주소가 아니라 `POST` 본문에 담습니다.
 - **로그인 정보:** 서버에 물을 때 보내지 않습니다. 보내면 차단된 사람이 응답의 차이로 차단 사실을 알 수 있습니다.
 - **닫힌 링크:** 닫힌 까닭을 구분하지 않고 같은 404 화면을 보여 줍니다. 서버 장애는 404가 아니라 500으로 답합니다.
 - **대화방 미리보기:** 링크가 닫힌 뒤에도 대화방에 남으므로 이름까지만 쓰고 근무와 날짜는 넣지 않습니다. 그림은 종류마다 하나씩 `public/og/links`에 있습니다.
