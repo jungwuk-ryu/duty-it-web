@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import AnalyticsOptOut from "@/src/components/AnalyticsOptOut";
 import {
   OPERATOR_EMAIL, OPERATOR_NAME, OPERATOR_PHONE, PREVIOUS_PRIVACY_POLICY_URL, PRIVACY_POLICY_EFFECTIVE_DATE, TERMS_PATH,
 } from "@/src/lib/legal";
+import { getPrivacyPolicy } from "@/src/lib/privacy";
 import { getPageMetadata, SITE_ORIGIN } from "@/src/lib/seo";
 
 export const metadata = getPageMetadata({
@@ -172,7 +174,28 @@ const TOC = [
   ["changes", "13. 개인정보 처리방침의 변경"],
 ] as const;
 
-export default function PrivacyPolicyPage() {
+/** Announces a change until it applies (item 13). */
+function ChangeNotice({ change }: { change: ReturnType<typeof getPrivacyPolicy>["change"] }) {
+  return (
+    <aside aria-labelledby="privacy-change-title" className="mt-8 rounded-2xl border border-border bg-muted/50 p-5 sm:p-6">
+      <h2 id="privacy-change-title" className="text-lg font-bold">개인정보 처리방침 변경 안내</h2>
+      <p className="mt-1 text-sm text-muted-foreground">공지일: {change.announcedDate} · 시행일: {change.effectiveDate}</p>
+      <p className="mt-4 leading-7">듀잇 개인정보 처리방침이 {change.effectiveDate}부터 다음과 같이 바뀝니다. {change.reason}</p>
+      <div className="mt-5 rounded-xl border border-border bg-background p-4">
+        <p className="font-semibold">{change.clause}</p>
+        <dl className="mt-2 grid gap-x-4 gap-y-1 text-sm leading-6 sm:grid-cols-[auto_1fr]">
+          <dt className="font-semibold text-muted-foreground">현행</dt><dd className="text-muted-foreground">{change.before}</dd>
+          <dt className="font-semibold">변경</dt><dd>{change.after}</dd>
+        </dl>
+      </div>
+    </aside>
+  );
+}
+
+export default async function PrivacyPolicyPage() {
+  // Render per request so that a change applies from 00:00 KST on its day without a redeploy.
+  await connection();
+  const { isChanged, effectiveDate, browserStorage, change } = getPrivacyPolicy(new Date());
   return (
     <article className="mx-auto max-w-4xl break-keep px-5 py-12 sm:px-8 sm:py-16">
       <nav aria-label="현재 위치" className="mb-8 flex gap-2 text-sm text-muted-foreground">
@@ -184,8 +207,9 @@ export default function PrivacyPolicyPage() {
           듀잇을 운영하는 {OPERATOR_NAME}(이하 &lsquo;운영자&rsquo;)은 「개인정보 보호법」 등 관련 법령을 지키며, 이용자의 개인정보를 보호하고 관련 고충을 신속하게 처리하기 위하여 다음과 같이 개인정보 처리방침을 정하여 공개합니다.
           이 처리방침은 듀잇 앱(iOS·Android)과 웹사이트(www.dutyit.net)에 적용됩니다.
         </p>
-        <p className="mt-3 text-sm text-muted-foreground">시행일: {PRIVACY_POLICY_EFFECTIVE_DATE}</p>
+        <p className="mt-3 text-sm text-muted-foreground">시행일: {effectiveDate}</p>
       </header>
+      {!isChanged && <ChangeNotice change={change} />}
 
       <nav aria-label="개인정보 처리방침 목차" className="mt-8 rounded-xl bg-muted/60 p-5">
         <ol className="grid gap-1.5 text-sm sm:grid-cols-2">
@@ -265,7 +289,7 @@ export default function PrivacyPolicyPage() {
           <li><strong>로그인 유지 쿠키(__Host-duit_session):</strong> 웹사이트 로그인 상태를 유지하기 위한 필수 쿠키로, 정보를 암호화해 저장하며 최대 1년 동안 유지됩니다.</li>
           <li><strong>Google 애널리틱스 쿠키(_ga, _ga_로 시작하는 쿠키):</strong> 웹사이트 이용 통계를 위해 사용하며 최대 2년 동안 유지됩니다.</li>
           <li><strong>앱 설치 안내 쿠키(smartbanner-closed, smartbanner-installed):</strong> Android 브라우저에서 앱 설치 안내를 닫거나 설치 버튼을 누른 기록으로, 각각 15일과 90일 동안 유지됩니다.</li>
-          <li><strong>브라우저 저장소(localStorage, IndexedDB):</strong> 북마크·알림 설정의 임시 저장, 화면 테마, 이용 통계 거부 설정, 브라우저 푸시 알림 연결에 사용합니다.</li>
+          <li><strong>브라우저 저장소(localStorage, IndexedDB):</strong> {browserStorage}</li>
           <li><strong>앱 SDK:</strong> 앱은 Google 애널리틱스 for Firebase와 Firebase Crashlytics로 이용 통계와 오류 정보를 수집합니다.</li>
         </ul>
         <p className="font-semibold">거부하는 방법</p>
@@ -306,8 +330,9 @@ export default function PrivacyPolicyPage() {
       </Section>
 
       <Section id="changes" title="13. 개인정보 처리방침의 변경">
-        <p>이 개인정보 처리방침은 {PRIVACY_POLICY_EFFECTIVE_DATE}부터 적용됩니다. 내용을 추가·삭제·수정하는 경우 시행 7일 전부터 웹사이트와 앱에 알리며, 이용자의 권리에 중요한 변경이 있는 경우 최소 30일 전에 알리고 변경 전후를 비교할 수 있도록 안내합니다.</p>
+        <p>이 개인정보 처리방침은 {effectiveDate}부터 적용됩니다. 내용을 추가·삭제·수정하는 경우 시행 7일 전부터 웹사이트와 앱에 알리며, 이용자의 권리에 중요한 변경이 있는 경우 최소 30일 전에 알리고 변경 전후를 비교할 수 있도록 안내합니다.</p>
         <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
+          {isChanged && <li>{change.effectiveDate}에 {change.clause}을 고쳤습니다. 이전 내용({PRIVACY_POLICY_EFFECTIVE_DATE} ~ {change.lastDate}): {change.before}</li>}
           <li>이전 개인정보 처리방침(2025년 9월 6일 ~ {PRIVACY_POLICY_EFFECTIVE_DATE} 전날, 영문): <a className={linkClassName} href={PREVIOUS_PRIVACY_POLICY_URL}>보기</a></li>
           <li>서비스 이용 조건은 <Link className={linkClassName} href={TERMS_PATH}>이용약관</Link>에서 확인할 수 있습니다.</li>
         </ul>
