@@ -28,7 +28,8 @@ export function isWeekend(day: string): boolean {
 }
 
 const yearOf = (day: string) => Number(day.slice(0, 4));
-const monthDay = (day: string) => `${Number(day.slice(5, 7))}월 ${Number(day.slice(8, 10))}일`;
+/** `1월 6일`, whatever the year. */
+export const monthDay = (day: string) => `${Number(day.slice(5, 7))}월 ${Number(day.slice(8, 10))}일`;
 
 /** `12월 11일`, or `2027년 1월 6일` outside this year. */
 export function dayText(day: string, now = new Date()): string {

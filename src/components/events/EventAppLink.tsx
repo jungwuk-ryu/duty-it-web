@@ -1,18 +1,16 @@
 "use client";
 
 import { Smartphone } from "lucide-react";
-import { useEffect, useSyncExternalStore } from "react";
-import { ANDROID_APP_STORE_URL, getAppPlatform, getEventAppLinks, IOS_APP_STORE_URL, type AppPlatform } from "@/src/lib/event-app-links";
+import { useEffect } from "react";
+import { ANDROID_APP_STORE_URL, getEventAppLinks, IOS_APP_STORE_URL, type AppPlatform } from "@/src/lib/event-app-links";
 import { launchEventApp } from "@/src/lib/event-app-launch";
+import { useAppPlatform } from "@/src/lib/use-app-platform";
 import { Button } from "@/src/components/ui/button";
 import styles from "./event-detail.module.css";
 
-function subscribe() { return () => {}; }
-function getSnapshot() { return getAppPlatform(navigator.userAgent, navigator.maxTouchPoints); }
-
-/** Opens the app on a phone. `platform` is what the request told, so that the page does not move once scripts run. */
+/** Opens the app on a phone. */
 export default function EventAppLink({ eventId, platform: expected }: { eventId: number; platform: AppPlatform }) {
-  const platform = useSyncExternalStore(subscribe, getSnapshot, () => expected);
+  const platform = useAppPlatform(expected);
   useEffect(() => {
     if (platform) launchEventApp(eventId, true);
   }, [eventId, platform]);

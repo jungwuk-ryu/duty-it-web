@@ -1,0 +1,136 @@
+/* Links people send each other: one narrow column on any phone, its buttons within reach of a thumb. */
+.frame { display: flex; flex: 1; flex-direction: column; min-width: 0; background: var(--duit-canvas); color: var(--duit-foreground); letter-spacing: -.01em; word-break: keep-all; overflow-wrap: anywhere; }
+/* Not 100vh, which puts the buttons below the bar of a phone's browser. */
+body:has(> * .frame), body:has(> .frame) { min-height: 100svh; }
+.frame a:focus-visible, .frame button:focus-visible, .frame textarea:focus-visible { outline: 2px solid var(--duit-brand); outline-offset: 2px; }
+
+.header { flex-shrink: 0; padding: 8px max(20px, calc((100% - 1160px) / 2)); border-bottom: 1px solid var(--duit-border); background: var(--duit-background); }
+.header a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-size: 19px; font-weight: 700; letter-spacing: -.03em; }
+.footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; margin-top: auto; padding: 20px 20px max(14px, env(safe-area-inset-bottom)); color: var(--duit-muted-foreground); font-size: 13px; }
+.footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer a:hover { color: var(--duit-foreground); }
+
+.frame h1 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.36; letter-spacing: -.04em; }
+.frame h2 { margin: 0; font-size: 16px; font-weight: 700; line-height: 24px; letter-spacing: -.03em; }
+.lead { margin: 10px 0 0; color: var(--duit-muted-foreground); font-size: 16px; line-height: 1.6; }
+.hint { margin: 4px 0 0; color: var(--duit-muted-foreground); font-size: 14px; line-height: 1.55; text-align: center; }
+.note { margin: 14px 4px 0; color: var(--duit-muted-foreground); font-size: 14px; line-height: 1.6; }
+
+.page, .notice { display: flex; flex: 1; flex-direction: column; width: 100%; max-width: 480px; margin: 0 auto; padding: 36px 20px 0; }
+.notice { justify-content: center; padding: 20px 20px 60px; }
+.notice p { margin: 10px 0 26px; color: var(--duit-muted-foreground); line-height: 1.6; }
+.actions { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 28px; }
+.primary, .secondary { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 0 16px; border: 1px solid var(--duit-primary); border-radius: 14px; background: var(--duit-primary); color: var(--duit-primary-foreground); font-size: 16px; font-weight: 700; text-align: center; cursor: pointer; }
+.secondary { border-color: var(--duit-input); background: var(--duit-background); color: var(--duit-foreground); }
+.primary:hover { background: color-mix(in srgb, var(--duit-primary) 90%, #000); }
+.secondary:hover { border-color: var(--duit-foreground); }
+.primary[aria-disabled="true"] { opacity: .6; cursor: default; }
+.update { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: -8px; color: var(--duit-muted-foreground); font-size: 14px; text-align: center; text-decoration: underline; text-underline-offset: 3px; }
+
+.card, .example, .steps, .room, .options, .scan, .day, .month, .offer { min-width: 0; border: 1px solid var(--duit-border); border-radius: 20px; background: var(--duit-background); }
+.card, .example, .steps, .room { margin-top: 28px; }
+.card { padding: 20px 18px; }
+.card p { margin: 6px 0 0; color: var(--duit-muted-foreground); font-size: 15px; line-height: 1.6; }
+
+.mark { composes: mark from "../ui/duty.module.css"; }
+
+.example { padding: 18px 14px; }
+.example > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 4px; }
+.example > div span { padding: 2px 9px; border-radius: 999px; background: var(--duit-muted); color: var(--duit-muted-foreground); font-size: 13px; font-weight: 700; line-height: 20px; }
+.example table { width: calc(100% + 4px); margin: 10px -2px -4px; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.example thead td { width: 30px; }
+.example td, .example th { padding: 0; }
+.example th { color: var(--duit-muted-foreground); font-size: 12px; font-weight: 400; line-height: 18px; text-align: center; }
+.example th[data-shared] { color: var(--duit-positive); font-weight: 700; }
+.example th[scope="row"] { color: var(--duit-foreground); font-size: 13px; font-weight: 700; text-align: left; }
+.example .mark { display: grid; min-width: 0; height: 32px; padding: 0; border-radius: 8px; font-size: 13px; }
+.example .mark[data-shared] { background: var(--duit-positive); color: var(--duit-background); }
+
+.steps { padding: 20px 18px; }
+.steps ol { display: grid; gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { position: relative; padding-left: 40px; counter-increment: step; }
+.steps li::before { content: counter(step); position: absolute; left: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--duit-muted); font-size: 14px; font-weight: 700; line-height: 28px; text-align: center; }
+.steps strong { display: block; font-size: 16px; line-height: 28px; letter-spacing: -.02em; }
+.steps li span { display: block; color: var(--duit-muted-foreground); font-size: 14px; line-height: 1.55; }
+
+.room ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 22px 14px 20px; list-style: none; }
+.room li { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; font-size: 14px; line-height: 20px; text-align: center; }
+.room li span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--duit-muted); font-size: 17px; font-weight: 700; }
+.room p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 0; padding: 14px 18px; border-top: 1px solid var(--duit-border); font-size: 15px; line-height: 24px; }
+.room p strong { color: var(--duit-brand); }
+
+.wide { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: center; gap: 40px 56px; width: 100%; max-width: 960px; margin: 0 auto; padding: 48px 20px 40px; }
+.wide > div { flex: 1 1 420px; min-width: 0; }
+.wide h1 { font-size: clamp(28px, 4vw, 38px); }
+.wide .lead { font-size: 17px; }
+.scan { display: flex; flex: 0 1 320px; flex-direction: column; align-items: center; padding: 28px 24px 24px; border-radius: 24px; text-align: center; }
+.scan h2 { font-size: 18px; line-height: 28px; }
+.scan p { margin: 2px 0 18px; color: var(--duit-muted-foreground); font-size: 15px; line-height: 1.6; }
+.scan svg { border-radius: 12px; }
+.scan > div { display: flex; gap: 8px; width: 100%; margin-top: 22px; }
+.scan > div a, .offer a { display: inline-flex; flex: 1; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--duit-input); border-radius: 12px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.scan > div a:hover, .offer a:hover { border-color: var(--duit-foreground); }
+
+.calendar { display: flex; flex: 1; flex-direction: column; gap: 14px; width: 100%; max-width: 520px; margin: 0 auto; padding: 32px 20px 0; }
+.owner { margin-bottom: 8px; }
+.owner .lead { margin-top: 6px; }
+/* Stays in sight while days further down are picked. */
+.day { position: sticky; top: 8px; z-index: 1; display: flex; align-items: center; gap: 14px; min-height: 96px; padding: 14px 18px; box-shadow: 0 6px 20px rgb(17 24 39 / 6%); }
+.day > div { min-width: 0; }
+.day p { margin: 0; color: var(--duit-muted-foreground); font-size: 14px; line-height: 20px; }
+.day p:nth-child(2) { margin: 2px 0; color: var(--duit-foreground); font-size: 16px; line-height: 26px; }
+.day strong { margin-right: 2px; font-size: 18px; letter-spacing: -.03em; }
+.day .mark { flex-shrink: 0; min-width: 48px; height: 48px; border-radius: 12px; font-size: 19px; }
+.day .mark[data-long] { font-size: 14px; }
+.legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 10px; margin: 0 4px 4px; padding: 0; list-style: none; font-size: 13px; line-height: 20px; }
+.legend li { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--duit-muted-foreground); }
+.legend strong { color: var(--duit-foreground); }
+.legend .mark { flex-shrink: 0; min-width: 26px; }
+.month { padding: 18px 8px 10px; }
+.month h2 { margin: 0 10px; font-size: 19px; line-height: 28px; }
+.month > p { margin: 8px 10px 12px; color: var(--duit-muted-foreground); font-size: 15px; line-height: 1.6; }
+.weekdays, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.weekdays { margin-top: 8px; color: var(--duit-muted-foreground); font-size: 12px; line-height: 24px; }
+.days { row-gap: 2px; }
+.days > span { height: 60px; padding-top: 4px; color: var(--duit-subtle-foreground); font-size: 14px; line-height: 26px; }
+.days button { display: block; min-width: 0; height: 60px; padding: 4px 3px; border-radius: 10px; cursor: pointer; }
+.days button:hover { background: var(--duit-muted); }
+.days button[data-weekend]:not(:hover) { background: color-mix(in srgb, var(--duit-canvas) 70%, var(--duit-background)); }
+.days button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--duit-foreground); }
+.days button > span:first-child { display: block; width: 26px; height: 26px; margin: 0 auto 3px; border-radius: 50%; font-size: 14px; font-weight: 500; line-height: 26px; }
+.days button[aria-current] > span:first-child { background: var(--duit-foreground); color: var(--duit-background); font-weight: 700; }
+.days .mark { display: grid; min-width: 0; padding: 0; white-space: nowrap; overflow: hidden; }
+.days .mark[data-long] { font-size: 11px; }
+.offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px; }
+.offer p { margin: 2px 0 0; color: var(--duit-muted-foreground); font-size: 14px; line-height: 1.55; }
+.offer a { flex: none; font-size: 15px; }
+.stores { display: flex; flex-wrap: wrap; gap: 8px; }
+.stores a { font-size: 14px; }
+
+.options { margin: 22px 0 0; padding: 0; overflow: hidden; }
+.options label { position: relative; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 18px; cursor: pointer; }
+.options label + label { border-top: 1px solid var(--duit-border); }
+.options label:has(:checked) { background: var(--duit-accent-surface); }
+.options label:has(:focus-visible) { outline: 2px solid var(--duit-brand); outline-offset: -2px; border-radius: 20px; }
+.options input { position: absolute; width: 24px; height: 24px; margin: 0; opacity: 0; }
+.options input + span { display: grid; flex-shrink: 0; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--duit-subtle-foreground); border-radius: 8px; color: transparent; }
+.options :checked + span { border-color: var(--duit-primary); background: var(--duit-primary); color: var(--duit-primary-foreground); }
+.options strong { font-size: 17px; letter-spacing: -.03em; }
+.options strong span { font-weight: 500; }
+.options small { margin-left: auto; color: var(--duit-muted-foreground); font-size: 15px; }
+.label { margin: 0 4px -2px; font-size: 15px; font-weight: 700; }
+.actions textarea { display: block; width: 100%; padding: 14px 16px; border: 1px solid var(--duit-input); border-radius: 14px; background: var(--duit-background); font-size: 16px; font-weight: 500; line-height: 1.55; resize: none; }
+
+@media (max-height: 560px) {
+  .day { position: static; }
+}
+@media (min-width: 1000px) {
+  .calendar { display: grid; flex: none; grid-template: "owner owner owner" "day month next" "legend month next" "offer month next" 1fr / minmax(280px, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr); align-items: start; gap: 16px; max-width: 1200px; padding-top: 48px; }
+  .owner { grid-area: owner; margin-bottom: 12px; }
+  .frame .owner h1 { font-size: 32px; }
+  .day { position: static; grid-area: day; box-shadow: none; }
+  .legend { grid-area: legend; grid-template-columns: 1fr; }
+  .month { grid-area: month; }
+  .month + .month { grid-area: next; }
+  .offer { grid-area: offer; }
+}
